@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022031">
+<link rel="stylesheet" href="assets/app.css?v=202612022033">
 <style>
 .pics{display:grid;gap:8px}.pics.n2{grid-template-columns:1fr 1fr}.pics.n3{grid-template-columns:1fr 1fr 1fr}
 .pics>div{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
@@ -33,9 +33,9 @@
 .escrita{font-size:15px;color:var(--mute)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022031"></script>
-<script src="assets/menu.js?v=202612022031"></script>
-<script src="assets/speaking-data.js?v=202612022031"></script>
+<script src="assets/blooming.js?v=202612022033"></script>
+<script src="assets/menu.js?v=202612022033"></script>
+<script src="assets/speaking-data.js?v=202612022033"></script>
 </head>
 <body>
 <main class="app" id="screen"></main>
@@ -46,6 +46,7 @@ const MAX_SEC = 120, MAX_LISTEN = 2;
 const el = document.getElementById("screen"), esc = B.esc;
 const S = {grupo:"", name:"", email:"", phone:"", lvl:0, items:[], i:0, part:"q", answers:[], paths:[], id:null};
 const uploads = [];
+let semTexto = false; // aparelho que não mostra a transcrição (ex.: alguns Android)
 let stream = null, rec = null, chunks = [], recog = null, timer = null, secs = 0, finalTxt = "", interim = "";
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';
@@ -173,7 +174,7 @@ function item(){
     <div class="gravar">
       <button class="mic" id="mic" aria-label="Gravar resposta" disabled>${MIC}</button>
       <span class="tempo" id="tempo">Ouça a pergunta primeiro</span>
-      <div class="transc" id="tx"></div>
+      ${SR && !semTexto ? `<div class="transc" id="tx"></div>` : `<p class="muted" style="font-size:14px;text-align:center" id="tx">Neste aparelho o texto não aparece na tela, mas a sua voz é gravada normalmente.</p>`}
     </div>
     <div class="nav"><button class="btn ghost" id="redo" hidden>Gravar de novo</button><button class="btn cheio dir" id="next" disabled>${follow && S.i === S.items.length - 1 ? "Finalizar" : "Próxima →"}</button></div>
   </div>`;
@@ -188,7 +189,7 @@ function item(){
   };
   let clip = null;
   mic.onclick = () => { if(rec && rec.state === "recording") paraGravar(); else comecaGravar(); };
-  document.getElementById("redo").onclick = () => { clip = null; document.getElementById("redo").hidden = true; document.getElementById("next").setAttribute("disabled", ""); document.getElementById("tx").textContent = ""; mic.removeAttribute("disabled"); document.getElementById("tempo").textContent = "Toque no microfone pra responder"; };
+  document.getElementById("redo").onclick = () => { clip = null; document.getElementById("redo").hidden = true; document.getElementById("next").setAttribute("disabled", ""); const t0 = document.getElementById("tx"); if(t0 && t0.classList.contains("transc")) t0.textContent = ""; mic.removeAttribute("disabled"); document.getElementById("tempo").textContent = "Toque no microfone pra responder"; };
   document.getElementById("next").onclick = () => {
     if(!clip) return;
     const n = S.answers.length + 1;
@@ -221,9 +222,9 @@ function item(){
     const t = document.getElementById("tempo");
     t.textContent = "Gravando… 0:00";
     timer = setInterval(() => { secs++; t.textContent = `Gravando… ${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}`; if(secs >= MAX_SEC) paraGravar(); }, 1000);
-    if(SR){
+    if(SR && !semTexto){
       recog = new SR(); recog.lang = "en-US"; recog.continuous = true; recog.interimResults = true;
-      recog.onresult = ev => { interim = ""; for(let k = ev.resultIndex; k < ev.results.length; k++){ const r = ev.results[k]; if(r.isFinal) finalTxt += " " + r[0].transcript; else interim += r[0].transcript; } document.getElementById("tx").textContent = (finalTxt + " " + interim).trim(); };
+      recog.onresult = ev => { interim = ""; for(let k = ev.resultIndex; k < ev.results.length; k++){ const r = ev.results[k]; if(r.isFinal) finalTxt += " " + r[0].transcript; else interim += r[0].transcript; } const tx = document.getElementById("tx"); if(tx && tx.classList.contains("transc")) tx.textContent = (finalTxt + " " + interim).trim(); };
       recog.onend = () => { if(rec && rec.state === "recording"){ try{ recog.start(); }catch(e){} } };
       recog.onerror = () => {};
       try{ recog.start(); }catch(e){}
@@ -235,6 +236,13 @@ function item(){
     if(rec && rec.state === "recording") rec.stop();
     mic.classList.remove("on"); mic.innerHTML = MIC; mic.setAttribute("disabled", "");
     document.getElementById("tempo").textContent = `Resposta gravada (${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")})`;
+    setTimeout(() => {
+      const tx = document.getElementById("tx");
+      if(SR && !semTexto && secs >= 5 && tx && !tx.textContent.trim()){
+        semTexto = true;
+        tx.outerHTML = `<p class="muted" style="font-size:14px;text-align:center" id="tx">Neste aparelho o texto não aparece na tela, mas a sua voz foi gravada certinho.</p>`;
+      }
+    }, 800);
     if(ouviu < MAX_LISTEN) ouv.removeAttribute("disabled");
   }
 }
