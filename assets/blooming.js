@@ -69,5 +69,46 @@
     return s;
   }
 
-  window.B = { sb, esc, session, profile, access, zap, header, requireLogin };
+  /* ===== Registro de uso =====
+     Cada parte aberta vira uma "visita". Enquanto a tela está aberta e a pessoa
+     mexeu nela nos últimos 2 minutos, os segundos vão sendo somados (salva a cada 15 s).
+     Uso: B.track("jogos", "Memory: daily routine") ao abrir um jogo, lição, vídeo… */
+  const PAGE_AREA = { "area.html":"Minha área", "teste.html":"Teste de nível", "conhecer.html":"Getting to know you", "index.html":"Página inicial", "":"Página inicial", "privacidade.html":"Privacidade" };
+  let cur = null, lastInput = Date.now(), tick = null;
+  ["pointerdown","keydown","scroll","touchstart","mousemove"].forEach(ev => addEventListener(ev, () => { lastInput = Date.now(); }, {passive:true}));
+
+  async function flush(){
+    if(!cur || !cur.uid) return;
+    const now = Date.now();
+    const active = document.visibilityState === "visible" && now - lastInput < 120000;
+    if(active) cur.secs += Math.round((now - cur.mark) / 1000);
+    cur.mark = now;
+    if(cur.secs === cur.saved && !cur.dirty) return;
+    cur.saved = cur.secs; cur.dirty = false;
+    try{
+      if(!cur.created){
+        const { error } = await sb.from("activity_sessions").insert({ id:cur.id, profile_id:cur.uid, area:cur.area, item:cur.item, seconds:Math.min(cur.secs, 86400), meta:cur.meta });
+        if(!error) cur.created = true;
+      } else {
+        await sb.from("activity_sessions").update({ seconds:Math.min(cur.secs, 86400), last_seen_at:new Date().toISOString() }).eq("id", cur.id);
+      }
+    }catch(e){}
+  }
+
+  async function track(area, item, meta){
+    if(!sb) return;
+    await flush();
+    const s = await session(); if(!s) return;
+    const p = await profile(); if(p && (p.role === "admin" || p.role === "teacher")) return; // equipe não entra nas estatísticas
+    cur = { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), uid:s.user.id, area:String(area).slice(0,60), item:item ? String(item).slice(0,120) : null, meta:meta || {}, secs:0, saved:-1, mark:Date.now(), created:false, dirty:true };
+    flush();
+    if(!tick) tick = setInterval(flush, 15000);
+  }
+  document.addEventListener("visibilitychange", () => { if(cur){ if(document.visibilityState === "hidden") flush(); else { cur.mark = Date.now(); lastInput = Date.now(); } } });
+  addEventListener("pagehide", flush);
+
+  window.B = { sb, esc, session, profile, access, zap, header, requireLogin, track };
+
+  const page = location.pathname.split("/").pop();
+  if(PAGE_AREA[page] !== undefined) addEventListener("load", () => track(PAGE_AREA[page]));
 })();

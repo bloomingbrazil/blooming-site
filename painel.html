@@ -40,7 +40,8 @@ const KIND = {level_test:"Teste de nível", getting_to_know_you:"Getting to know
 const GRUPO = {adults:"Adults", kids_teens:"Kids & Teens"};
 const STATUS = {trial:["Teste grátis",""], pending_approval:["Esperando aprovação","alerta"], active:["Aluno(a)","ok"], expired:["Acesso encerrado","erro"], blocked:["Pausado","erro"]};
 const data = d => new Date(d).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"});
-let perfis = [], subs = [], busca = "";
+let perfis = [], subs = [], uso = {}, busca = "";
+const horas = s => { s = s || 0; const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h}h ${String(m).padStart(2,"0")}min` : `${m} min`; };
 
 (async () => {
   B.header({here:"painel"});
@@ -54,10 +55,12 @@ let perfis = [], subs = [], busca = "";
 })();
 
 async function carregar(){
-  const [a, b] = await Promise.all([
+  const [a, b, c] = await Promise.all([
     B.sb.from("profiles").select("*").order("created_at", {ascending:false}),
-    B.sb.from("intake_submissions").select("*").order("created_at", {ascending:false}).limit(300)
+    B.sb.from("intake_submissions").select("*").order("created_at", {ascending:false}).limit(300),
+    B.sb.from("activity_summary").select("*")
   ]);
+  uso = Object.fromEntries((c.data || []).map(r => [r.profile_id, r]));
   if(a.error || b.error){ tela.innerHTML = `<div class="card"><p class="msg erro">Não deu pra carregar os dados agora. Recarregue a página.</p></div>`; return; }
   perfis = a.data; subs = b.data;
   desenhar();
@@ -111,19 +114,21 @@ function desenhar(){
   </section>
 
   <section class="card">
-    <h2>Todos os cadastros</h2>
+    <h2>Alunos e cadastros</h2>
+    <p class="muted" style="font-size:14px">Toque no nome pra ver tudo o que a pessoa faz no app.</p>
     <div class="rolar"><table>
-      <thead><tr><th>Nome</th><th>Contato</th><th>Situação</th><th>Nível</th><th>Desde</th><th></th></tr></thead>
+      <thead><tr><th>Nome</th><th>Contato</th><th>Situação</th><th>Nível</th><th>Tempo no app</th><th>Último acesso</th><th></th></tr></thead>
       <tbody>${perfis.filter(casa).map(x => {
         const st = x.role === "admin" || x.role === "teacher" ? ["Equipe","ok"] : (STATUS[x.status] || [x.status,""]);
         const acesso = B.access(x);
         const extra = acesso.kind === "trial" ? ` · ${acesso.days}d` : "";
         return `<tr>
-          <td><b>${esc(x.full_name || "(sem nome)")}</b></td>
+          <td><a href="aluno.html?id=${x.id}"><b>${esc(x.full_name || "(sem nome)")}</b></a><br><span class="muted" style="font-size:12px">desde ${new Date(x.created_at).toLocaleDateString("pt-BR")}</span></td>
           <td>${esc(x.email)}<br><span class="muted">${esc(x.phone || "")}</span></td>
           <td><span class="tag ${st[1]}">${st[0]}${extra}</span></td>
           <td><select class="mini" data-nivel="${x.id}" aria-label="Nível de ${esc(x.full_name)}"><option value="">—</option>${["A1","A2","B1","B2","C1"].map(n => `<option ${x.level === n ? "selected" : ""}>${n}</option>`).join("")}</select></td>
-          <td>${new Date(x.created_at).toLocaleDateString("pt-BR")}</td>
+          <td>${uso[x.id] ? horas(uso[x.id].total_seconds) + `<br><span class="muted" style="font-size:12px">${uso[x.id].active_days} ${uso[x.id].active_days == 1 ? "dia" : "dias"} de uso</span>` : `<span class="muted">—</span>`}</td>
+          <td>${uso[x.id] ? data(uso[x.id].last_seen_at) : `<span class="muted">nunca</span>`}</td>
           <td>${x.role === "student" && x.status === "active" ? `<button class="btn ghost" data-pausar="${x.id}">Pausar</button>` : (x.role !== "admin" && x.role !== "teacher" ? `<button class="btn ghost" data-aprovar="${x.id}">Tornar aluno</button>` : "")}</td>
         </tr>`; }).join("")}</tbody>
     </table></div>

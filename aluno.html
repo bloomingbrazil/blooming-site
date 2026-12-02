@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#450FB0">
+<title>Aluno · Painel Blooming</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.num b{display:block;font-size:26px;color:var(--roxo);line-height:1.15}
+.num span{font-size:14px;color:var(--mute)}
+.barras{display:flex;flex-direction:column;gap:10px}
+.barra{display:grid;grid-template-columns:minmax(120px,200px) 1fr auto;gap:12px;align-items:center;font-size:14px}
+.barra .trilho{height:12px;background:var(--soft);border-radius:99px;overflow:hidden}
+.barra .trilho i{display:block;height:100%;background:var(--roxo);border-radius:99px}
+.barra small{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.barra{grid-template-columns:1fr auto}.barra .trilho{grid-column:1/-1;order:3}}
+.dias{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:120px}
+.dia{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.dia i{display:block;width:100%;background:var(--lilas);border-radius:6px 6px 2px 2px;min-height:2px}
+.dia span{font-size:10px;color:var(--mute)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/blooming.js"></script>
+</head>
+<body>
+<main class="app largo" id="tela"><p class="muted">Carregando…</p></main>
+<script>
+const esc = B.esc, tela = document.getElementById("tela");
+const horas = s => { s = s || 0; const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60; return h ? `${h}h ${String(m).padStart(2,"0")}min` : m ? `${m} min` : `${ss} s`; };
+const data = d => new Date(d).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"});
+const KIND = {level_test:"Teste de nível", getting_to_know_you:"Getting to know you", speaking_test:"Speaking test"};
+const STATUS = {trial:"Teste grátis", pending_approval:"Esperando aprovação", active:"Aluno(a)", expired:"Acesso encerrado", blocked:"Pausado"};
+
+function barras(lista, total){
+  const max = Math.max(1, ...lista.map(x => x.secs));
+  return `<div class="barras">${lista.map(x => `<div class="barra"><span>${esc(x.nome)}</span><div class="trilho"><i style="width:${Math.max(2, x.secs / max * 100)}%"></i></div><small>${horas(x.secs)} · ${x.vezes}x</small></div>`).join("")}</div>`;
+}
+
+(async () => {
+  B.header({here:"painel"});
+  const s = await B.requireLogin(); if(!s) return;
+  const me = await B.profile();
+  if(!me || !(me.role === "admin" || me.role === "teacher")){ tela.innerHTML = `<div class="card"><h2>Essa página é só da equipe Blooming.</h2></div>`; return; }
+  const id = new URLSearchParams(location.search).get("id");
+  const [{ data: p }, { data: ses }] = await Promise.all([
+    B.sb.from("profiles").select("*").eq("id", id).maybeSingle(),
+    B.sb.from("activity_sessions").select("*").eq("profile_id", id).order("started_at", {ascending:false}).limit(2000)
+  ]);
+  // testes feitos logado (pela conta) ou sem login, com o mesmo e-mail
+  const { data: subs } = p ? await B.sb.from("intake_submissions").select("*")
+    .or(`profile_id.eq.${id},email.ilike.${String(p.email).replace(/[,()"]/g, "")}`).order("created_at", {ascending:false}) : { data: [] };
+  if(!p){ tela.innerHTML = `<div class="card"><h2>Não achamos esse cadastro.</h2><div class="nav"><a class="btn" href="painel.html">← Voltar ao painel</a></div></div>`; return; }
+
+  const v = ses || [];
+  const total = v.reduce((a, x) => a + x.seconds, 0);
+  const diasUso = new Set(v.map(x => x.started_at.slice(0,10))).size;
+  const ult = v[0] ? data(v[0].last_seen_at) : "nunca";
+  const semana = v.filter(x => new Date(x.started_at) > Date.now() - 7 * 864e5).reduce((a, x) => a + x.seconds, 0);
+
+  const agrupa = chave => {
+    const m = {};
+    v.forEach(x => { const k = chave(x); if(!k) return; m[k] = m[k] || {nome:k, secs:0, vezes:0}; m[k].secs += x.seconds; m[k].vezes++; });
+    return Object.values(m).sort((a, b) => b.secs - a.secs || b.vezes - a.vezes);
+  };
+  const porParte = agrupa(x => x.area);
+  const porItem = agrupa(x => x.item ? x.area + " · " + x.item : null);
+
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const dias = [...Array(14)].map((_, i) => { const d = new Date(hoje - (13 - i) * 864e5); const k = d.toISOString().slice(0,10); return {d, secs: v.filter(x => new Date(x.started_at).toDateString() === d.toDateString()).reduce((a, x) => a + x.seconds, 0)}; });
+  const maxDia = Math.max(60, ...dias.map(d => d.secs));
+
+  tela.innerHTML = `
+  <div class="nav"><a class="btn ghost" href="painel.html">← Painel</a></div>
+  <div class="card">
+    <div class="tags"><span class="tag">${STATUS[p.status] || p.status}</span>${p.level ? `<span class="tag ok">${p.level}</span>` : ""}</div>
+    <h1>${esc(p.full_name || "(sem nome)")}</h1>
+    <p class="muted">${esc(p.email)} · ${esc(p.phone || "")} · cadastro em ${new Date(p.created_at).toLocaleDateString("pt-BR")}</p>
+    <div class="nav">${p.phone ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${String(p.phone).replace(/\D/g,"")}">WhatsApp</a>` : ""}</div>
+  </div>
+
+  <div class="resumo-num">
+    <div class="num"><b>${horas(total)}</b><span>tempo total no app</span></div>
+    <div class="num"><b>${horas(semana)}</b><span>nos últimos 7 dias</span></div>
+    <div class="num"><b>${diasUso}</b><span>${diasUso === 1 ? "dia" : "dias"} de uso</span></div>
+    <div class="num"><b>${v.length}</b><span>vezes que abriu algo</span></div>
+    <div class="num"><b style="font-size:18px">${ult}</b><span>último acesso</span></div>
+  </div>
+
+  <section class="card"><h2>Últimos 14 dias</h2>
+    <div class="dias">${dias.map(d => `<div class="dia" title="${d.d.toLocaleDateString("pt-BR")}: ${horas(d.secs)}"><i style="height:${d.secs / maxDia * 100}%"></i><span>${d.d.getDate()}</span></div>`).join("")}</div>
+  </section>
+
+  <section class="card"><h2>Tempo em cada parte</h2>
+    ${porParte.length ? barras(porParte) : `<p class="muted">Ainda não usou o app.</p>`}
+  </section>
+
+  <section class="card"><h2>Jogos, lições e vídeos</h2>
+    <p class="muted" style="font-size:14px">Quantas vezes abriu cada um e quanto tempo ficou.</p>
+    ${porItem.length ? barras(porItem) : `<p class="muted">Nada aberto ainda. Assim que as partes da plataforma ficarem prontas, cada jogo e lição aparece aqui.</p>`}
+  </section>
+
+  <section class="card"><h2>Testes e fichas</h2>
+    ${(subs || []).length ? (subs || []).map(x => `<details class="card" style="padding:14px"><summary style="cursor:pointer"><b>${KIND[x.kind] || x.kind}</b> · ${data(x.created_at)}${x.result && x.result.label ? ` · <span class="tag ok">${esc(x.result.label)}</span>` : ""}</summary><pre class="resp">${esc((x.result && x.result.text) || JSON.stringify(x.answers, null, 2))}</pre>${x.notes ? `<p class="note">${esc(x.notes)}</p>` : ""}</details>`).join("") : `<p class="muted">Nenhum teste feito com essa conta ainda.</p>`}
+  </section>
+
+  <section class="card"><h2>Histórico de acessos</h2>
+    <div class="rolar"><table><thead><tr><th>Quando</th><th>Parte</th><th>O quê</th><th>Tempo</th></tr></thead>
+    <tbody>${v.slice(0,100).map(x => `<tr><td>${data(x.started_at)}</td><td>${esc(x.area)}</td><td>${esc(x.item || "—")}</td><td>${horas(x.seconds)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nada ainda.</td></tr>`}</tbody></table></div>
+  </section>`;
+})();
+</script>
+</body>
+</html>
