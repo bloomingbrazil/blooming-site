@@ -122,7 +122,7 @@
         <span class="muted" style="font-size:13px">${k+1}. ${esc(r.level)}${r.desafio ? " · desafio" : ""} · ${r.tipo === "extra" ? "pergunta extra" : "pergunta"} · ${r.segundos}s</span>
         <b>${esc(r.pergunta)}</b>
         ${urls[r.audio] ? `<audio controls preload="none" src="${urls[r.audio]}" style="width:100%"></audio>` : `<span class="muted" style="font-size:13px">(áudio não enviado)</span>`}
-        <span style="font-size:14px"><span class="muted">Transcrição:</span> ${esc(r.transcricao || "—")}</span>
+        <span style="font-size:14px"><span class="muted">Transcrição${r.transcricao_ia ? " automática" : ""}:</span> ${esc(r.transcricao_ia || r.transcricao || "ainda não transcrito, ouça o áudio")}</span>
         <span class="muted" style="font-size:13px">Observar: ${esc(r.observar || "")}</span>
       </div>`).join("")}</div>`;
   }

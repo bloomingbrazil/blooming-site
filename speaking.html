@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022033">
+<link rel="stylesheet" href="assets/app.css?v=202612022037">
 <style>
 .pics{display:grid;gap:8px}.pics.n2{grid-template-columns:1fr 1fr}.pics.n3{grid-template-columns:1fr 1fr 1fr}
 .pics>div{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
@@ -33,9 +33,9 @@
 .escrita{font-size:15px;color:var(--mute)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022033"></script>
-<script src="assets/menu.js?v=202612022033"></script>
-<script src="assets/speaking-data.js?v=202612022033"></script>
+<script src="assets/blooming.js?v=202612022037"></script>
+<script src="assets/menu.js?v=202612022037"></script>
+<script src="assets/speaking-data.js?v=202612022037"></script>
 </head>
 <body>
 <main class="app" id="screen"></main>
@@ -45,6 +45,11 @@ const LEVELS = ["A1","A2","B1","B2","C1"];
 const MAX_SEC = 120, MAX_LISTEN = 2;
 const el = document.getElementById("screen"), esc = B.esc;
 const S = {grupo:"", name:"", email:"", phone:"", lvl:0, items:[], i:0, part:"q", answers:[], paths:[], id:null};
+// progresso salvo no aparelho: se sair da tela ou a internet cair, volta de onde parou
+const KEY = "blooming_speaking_v2";
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function salvo(){ try{ const v = JSON.parse(localStorage.getItem(KEY) || "null"); return v && v.id && v.items && v.items.length ? v : null; }catch(e){ return null; } }
+function limpa(){ try{ localStorage.removeItem(KEY); }catch(e){} }
 const uploads = [];
 let semTexto = false; // aparelho que não mostra a transcrição (ex.: alguns Android)
 let stream = null, rec = null, chunks = [], recog = null, timer = null, secs = 0, finalTxt = "", interim = "";
@@ -86,6 +91,24 @@ function montaItens(L, grupo){
 }
 
 async function intro(){
+  const sv = salvo();
+  if(sv){
+    const feitas = sv.answers.length, total = sv.items.length * 2;
+    el.innerHTML = `<div class="card"><span class="tag alerta">Em andamento</span>
+      <h2>Você parou no meio do seu speaking.</h2>
+      <p class="muted">Já respondeu ${feitas} de ${total} perguntas. Quer continuar de onde parou?</p>
+      <div class="nav"><button class="btn cheio" id="cont">Continuar de onde parei</button><button class="btn ghost" id="novo">Começar de novo</button></div>
+      <p class="msg" id="msg" role="status"></p></div>`;
+    document.getElementById("cont").onclick = async () => {
+      Object.assign(S, sv);
+      try{ stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true } }); }
+      catch(e){ const m = document.getElementById("msg"); m.className = "msg erro"; m.textContent = "Não conseguimos acessar o microfone. Toque no cadeado ao lado do endereço do site, permita o microfone e tente de novo."; return; }
+      if(S.i >= S.items.length) return fim();
+      item();
+    };
+    document.getElementById("novo").onclick = () => { limpa(); intro(); };
+    return;
+  }
   const p = await B.profile();
   let sugest = 0;
   if(p){
@@ -153,7 +176,8 @@ function micOk(){
   document.getElementById("hi").onclick = () => fala("Hello! Welcome to your speaking test.");
   document.getElementById("go").onclick = () => {
     S.id = B.novoId();
-    S.items = montaItens(LEVELS[S.lvl], S.grupo); S.i = 0; S.part = "q"; S.answers = [];
+    S.items = montaItens(LEVELS[S.lvl], S.grupo); S.i = 0; S.part = "q"; S.answers = []; S.paths = [];
+    persist();
     item();
   };
 }
@@ -196,10 +220,10 @@ function item(){
     const ext = clip.type.includes("mp4") ? "m4a" : clip.type.includes("ogg") ? "ogg" : "webm";
     const path = `${S.id}/${String(n).padStart(2,"0")}-${it.L}-${follow ? "extra" : "pergunta"}.${ext}`;
     S.answers.push({level:it.L, desafio:!!it.desafio, tipo: follow ? "extra" : "pergunta", pergunta, observar: it.e, transcricao: clip.txt, segundos: clip.secs, audio: path});
-    uploads.push(B.sb.storage.from("speaking").upload(path, clip.blob, { contentType: clip.type.split(";")[0], upsert:false }).then(r => { if(r.error) throw r.error; return path; }));
-    if(!follow){ S.part = "f"; item(); }
-    else if(S.i < S.items.length - 1){ S.i++; S.part = "q"; item(); }
-    else fim();
+    uploads.push(B.sb.storage.from("speaking").upload(path, clip.blob, { contentType: clip.type.split(";")[0], upsert:false }).then(r => { if(r.error) throw r.error; if(!S.paths.includes(path)) S.paths.push(path); persist(); return path; }));
+    if(!follow){ S.part = "f"; persist(); item(); }
+    else if(S.i < S.items.length - 1){ S.i++; S.part = "q"; persist(); item(); }
+    else { S.i = S.items.length; persist(); fim(); }
     window.scrollTo({top:0});
   };
 
@@ -261,22 +285,24 @@ async function fim(){
     <p class="msg" id="msg" role="status">Enviando as suas respostas… não feche essa página.</p>
     <div class="bar"><i id="pb" style="width:5%"></i></div><div class="nav" id="acoes"></div></div>`;
   const msg = document.getElementById("msg"), pb = document.getElementById("pb"), acoes = document.getElementById("acoes");
-  let feitos = 0; uploads.forEach(u => u.then(() => { feitos++; pb.style.width = Math.round(feitos / uploads.length * 90) + "%"; }, () => {}));
+  let feitos = 0; uploads.forEach(u => u.then(() => { feitos++; pb.style.width = Math.round(feitos / Math.max(1, uploads.length) * 90) + "%"; }, () => {}));
   const res = await Promise.allSettled(uploads);
-  const ok = res.filter(r => r.status === "fulfilled").map(r => r.value);
+  const ok = S.paths.slice(); // áudios que chegaram (inclusive antes de sair da tela)
+  const total = S.answers.length;
   try{
     const s = await B.session();
     const { error } = await B.sb.from("intake_submissions").insert({
       id:S.id, kind:"speaking_test", age_group:S.grupo, full_name:S.name.slice(0,200), email:S.email, phone:S.phone,
       profile_id: s ? s.user.id : null, consent_lgpd:true,
-      answers:{ nivel:LEVELS[S.lvl], respostas:S.answers }, result:{ text:asText(), audios_enviados:ok.length, audios_total:uploads.length },
+      answers:{ nivel:LEVELS[S.lvl], respostas:S.answers }, result:{ text:asText(), audios_enviados:ok.length, audios_total:total },
       audio_paths: ok
     });
     if(error && error.code !== "23505") throw error;
     B.copia(S.id);
+    limpa();
     pb.style.width = "100%";
     msg.className = "msg ok";
-    msg.textContent = ok.length === uploads.length ? "Tudo enviado pra Blooming! A equipe vai ouvir as suas respostas e falar com você em breve." : `Enviamos as respostas, mas ${uploads.length - ok.length} áudio(s) não subiram. A equipe vai ver o texto e, se precisar, a gente faz essa parte na aula.`;
+    msg.textContent = ok.length >= total ? "Tudo enviado pra Blooming! A equipe vai ouvir as suas respostas e falar com você em breve." : `Enviamos as respostas, mas ${total - ok.length} áudio(s) não subiram. A equipe vai ver o texto e, se precisar, a gente faz essa parte na aula.`;
     acoes.innerHTML = `<a class="btn cheio" href="conhecer.html">Agora: Getting to know you →</a><a class="btn" href="area.html">Minha área</a>`;
   }catch(e){
     console.warn(e);
