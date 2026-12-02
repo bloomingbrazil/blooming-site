@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022024">
+<link rel="stylesheet" href="assets/app.css?v=202612022031">
 <style>.resumo{display:flex;flex-direction:column;gap:10px}.resumo div{border-bottom:1px solid var(--line);padding-bottom:8px}.resumo small{color:var(--mute);display:block}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022024"></script>
-<script src="assets/menu.js?v=202612022024"></script>
-<script src="assets/conhecer-data.js?v=202612022024"></script>
+<script src="assets/blooming.js?v=202612022031"></script>
+<script src="assets/menu.js?v=202612022031"></script>
+<script src="assets/conhecer-data.js?v=202612022031"></script>
 </head>
 <body>
 <main class="app" id="screen"></main>
@@ -116,13 +116,13 @@ function go(d){ const n = S.i + d; if(n >= QUESTIONS[S.mode].length) return summ
 function show(q){ const v = S.a[q.id]; if(!v) return ""; if(typeof v === "string") return v; return [v.sel.join(", "), v.more].filter(Boolean).join(" · "); }
 function asText(){
   return `GETTING TO KNOW YOU (${S.mode === "adult" ? "Adults" : "Kids & Teens"})\nNome: ${S.name}\nE-mail: ${S.email}\nWhatsApp: ${S.phone}\nData: ${new Date().toLocaleDateString("pt-BR")}\n\n` +
-    QUESTIONS[S.mode].map(q => `• ${q.h.replace(/[🙂👀]/g, "").trim()}\n  ${show(q) || "—"}`).join("\n");
+    QUESTIONS[S.mode].map(q => `• ${q.h.trim()}\n  ${show(q) || "—"}`).join("\n");
 }
 
 async function summary(){
   const list = QUESTIONS[S.mode];
   el.innerHTML = `<div class="progress"><div class="bar"><i style="width:100%"></i></div>Done!</div>
-  <div class="card"><h2>Thank you, ${esc((S.a.name || S.name).split(/[ ,]/)[0] || "friend")}! 🎉</h2>
+  <div class="card"><h2>Thank you, ${esc((S.a.name || S.name).split(/[ ,]/)[0] || "friend")}!</h2>
   <p class="msg" id="msg" role="status">Enviando as suas respostas pra Blooming…</p>
   <div class="nav" id="acoes"></div>
   <div class="resumo">${list.map(q => `<div><small>${esc(q.t)}</small>${esc(show(q) || "—")}</div>`).join("")}</div></div>`;

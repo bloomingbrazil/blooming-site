@@ -36,7 +36,7 @@ p{margin:0}a{color:inherit}
 html{scroll-padding-top:84px;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
-<script src="assets/menu.js?v=202612022024"></script>
+<script src="assets/menu.js?v=202612022031"></script>
 </head>
 <body>
 
@@ -294,7 +294,7 @@ button.go{border:0;width:100%;text-align:center}
 
 <script>
 {
-  const msg = encodeURIComponent('Oi! Vim pelo site da Blooming e quero saber mais sobre as aulas de inglês 😊');
+  const msg = encodeURIComponent('Oi! Vim pelo site da Blooming e quero saber mais sobre as aulas de inglês');
   for (const id of ['zap1','zap2','zap3','zap4']) {
     const a = document.getElementById(id);
     if (a) a.href = 'https://wa.me/5585984810351?text=' + msg;
@@ -338,7 +338,7 @@ button.go{border:0;width:100%;text-align:center}
     const ok = +b.dataset.i === L[li][2];
     b.classList.remove('no'); void b.offsetWidth;
     b.classList.add(ok ? 'ok' : 'no');
-    $('lMsg').textContent = ok ? 'Great job! ✓' : 'Almost! Try again.';
+    $('lMsg').textContent = ok ? 'Great job!' : 'Almost! Try again.';
   });
   $('lGo').addEventListener('click', () => { li = (li+1) % L.length; lesson(); });
   lesson();
@@ -380,7 +380,7 @@ button.go{border:0;width:100%;text-align:center}
   $('vOps').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const ok = VQ[+b.dataset.i][1]; b.classList.remove('no'); void b.offsetWidth; b.classList.add(ok?'ok':'no');
-    $('vMsg').textContent = ok ? 'Correct! ✓' : 'Listen again and try once more.';
+    $('vMsg').textContent = ok ? 'Correct!' : 'Listen again and try once more.';
   });
   const YT = '';
   if (YT && location.protocol.startsWith('http') && !location.hostname.endsWith('claude.ai')) {
@@ -391,7 +391,7 @@ button.go{border:0;width:100%;text-align:center}
     {ia:"Good morning! Can I see your passport, please?", ops:[["Sure, here you are.",1],["Yes, I am passport.",0]]},
     {ia:"Thank you! Where are you flying to today?", ops:[["I'm going to Lisbon.",1],["I going Lisbon.",0]]},
     {ia:"Great! Did you pack your bag yourself?", ops:[["Yes, I did.",1],["Yes, I packed myself it.",0]]},
-    {ia:"Perfect. Have a nice flight! ✈", ops:[["Start again",2]]}
+    {ia:"Perfect. Have a nice flight!", ops:[["Start again",2]]}
   ];
   let ti = 0;
   const bal = (cls, t) => { const d = document.createElement('div'); d.className = 'bal ' + cls; d.textContent = t; $('tChat').appendChild(d); $('tChat').scrollTop = 1e6; };

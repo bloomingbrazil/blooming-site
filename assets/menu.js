@@ -6,27 +6,28 @@
   const COR = {A1:"#F4EEFC",A2:"#DCC8F8",B1:"#B57BF0",B2:"#7A45DA",C1:"#450FB0"};
   const TINTA = {A1:"#450FB0",A2:"#450FB0",B1:"#fff",B2:"#fff",C1:"#fff"};
 
+  const I = {casa:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',pessoa:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',lapis:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',livro:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',trilha:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/></svg>',letras:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-14 5 14"/><path d="M5 14h6"/><path d="M15 13a3 3 0 1 1 6 0v6"/><path d="M21 16h-3a3 3 0 1 0 0 3"/></svg>',cartas:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg>',jogo:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18" cy="13.5" r=".8"/></svg>',play:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>',balao:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',zap:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1.5-4A8 8 0 1 1 9 18z"/></svg>',painel:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',som:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>'};
   // Cada seção por nível: { A1:[{t:"Verb to be", href:"..."}], ... }. Vazio = "Em breve".
   const vazio = () => ({A1:[],A2:[],B1:[],B2:[],C1:[]});
   const MAPA = [
-    {id:"inicio", nome:"Início", href:"index.html", icone:"⌂"},
-    {id:"area", nome:"Área do aluno", href:"area.html", icone:"☺"},
-    {id:"testes", nome:"Testes", icone:"✎", itens:[
+    {id:"inicio", nome:"Início", href:"index.html", icone:I.casa},
+    {id:"area", nome:"Área do aluno", href:"area.html", icone:I.pessoa},
+    {id:"testes", nome:"Testes", icone:I.lapis, itens:[
       {t:"Teste de nível", href:"teste.html"},
       {t:"Getting to know you", href:"conhecer.html"},
       {t:"Speaking test", href:"speaking.html"}]},
-    {id:"conteudos", nome:"Conteúdos (gramática)", icone:"✦", niveis:vazio()},
-    {id:"trilhas", nome:"Trilhas de lições", icone:"➜", niveis:vazio()},
-    {id:"vocab", nome:"Vocabulary", icone:"Aa", niveis:vazio()},
-    {id:"flash", nome:"Flashcards", icone:"❐", niveis:vazio()},
-    {id:"jogos", nome:"Jogos", icone:"★", niveis:vazio()},
-    {id:"videos", nome:"Vídeos com perguntas", icone:"▶", niveis:vazio()},
-    {id:"conversa", nome:"Conversação com IA", icone:"💬", breve:true},
-    {id:"contato", nome:"Falar com a Blooming", href:"https://wa.me/5585984810351?text=" + encodeURIComponent("Oi! Vim pelo site da Blooming 😊"), icone:"✆", externo:true}
+    {id:"conteudos", nome:"Conteúdos (gramática)", icone:I.livro, niveis:vazio()},
+    {id:"trilhas", nome:"Trilhas de lições", icone:I.trilha, niveis:vazio()},
+    {id:"vocab", nome:"Vocabulary", icone:I.letras, niveis:vazio()},
+    {id:"flash", nome:"Flashcards", icone:I.cartas, niveis:vazio()},
+    {id:"jogos", nome:"Jogos", icone:I.jogo, niveis:vazio()},
+    {id:"videos", nome:"Vídeos com perguntas", icone:I.play, niveis:vazio()},
+    {id:"conversa", nome:"Conversação com IA", icone:I.balao, breve:true},
+    {id:"contato", nome:"Falar com a Blooming", href:"https://wa.me/5585984810351?text=" + encodeURIComponent("Oi! Vim pelo site da Blooming"), icone:I.zap, externo:true}
   ];
   const SO_EQUIPE = [
-    {id:"painel", nome:"Painel", href:"painel.html", icone:"▦"},
-    {id:"fonetica", nome:"Fonética e sílabas", icone:"♪", breve:true}
+    {id:"painel", nome:"Painel", href:"painel.html", icone:I.painel},
+    {id:"fonetica", nome:"Fonética e sílabas", icone:I.som, breve:true}
   ];
 
   const css = `
@@ -44,7 +45,7 @@
   .mitem,.msec>summary{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 12px;border-radius:12px;font-weight:600;font-size:15px;color:#2e2a38;text-decoration:none;width:100%}
   .mitem:hover,.msec>summary:hover{background:#EDE6F8}
   .mitem:focus-visible,.msec>summary:focus-visible{outline:3px solid #B57BF0}
-  .mico{width:26px;text-align:center;color:#450FB0;font-size:16px;flex:none}
+  .mico{width:26px;display:grid;place-items:center;color:#450FB0;flex:none}
   .msec>summary::-webkit-details-marker{display:none}
   .msec>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid #5d5670;border-bottom:2px solid #5d5670;transform:rotate(45deg);transition:transform .2s}
   .msec[open]>summary::after{transform:rotate(-135deg)}

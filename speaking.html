@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022024">
+<link rel="stylesheet" href="assets/app.css?v=202612022031">
 <style>
 .pics{display:grid;gap:8px}.pics.n2{grid-template-columns:1fr 1fr}.pics.n3{grid-template-columns:1fr 1fr 1fr}
 .pics>div{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
@@ -33,9 +33,9 @@
 .escrita{font-size:15px;color:var(--mute)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022024"></script>
-<script src="assets/menu.js?v=202612022024"></script>
-<script src="assets/speaking-data.js?v=202612022024"></script>
+<script src="assets/blooming.js?v=202612022031"></script>
+<script src="assets/menu.js?v=202612022031"></script>
+<script src="assets/speaking-data.js?v=202612022031"></script>
 </head>
 <body>
 <main class="app" id="screen"></main>
@@ -103,7 +103,7 @@ async function intro(){
       <li><b>Responder:</b> toque no microfone e responda com calma. Tente falar pelo menos uns 30 segundos.</li>
       <li><b>Parar:</b> toque de novo pra parar. Depois vem uma perguntinha extra sobre o mesmo assunto.</li>
     </ol>
-    <p class="note">Faça num lugar silencioso, de preferência com fone com microfone. Não tem certo ou errado: fale do seu jeito, a equipe Blooming vai ouvir tudo com carinho. 💜</p>
+    <p class="note">Faça num lugar silencioso, de preferência com fone com microfone. Não tem certo ou errado: fale do seu jeito, a equipe Blooming vai ouvir tudo com carinho. </p>
     <div class="field"><span style="font-weight:600;font-size:14px">Who's taking the test?</span>
       <div class="choices">
         <button class="pick" data-g="adults" aria-pressed="${S.grupo === "adults"}"><b>Adults</b><span class="muted" style="font-size:14px">Adultos</span></button>
@@ -249,7 +249,7 @@ function asText(){
 
 async function fim(){
   if(stream) stream.getTracks().forEach(t => t.stop());
-  el.innerHTML = `<div class="card"><h2>Great job, ${esc(S.name.split(" ")[0])}! 🎉</h2>
+  el.innerHTML = `<div class="card"><h2>Great job, ${esc(S.name.split(" ")[0])}!</h2>
     <p class="msg" id="msg" role="status">Enviando as suas respostas… não feche essa página.</p>
     <div class="bar"><i id="pb" style="width:5%"></i></div><div class="nav" id="acoes"></div></div>`;
   const msg = document.getElementById("msg"), pb = document.getElementById("pb"), acoes = document.getElementById("acoes");

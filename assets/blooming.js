@@ -38,7 +38,7 @@
   }
 
   function zap(text){
-    return "https://wa.me/" + ZAP + "?text=" + encodeURIComponent(text || "Oi! Vim pelo site da Blooming e quero saber mais sobre as aulas de inglês 😊");
+    return "https://wa.me/" + ZAP + "?text=" + encodeURIComponent(text || "Oi! Vim pelo site da Blooming e quero saber mais sobre as aulas de inglês");
   }
 
   /* Cabeçalho roxo com a logo original e os botões de conta */
