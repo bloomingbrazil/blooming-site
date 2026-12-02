@@ -136,7 +136,12 @@
   }
   const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
 
-  window.B = { sb, esc, session, profile, access, zap, header, requireLogin, track, speakingHtml, copia, novoId };
+  /* Contato da pessoa que está fazendo os testes, pra não pedir de novo (vale 2 dias) */
+  function guardaContato(c){ try{ localStorage.setItem("blooming_contato", JSON.stringify(Object.assign({}, c, {ts:Date.now()}))); }catch(e){} }
+  function contato(){ try{ const c = JSON.parse(localStorage.getItem("blooming_contato") || "null"); return c && Date.now() - c.ts < 2*864e5 ? c : null; }catch(e){ return null; } }
+  function esqueceContato(){ try{ localStorage.removeItem("blooming_contato"); }catch(e){} }
+
+  window.B = { guardaContato, contato, esqueceContato, sb, esc, session, profile, access, zap, header, requireLogin, track, speakingHtml, copia, novoId };
 
   const page = location.pathname.split("/").pop();
   if(PAGE_AREA[page] !== undefined) addEventListener("load", () => track(PAGE_AREA[page]));

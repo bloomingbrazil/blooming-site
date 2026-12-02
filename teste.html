@@ -59,6 +59,7 @@ async function intro(){
   const saved = loadSaved();
   const p = await B.profile();
   if(p){ userId = p.id; S.name = S.name || p.full_name || ""; S.email = S.email || p.email || ""; S.phone = S.phone || p.phone || ""; }
+  const ct = B.contato(); if(ct){ S.grupo = S.grupo || ct.grupo; S.name = S.name || ct.name; S.email = S.email || ct.email; S.phone = S.phone || ct.phone; }
   el.innerHTML = `<div class="card">
    <h1>English placement test</h1>
    <p class="muted">O teste vai ficando mais difícil conforme você acerta e termina sozinho quando chega no seu nível. Leva de 20 a 35 minutos.</p>
@@ -78,20 +79,21 @@ async function intro(){
    <div class="field"><label for="nm">Your full name</label><input type="text" id="nm" autocomplete="name" value="${esc(S.name)}"></div>
    <div class="field"><label for="em">E-mail</label><input type="email" id="em" autocomplete="email" value="${esc(S.email)}"></div>
    <div class="field"><label for="ph">WhatsApp</label><input type="tel" id="ph" autocomplete="tel" value="${esc(S.phone)}"></div>
-   <label class="check"><input type="checkbox" id="lg"><span id="lgtxt">Li e concordo com a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e autorizo a Blooming a guardar as minhas respostas pra avaliar o meu nível.</span></label>
+   <label class="check"><input type="checkbox" id="lg"><span id="lgtxt">Li e concordo com a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e autorizo a Blooming a guardar as minhas respostas nos testes (teste de nível, Getting to know you e Speaking).</span></label>
    <div class="nav"><button class="btn cheio dir" id="go" disabled>${saved ? "Começar um novo" : "Start"}</button></div></div>`;
   const nm = document.getElementById("nm"), em = document.getElementById("em"), ph = document.getElementById("ph"), lg = document.getElementById("lg"), go = document.getElementById("go");
   const lgtxt = document.getElementById("lgtxt");
   const upd = () => {
     go.toggleAttribute("disabled", !(S.grupo && nm.value.trim() && /\S+@\S+\.\S+/.test(em.value) && ph.value.trim() && lg.checked));
     lgtxt.innerHTML = S.grupo === "kids_teens"
-      ? `Sou o(a) responsável, ou tenho autorização dele(a), li a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e autorizo a Blooming a guardar as respostas pra avaliar o nível do aluno.`
-      : `Li e concordo com a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e autorizo a Blooming a guardar as minhas respostas pra avaliar o meu nível.`;
+      ? `Sou o(a) responsável, ou tenho autorização dele(a), li a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e autorizo a Blooming a guardar as respostas do aluno nos testes (teste de nível, Getting to know you e Speaking).`
+      : `Li e concordo com a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e autorizo a Blooming a guardar as minhas respostas nos testes (teste de nível, Getting to know you e Speaking).`;
   };
   el.querySelectorAll(".pick").forEach(b => b.onclick = () => { el.querySelectorAll(".pick").forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); S.grupo = b.dataset.g; upd(); });
   [nm, em, ph].forEach(i => i.oninput = upd); lg.onchange = upd; upd();
   go.onclick = () => {
     clearSaved();
+    B.guardaContato({grupo:S.grupo, name:nm.value.trim(), email:em.value.trim(), phone:ph.value.trim()});
     Object.assign(S, {subId:null, name:nm.value.trim(), email:em.value.trim(), phone:ph.value.trim(), lgpd:true, lvl:0, results:[], picks:{}, plays:{}, listen:{}, wp:{}, writing:"", items:buildLevel(LEVELS[0]), i:0, saved:false});
     item();
   };

@@ -34,8 +34,8 @@
   .mbtn:hover,.mbtn:focus-visible{background:rgba(255,255,255,.15)}
   .mbtn svg{width:24px;height:24px;fill:currentColor}
   .mfundo{position:fixed;inset:0;background:rgba(20,8,48,.45);z-index:90;opacity:0;pointer-events:none;transition:opacity .2s}
-  .mgaveta{position:fixed;top:0;left:0;bottom:0;width:min(340px,88vw);background:#fff;z-index:91;transform:translateX(-102%);transition:transform .25s;display:flex;flex-direction:column;font-family:Poppins,system-ui,sans-serif;color:#2e2a38;box-shadow:12px 0 40px -20px rgba(69,15,176,.6)}
-  .maberto .mfundo{opacity:1;pointer-events:auto}.maberto .mgaveta{transform:none}
+  .mgaveta{position:fixed;top:0;left:0;bottom:0;width:min(340px,88vw);background:#fff;z-index:91;transform:translateX(-102%);transition:transform .25s,visibility .25s;visibility:hidden;display:flex;flex-direction:column;font-family:Poppins,system-ui,sans-serif;color:#2e2a38;box-shadow:12px 0 40px -20px rgba(69,15,176,.6)}
+  .maberto .mfundo{opacity:1;pointer-events:auto}.maberto .mgaveta{transform:none;visibility:visible}
   .mtopo{background:#450FB0;padding:14px 16px;display:flex;align-items:center;gap:10px}
   .mtopo img{height:26px;width:auto}
   .mfechar{all:unset;cursor:pointer;margin-left:auto;color:#fff;font-size:26px;line-height:1;width:36px;height:36px;display:grid;place-items:center;border-radius:10px}

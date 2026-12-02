@@ -93,6 +93,7 @@ async function intro(){
     const base = data && data[0] && data[0].result && data[0].result.base; if(base) sugest = Math.max(0, LEVELS.indexOf(base));
   }
   S.lvl = sugest;
+  const ct = B.contato(); if(ct){ S.grupo = ct.grupo; S.name = S.name || ct.name; S.email = S.email || ct.email; S.phone = S.phone || ct.phone; }
   el.innerHTML = `<div class="card">
     <h1>Speaking test</h1>
     <p class="muted">Você vai ouvir umas perguntas em inglês e responder <b>falando</b>, como numa conversa. Leva uns 15 minutos.</p>
@@ -104,8 +105,8 @@ async function intro(){
     <p class="note">Faça num lugar silencioso, de preferência com fone com microfone. Não tem certo ou errado: fale do seu jeito, a equipe Blooming vai ouvir tudo com carinho. 💜</p>
     <div class="field"><span style="font-weight:600;font-size:14px">Who's taking the test?</span>
       <div class="choices">
-        <button class="pick" data-g="adults" aria-pressed="false"><b>Adults</b><span class="muted" style="font-size:14px">Adultos</span></button>
-        <button class="pick" data-g="kids_teens" aria-pressed="false"><b>Kids &amp; Teens</b><span class="muted" style="font-size:14px">Crianças e adolescentes</span></button>
+        <button class="pick" data-g="adults" aria-pressed="${S.grupo === "adults"}"><b>Adults</b><span class="muted" style="font-size:14px">Adultos</span></button>
+        <button class="pick" data-g="kids_teens" aria-pressed="${S.grupo === "kids_teens"}"><b>Kids &amp; Teens</b><span class="muted" style="font-size:14px">Crianças e adolescentes</span></button>
       </div></div>
     <div class="field"><label>Your level</label>
       <span class="muted" style="font-size:14px">Use o resultado do teste de nível. Se não fez, escolha o que achar mais perto.</span>
@@ -128,6 +129,7 @@ async function intro(){
   ["nm","em","ph"].forEach(i => $(i).oninput = upd); $("lg").onchange = upd; upd();
   $("go").onclick = async () => {
     S.name = $("nm").value.trim(); S.email = $("em").value.trim(); S.phone = $("ph").value.trim();
+    B.guardaContato({grupo:S.grupo, name:S.name, email:S.email, phone:S.phone});
     try{
       stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true } });
     }catch(e){

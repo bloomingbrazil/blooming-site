@@ -10,7 +10,7 @@ p{margin:0}a{color:var(--roxo)}
 [hidden]{display:none!important}
 
 .topo{position:sticky;top:0;z-index:10;background:var(--roxo);box-shadow:0 6px 20px -12px rgba(69,15,176,.6)}
-.topo .in{display:flex;align-items:center;gap:12px;padding:12px max(5vw,16px);max-width:1180px;margin:0 auto}
+.topo .in{display:flex;align-items:center;gap:12px;padding:12px clamp(12px,2.5vw,32px)}
 .topo img{height:30px;width:auto;display:block}
 .topo nav{margin-left:auto;display:flex;gap:8px;align-items:center}
 .topo nav a,.topo nav button{all:unset;cursor:pointer;color:#fff;font-weight:600;font-size:14px;padding:8px 14px;border:2px solid #fff;border-radius:999px;white-space:nowrap}
@@ -18,8 +18,9 @@ p{margin:0}a{color:var(--roxo)}
 .topo nav .sem{border-color:transparent}
 @media(max-width:420px){.topo img{height:24px}.topo nav a,.topo nav button{padding:6px 10px;font-size:13px}}
 
-.app{max-width:640px;margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:18px}
-.app.largo{max-width:1100px}
+.app{max-width:1000px;margin:0 auto;padding:clamp(20px,3vw,40px) clamp(14px,3vw,32px) 56px;display:flex;flex-direction:column;gap:18px}
+.card{padding:clamp(20px,3vw,36px)}
+.app.largo{max-width:1280px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:16px}
 .muted{color:var(--mute)}
 .note{font-size:14px;color:var(--mute);background:var(--soft);border-radius:14px;padding:12px 14px}
@@ -59,7 +60,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--roxo)}
 .progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--roxo);border-radius:99px;transition:width .3s}
-.q{font-weight:600;font-size:clamp(18px,4.6vw,21px);line-height:1.35;color:var(--ink)}
+.q{font-weight:600;font-size:clamp(18px,2.4vw,24px);line-height:1.35;color:var(--ink)}
 .gap{display:inline-block;width:2.6em;height:3px;background:var(--lilas);border-radius:2px;vertical-align:-.12em;margin:0 .15em}
 .passage{background:var(--soft);border-left:4px solid var(--lilas);border-radius:12px;padding:14px 16px;font-size:15.5px;line-height:1.65}
 .opts{display:flex;flex-direction:column;gap:10px}

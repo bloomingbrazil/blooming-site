@@ -29,7 +29,17 @@ const S = {mode:null, i:0, a:{}, name:"", email:"", phone:"", saved:false};
 const persist = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
 const MODE = {adult:"adults", kid:"kids_teens"};
 
-async function welcome(){
+const MODE_INV = {adults:"adult", kids_teens:"kid"};
+async function welcome(forcar){
+  // veio do teste de nível? então já sabemos quem é: vai direto pras perguntas
+  const ct = B.contato();
+  if(ct && !forcar){
+    let velho = null; try{ velho = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){}
+    if(velho && velho.mode && !velho.saved && velho.email === ct.email) Object.assign(S, velho);
+    else Object.assign(S, {mode:MODE_INV[ct.grupo] || "adult", i:0, a:{name:ct.name}, saved:false, subId:null});
+    S.name = ct.name; S.email = ct.email; S.phone = ct.phone; S.veio = true;
+    return step();
+  }
   let old = null; try{ old = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){}
   if(old && old.mode && !old.saved) Object.assign(S, old);
   const p = await B.profile();
@@ -63,6 +73,7 @@ async function welcome(){
   [nm, em, ph].forEach(i => i.oninput = upd); lg.onchange = upd; upd();
   go.onclick = () => {
     S.name = nm.value.trim(); S.email = em.value.trim(); S.phone = ph.value.trim();
+    B.guardaContato({grupo:MODE[S.mode], name:S.name, email:S.email, phone:S.phone});
     if(!S.a.name) S.a.name = S.name;
     step();
   };
@@ -81,8 +92,9 @@ function step(){
   }
   persist();
   el.innerHTML = `<div class="progress"><div class="bar"><i style="width:${pct}%"></i></div>${S.i + 1}/${list.length}</div>
+  ${S.veio && S.i === 0 ? `<p class="muted" style="font-size:14px">Respondendo como <b>${esc(S.name)}</b> · ${S.mode === "kid" ? "Kids &amp; Teens" : "Adults"} · <a href="#" id="trocar">não é você?</a></p>` : ""}
   <div class="card"><span class="tag">${esc(q.tag)}</span><h2>${esc(q.t)}</h2><p class="muted">${esc(q.h)}</p>${field}
-  <div class="nav"><button class="btn ghost" id="back">← Back</button><button class="btn cheio dir" id="next">${S.i === list.length - 1 ? "Finish" : "Next →"}</button></div></div>`;
+  <div class="nav">${S.i || !S.veio ? `<button class="btn ghost" id="back">← Back</button>` : ""}<button class="btn cheio dir" id="next">${S.i === list.length - 1 ? "Finish" : "Next →"}</button></div></div>`;
   el.querySelectorAll(".chip").forEach(c => c.onclick = () => {
     const on = c.getAttribute("aria-pressed") !== "true";
     if(q.type === "single") el.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", "false"));
@@ -92,7 +104,8 @@ function step(){
   if(inp && q.type !== "multi" && q.type !== "single") inp.focus();
   if(inp) inp.addEventListener("keydown", e => { if(e.key === "Enter" && inp.tagName === "INPUT"){ e.preventDefault(); save(q); go(1); } });
   document.getElementById("next").onclick = () => { save(q); go(1); };
-  document.getElementById("back").onclick = () => { save(q); S.i ? go(-1) : welcome(); };
+  const tr = document.getElementById("trocar"); if(tr) tr.onclick = e => { e.preventDefault(); B.esqueceContato(); S.veio = false; S.mode = null; S.a = {}; S.i = 0; welcome(true); };
+  const bk = document.getElementById("back"); if(bk) bk.onclick = () => { save(q); S.i ? go(-1) : welcome(true); };
 }
 function save(q){
   if(q.type === "text" || q.type === "long") S.a[q.id] = document.getElementById("f_" + q.id).value.trim();
