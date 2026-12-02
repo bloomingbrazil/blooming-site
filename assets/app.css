@@ -1,5 +1,5 @@
 /* Blooming · estilo das páginas do app (entrar, área, testes, painel) */
-:root{color-scheme:light;--bg:#F7F4FC;--soft:#EDE6F8;--card:#fff;--ink:#2e2a38;--mute:#5d5670;--roxo:#450FB0;--lilas:#B57BF0;--line:#e4dcf3;--ok:#1f7a5a;--ok-soft:#dff3ea;--erro:#b42318;--erro-soft:#fde8e6;
+:root{color-scheme:only light;--bg:#F7F4FC;--soft:#EDE6F8;--card:#fff;--ink:#2e2a38;--mute:#5d5670;--roxo:#450FB0;--lilas:#B57BF0;--line:#e4dcf3;--ok:#1f7a5a;--ok-soft:#dff3ea;--erro:#b42318;--erro-soft:#fde8e6;
   --a1:#F4EEFC;--a2:#DCC8F8;--b1:#B57BF0;--b2:#7A45DA;--c1:#450FB0}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}

@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="assets/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#450FB0">
+<meta name="color-scheme" content="only light">
 <title>Blooming · Inglês</title>
 <meta name="description" content="Aulas de inglês online ao vivo, individuais ou em grupo, com material personalizado da Blooming.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,8 +19,8 @@
    PICTURE: um celular que passa sozinho pelas atividades: lição, flashcards, vocabulário, jogo, vídeo e conversa
    COLOUR and TYPE: roxo da logo #450FB0 dominante, lilás #B57BF0 de apoio, lilás claro #EDE6F8 nos fundos; Poppins
    LAYOUT: cabeçalho roxo, herói com o celular, como funciona, plataforma, níveis, contato no rodapé roxo */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#130a26);--soft:light-dark(#EDE6F8,#1e1238);--card:light-dark(#ffffff,#24173f);--ink:light-dark(#2e2a38,#f1ecfb);--mute:light-dark(#5d5670,#c2b8d8);--roxo:#450FB0;--roxo-t:light-dark(#450FB0,#cdb4ff);--lilas:#B57BF0;--line:light-dark(#e4dcf3,#3a2b5c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light;--bg:#ffffff;--soft:#EDE6F8;--card:#ffffff;--ink:#2e2a38;--mute:#5d5670;--roxo:#450FB0;--roxo-t:#450FB0;--lilas:#B57BF0;--line:#e4dcf3}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0;color:var(--roxo-t)}
@@ -30,8 +31,6 @@ p{margin:0}a{color:inherit}
 .btn:hover{transform:translateY(-2px)}.btn:focus-visible,a:focus-visible{outline:3px solid var(--lilas);outline-offset:3px}
 .cheio{background:var(--roxo);color:#fff}.vazio{color:var(--roxo-t);border-color:var(--roxo-t)}
 .logo-claro{display:block}.logo-escuro{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo-claro{display:none}:root:not([data-theme=light]) .logo-escuro{display:block}}
-:root[data-theme=dark] .logo-claro{display:none}:root[data-theme=dark] .logo-escuro{display:block}
 /* lacuna de completar: linha reta lilás */
 .gap{display:inline-block;width:2.6em;height:3px;background:var(--lilas);border-radius:2px;vertical-align:.15em;margin:0 .15em}
 html{scroll-padding-top:84px;scroll-behavior:smooth}
