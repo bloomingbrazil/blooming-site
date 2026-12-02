@@ -39,8 +39,8 @@
       <fieldset class="field" style="border:0;padding:0;margin:0">
         <legend style="font-weight:600;font-size:14px;margin-bottom:8px">Você é aluno(a) da Blooming?</legend>
         <div class="choices">
-          <button type="button" class="pick" data-aluno="1" aria-pressed="false"><b>Sou ou quero ser</b><span class="muted" style="font-size:14px">A gente libera o seu acesso completo e monta a sua área.</span></button>
-          <button type="button" class="pick" data-aluno="0" aria-pressed="false"><b>Só quero conhecer</b><span class="muted" style="font-size:14px">3 dias grátis pra explorar os conteúdos.</span></button>
+          <button type="button" class="pick" data-aluno="1" aria-pressed="false"><b>Já sou aluno(a)</b><span class="muted" style="font-size:14px">A gente libera o seu acesso completo e monta a sua área.</span></button>
+          <button type="button" class="pick" data-aluno="0" aria-pressed="false"><b>Testar a versão gratuita</b><span class="muted" style="font-size:14px">3 dias grátis pra explorar os conteúdos.</span></button>
         </div>
       </fieldset>
       <label class="check"><input type="checkbox" id="c-lgpd"><span>Li e concordo com a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e autorizo a Blooming a guardar os meus dados pra cuidar do meu aprendizado.</span></label>
@@ -109,7 +109,7 @@ $("f-criar").onsubmit = async ev => {
   const nome = $("c-nome").value.trim(), email = $("c-email").value.trim(), zap = $("c-zap").value.trim(), password = $("c-senha").value;
   if(!nome || !email || !zap) return msg("Preencha nome, e-mail e WhatsApp.");
   if(password.length < 8) return msg("A senha precisa ter pelo menos 8 caracteres.");
-  if(querAluno === null) return msg("Conta pra gente se você é aluno(a) ou se só quer conhecer.");
+  if(querAluno === null) return msg("Escolha se você já é aluno(a) ou se quer testar a versão gratuita.");
   if(!$("c-lgpd").checked) return msg("Pra criar a conta, marque que concorda com a Política de Privacidade.");
   msg("Criando a sua conta…", true);
   const { data, error } = await B.sb.auth.signUp({
