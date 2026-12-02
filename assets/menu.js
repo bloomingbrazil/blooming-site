@@ -88,7 +88,7 @@
     const dentro = topo.querySelector(".in, .wrap") || topo;
     const btn = document.createElement("button");
     btn.className = "mbtn"; btn.setAttribute("aria-label", "Abrir menu"); btn.setAttribute("aria-expanded", "false");
-    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
     dentro.prepend(btn);
 
     const casca = document.createElement("div");
