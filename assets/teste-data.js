@@ -85,3 +85,63 @@ const WRITING = {
   B2:"Write 120 to 150 words: is working from home better than working at an office? Give your opinion with reasons.",
   C1:"Write 150 to 200 words: 'Social media does more harm than good.' To what extent do you agree?"
 };
+
+// Kids & Teens: mesmos pontos de gramática (pro diagnóstico ficar igual), com frases e textos do mundo deles.
+// O listening continua o mesmo (os áudios já gravados).
+const BANK_KIDS = {
+ A1:{gv:[
+  {q:"My mum ___ a doctor.",o:["is","are","am","be"],t:"Verb to be"},
+  {q:"I ___ eleven years old.",o:["am","is","are","be"],t:"Verb to be"},
+  {q:"My best friend ___ a big dog.",o:["has","have","having","haves"],t:"Have / has"},
+  {q:"___ you like video games?",o:["Do","Does","Are","Is"],t:"Present simple (perguntas)"},
+  {q:"There ___ twenty students in my class.",o:["are","is","am","be"],t:"There is / there are"},
+  {q:"The opposite of 'happy' is ___.",o:["sad","fast","tall","new"],t:"Vocabulário: adjetivos básicos"}],
+  read:{text:"Hi! I'm Leo and I'm ten. I live in Natal with my mum, my dad and my little sister, Bia. I go to school in the morning. My favourite subject is Science. In the afternoon, I play football with my friends in the park.",
+   qs:[{q:"How old is Leo?",o:["Ten","Eleven","Nine","Twelve"]},
+       {q:"What's Leo's favourite subject?",o:["Science","Maths","English","Art"]},
+       {q:"What does Leo do in the afternoon?",o:["He plays football","He goes to school","He watches TV","He helps his mum"]}]}},
+ A2:{gv:[
+  {q:"Last Saturday we ___ to the beach.",o:["went","go","goes","going"],t:"Past simple (irregulares)"},
+  {q:"I ___ a game when my mum called me for dinner.",o:["was playing","played","am playing","play"],t:"Past continuous"},
+  {q:"Maths is ___ than History for me.",o:["more difficult","most difficult","difficulter","the more difficult"],t:"Comparativos"},
+  {q:"We ___ watch the new film on Sunday.",o:["are going to","going to","will to","go to"],t:"Futuro com going to"},
+  {q:"There aren't ___ students in the library today.",o:["many","much","a little","little"],t:"Much / many (contáveis e incontáveis)"},
+  {q:"Can you ___ your homework before you play?",o:["do","make","take","bring"],t:"Vocabulário: collocations do dia a dia"}],
+  read:{text:"Last month, Julia's class went on a school trip to a farm. They travelled by bus and the trip took two hours. At the farm, they fed the goats and picked strawberries. Julia's friend Pedro fell in the mud, and everybody laughed, even Pedro! Julia says it was the best day of the year.",
+   qs:[{q:"How did the class get to the farm?",o:["By bus","By car","By train","On foot"]},
+       {q:"What did the students pick?",o:["Strawberries","Apples","Flowers","Eggs"]},
+       {q:"What happened to Pedro?",o:["He fell in the mud","He lost his bag","He got lost","He was sick"]}]}},
+ B1:{gv:[
+  {q:"I ___ English since I was seven.",o:["have studied","study","studied","am studying"],t:"Present perfect (since / for)"},
+  {q:"If I finish my homework early, I ___ online with my friends.",o:["will play","would play","played","would have played"],t:"First conditional"},
+  {q:"This school ___ in 1975.",o:["was built","built","is built","has built"],t:"Voz passiva"},
+  {q:"My teacher asked me why I ___ late.",o:["was","am","was I","am I"],t:"Reported speech"},
+  {q:"I'm not used to ___ in front of the whole class.",o:["speaking","speak","spoke","have spoken"],t:"Be used to + -ing"},
+  {q:"I always ___ new words in the dictionary.",o:["look up","look after","look for","look into"],t:"Phrasal verbs comuns"}],
+  read:{text:"More and more schools are using tablets in the classroom. Many students say lessons are more fun because they can watch videos and play learning games. However, some teachers worry that students get distracted easily and forget how to write by hand. Most schools now try to find a balance: tablets for some activities, and notebooks for others.",
+   qs:[{q:"Why do many students like using tablets?",o:["Lessons are more fun","They don't have homework","They can talk to friends","Tablets are cheap"]},
+       {q:"What are some teachers worried about?",o:["Students get distracted","Tablets break easily","Videos are too long","Students write too much"]},
+       {q:"What do most schools try to do?",o:["Find a balance between tablets and notebooks","Use only tablets","Use only notebooks","Stop using technology"]}]}},
+ B2:{gv:[
+  {q:"If I had studied more, I ___ the test.",o:["would have passed","would pass","will pass","had passed"],t:"Third conditional"},
+  {q:"By the time I got to school, the bell ___.",o:["had already rung","already rang","has already rung","was already ringing"],t:"Past perfect"},
+  {q:"I wish I ___ play the guitar.",o:["could","can","will","am able"],t:"Wish + past"},
+  {q:"My brother avoids ___ his room.",o:["tidying","to tidy","tidy","that tidies"],t:"Verb patterns (-ing / to)"},
+  {q:"___ being tired, she finished the race.",o:["Despite","Although","Even though","However"],t:"Conectivos de contraste"},
+  {q:"I can't ___ up with all this noise!",o:["put","make","get","take"],t:"Phrasal verbs intermediários"}],
+  read:{text:"Many teenagers say they feel pressure to look perfect online. Filters and edited photos can make everyday life seem boring in comparison. Psychologists suggest that following accounts that make you feel bad is a choice you can change. They also recommend spending time on hobbies away from the screen, which, they say, builds confidence in a way that 'likes' never can.",
+   qs:[{q:"What pressure do many teenagers feel?",o:["To look perfect online","To get good grades","To play sports","To have many friends at school"]},
+       {q:"What do psychologists say about the accounts you follow?",o:["You can choose to change them","You should follow more of them","They don't affect you","Only adults should follow them"]},
+       {q:"According to the text, what builds confidence?",o:["Hobbies away from the screen","Getting a lot of likes","Using filters","Posting every day"]}]}},
+ C1:{gv:[
+  {q:"The earlier you start revising, ___ you'll feel on exam day.",o:["the calmer","calmer","the calmest","calmest"],t:"Comparativo duplo (the more… the more)"},
+  {q:"Had I known about the test, I ___ harder.",o:["would have studied","would study","had studied","will study"],t:"Condicional com inversão"},
+  {q:"It's about time you ___ your room!",o:["cleaned","clean","will clean","have cleaned"],t:"It's (high) time + past"},
+  {q:"My grandmother, ___ grew up in Portugal, still speaks with an accent.",o:["who","that","which","whom"],t:"Relative clauses (non-defining)"},
+  {q:"No sooner ___ the exam than she realised her mistake.",o:["had she handed in","she had handed in","did she hand in","she handed in"],t:"Inversão (hardly / no sooner)"},
+  {q:"Don't worry about the presentation. It'll be a piece of ___!",o:["cake","bread","pie","sugar"],t:"Vocabulário: idioms"}],
+  read:{text:"Teenagers are often accused of being addicted to their phones, yet research paints a more nuanced picture. Much of what adults dismiss as wasted time, such as messaging friends or watching tutorials, actually helps young people maintain friendships and pick up new skills. The real issue, experts argue, is not screen time itself but what it replaces: sleep, physical activity and face-to-face conversation.",
+   qs:[{q:"What does the research suggest about teenagers and phones?",o:["The picture is more complex than people think","All phone use is harmful","Teenagers use phones less than adults","Phones have no effect on teenagers"]},
+       {q:"Which activity is mentioned as useful?",o:["Watching tutorials","Playing violent games","Scrolling without purpose","Buying things online"]},
+       {q:"According to experts, what is the real problem?",o:["What screen time replaces","The amount of messages","The price of phones","Watching videos"]}]}}
+};

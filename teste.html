@@ -44,7 +44,7 @@ const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ con
 const writingPrompt = base => (S.grupo === "kids_teens" ? WRITING_KIDS : WRITING)[base];
 
 function buildLevel(L){
-  const b = BANK[L], out = [];
+  const b = (S.grupo === "kids_teens" ? BANK_KIDS : BANK)[L], out = [];
   b.gv.forEach(x => out.push({L, kind:"gv", q:x.q, ans:x.o[0], opts:shuffle(x.o), t:x.t}));
   b.read.qs.forEach(x => out.push({L, kind:"read", text:b.read.text, q:x.q, ans:x.o[0], opts:shuffle(x.o), t:"Leitura (" + L + ")"}));
   LISTEN[L].qs.forEach(x => out.push({L, kind:"listen", intro:LISTEN[L].intro, q:x.q, ans:x.o[0], opts:shuffle(x.o), t:"Listening (" + L + ")"}));
