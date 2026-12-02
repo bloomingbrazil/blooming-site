@@ -11,7 +11,7 @@ const BANK_ADULTS = {
   {q:"___ she speak Spanish?",o:["Does","Do","Is","Are"],t:"Present simple (perguntas)"},
   {q:"They ___ like fish.",o:["don't","doesn't","aren't","isn't"],t:"Present simple (negativa)"},
   {q:"There ___ a supermarket near my house.",o:["is","are","am","be"],t:"There is / there are"},
-  {q:"This is ___ umbrella.",o:["an","a","the a","—"],t:"Artigos (a / an)"},
+  {q:"This is ___ umbrella.",o:["an","a","some","two"],t:"Artigos (a / an)"},
   {q:"Those are ___ keys.",o:["my","me","I","mine"],t:"Possessivos"},
   {q:"I can't find ___ phone. Have you seen it?",o:["my","me","mine","I"],t:"Possessivos"},
   {q:"The meeting is ___ Monday.",o:["on","in","at","to"],t:"Preposições de tempo"},

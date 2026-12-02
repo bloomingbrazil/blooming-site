@@ -11,7 +11,7 @@ const BANK_KIDS = {
   {q:"___ your dad play video games?",o:["Does","Do","Is","Are"],t:"Present simple (perguntas)"},
   {q:"I ___ like broccoli. Yuck!",o:["don't","doesn't","am not","isn't"],t:"Present simple (negativa)"},
   {q:"There ___ a big tree in my garden.",o:["is","are","am","be"],t:"There is / there are"},
-  {q:"I want ___ orange, please.",o:["an","a","the a","—"],t:"Artigos (a / an)"},
+  {q:"I want ___ orange, please.",o:["an","a","two","many"],t:"Artigos (a / an)"},
   {q:"This is my friend. ___ name is Davi.",o:["His","He","Him","He's"],t:"Possessivos"},
   {q:"Is this ___ pencil, Maria?",o:["your","you","yours","you're"],t:"Possessivos"},
   {q:"My birthday is ___ May.",o:["in","on","at","to"],t:"Preposições de tempo"},
