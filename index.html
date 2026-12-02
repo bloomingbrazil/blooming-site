@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blooming · Inglês</title>
+<meta name="description" content="Aulas de inglês online ao vivo, individuais ou em grupo, com material personalizado da Blooming.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: escola amiga, animada e clara; a Blooming fala como "a gente"
+   IDEA: o caderno de exercícios da Blooming saindo do papel e virando app
+   PICTURE: um celular que passa sozinho pelas atividades: lição, flashcards, vocabulário, jogo, vídeo e conversa
+   COLOUR and TYPE: roxo da logo #450FB0 dominante, lilás #B57BF0 de apoio, lilás claro #EDE6F8 nos fundos; Poppins
+   LAYOUT: cabeçalho roxo, herói com o celular, como funciona, plataforma, níveis, contato no rodapé roxo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#130a26);--soft:light-dark(#EDE6F8,#1e1238);--card:light-dark(#ffffff,#24173f);--ink:light-dark(#2e2a38,#f1ecfb);--mute:light-dark(#5d5670,#c2b8d8);--roxo:#450FB0;--roxo-t:light-dark(#450FB0,#cdb4ff);--lilas:#B57BF0;--line:light-dark(#e4dcf3,#3a2b5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0;color:var(--roxo-t)}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:20px}
+p{margin:0}a{color:inherit}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 26px;border-radius:999px;font-weight:600;text-decoration:none;font-size:16px;border:2px solid var(--roxo);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}.btn:focus-visible,a:focus-visible{outline:3px solid var(--lilas);outline-offset:3px}
+.cheio{background:var(--roxo);color:#fff}.vazio{color:var(--roxo-t);border-color:var(--roxo-t)}
+.logo-claro{display:block}.logo-escuro{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo-claro{display:none}:root:not([data-theme=light]) .logo-escuro{display:block}}
+:root[data-theme=dark] .logo-claro{display:none}:root[data-theme=dark] .logo-escuro{display:block}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.topo{position:sticky;top:0;z-index:10;background:#450FB0;box-shadow:0 6px 20px -12px rgba(69,15,176,.6)}
+.topo .menu a{color:#fff}.topo .menu a:not(.btn):hover{color:#e4d8fb}
+.topo .menu .btn{color:#fff;border-color:#fff}.topo .menu .btn:hover{background:#fff;color:#450FB0}
+.topo .wrap{display:flex;align-items:center;gap:20px;padding:14px max(5vw,16px);flex-wrap:wrap}
+.topo img{height:34px;width:auto}
+.menu{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.menu a{text-decoration:none;font-weight:500;font-size:15px;color:var(--mute)}.menu a:hover{color:var(--roxo-t)}
+.menu .btn{min-height:44px;padding:0 20px;font-size:15px;color:var(--roxo-t)}
+@media(max-width:760px){.menu a:not(.btn){display:none}.topo .wrap{flex-wrap:nowrap;gap:12px}}
+@media(max-width:420px){.topo img{height:26px}.menu .btn{padding:0 14px;font-size:14px}}
+</style>
+<header class="topo"><div class="wrap">
+  <a href="#inicio" aria-label="Blooming, início">
+    <img src="assets/logo-branca.png" alt="Blooming">
+  </a>
+  <nav class="menu" aria-label="Principal">
+    <a href="#como-funciona">Como funciona</a>
+    <a href="#plataforma">Plataforma</a>
+    <a href="#niveis">Níveis</a>
+    <a href="#contato">Contato</a>
+    <a class="btn vazio" href="#plataforma">Área do aluno</a>
+  </nav>
+</div></header>
+
+<style>
+.heroi .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.heroi h1{font-size:clamp(36px,5.4vw,58px);line-height:1.05}
+.heroi .sub{font-size:18px;color:var(--mute);margin:22px 0 32px;max-width:34em}
+.acoes{display:flex;gap:14px;flex-wrap:wrap}
+.selo{display:inline-block;background:var(--soft);color:var(--roxo-t);font-weight:600;font-size:14px;padding:6px 14px;border-radius:999px;margin-bottom:20px}
+.cena{position:relative;min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.cena::before{content:"";position:absolute;inset:4% 2% 14%;background:var(--soft);border-radius:44% 56% 52% 48%/48% 42% 58% 52%}
+.cel{position:relative;width:min(310px,calc(100vw - 150px));height:480px;background:var(--card);border:10px solid #1d1430;border-radius:42px;box-shadow:0 30px 60px -20px rgba(69,15,176,.45);overflow:hidden}
+.tela{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.tela::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;scroll-snap-align:start;padding:22px 18px;display:flex;flex-direction:column;gap:10px}
+.sl small{color:var(--mute);font-size:13px}.sl h3{font-size:21px}
+.sl .bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden}.sl .bar i{display:block;height:100%;background:var(--lilas);border-radius:9px}
+.sl .q{font-size:17px;font-weight:600;margin:8px 0 2px;color:var(--ink)}
+.op{border:2px solid var(--line);border-radius:14px;padding:9px 14px;font-weight:600;color:var(--ink);font-size:15px}
+.op.ok{border-color:var(--roxo);background:var(--soft);color:var(--roxo-t)}
+.go{margin-top:auto;background:var(--roxo);color:#fff;text-align:center;border-radius:999px;padding:11px;font-weight:600;font-size:15px}
+.card3d{flex:1;border-radius:22px;background:var(--roxo);color:#fff;display:grid;place-items:center;text-align:center;padding:18px;margin-top:6px}
+.card3d b{font-size:30px;display:block}.card3d span{font-size:15px;color:#e4d8fb}
+.notas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.notas div{border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;font-weight:600;background:var(--soft);color:var(--roxo-t)}
+.voc{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:9px 2px;font-size:15px}.voc b{color:var(--ink)}.voc span{color:var(--mute);font-size:14px}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px}.pares div{border:2px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center;font-weight:600;font-size:14px;color:var(--ink)}
+.pares .par{border-color:var(--lilas);background:var(--soft);color:var(--roxo-t)}.pares .feito{opacity:.35;text-decoration:line-through}
+.video{aspect-ratio:16/10;border-radius:16px;background:#1d1430;display:grid;place-items:center;position:relative}
+.video i{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center}.video i::after{content:"";border-left:16px solid #450FB0;border-block:10px solid transparent;margin-left:4px}
+.video em{position:absolute;left:10px;bottom:8px;font-style:normal;font-size:12px;color:#d3c2f6}
+.bal{max-width:85%;padding:9px 13px;border-radius:16px;font-size:14px;line-height:1.4}
+.bal.ia{background:var(--soft);color:var(--ink);border-bottom-left-radius:4px}.bal.eu{align-self:flex-end;background:var(--roxo);color:#fff;border-bottom-right-radius:4px}
+.dica{font-size:12px;color:var(--roxo-t);font-weight:600}
+.sl button{font:inherit;cursor:pointer;text-align:left}
+.ops{display:grid;gap:8px}.ops button{background:var(--card)}
+button.op:hover{border-color:var(--lilas)}.op.no{border-color:#c2410c;color:#c2410c;animation:treme .3s}
+@keyframes treme{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+button.go{border:0;width:100%;text-align:center}
+.card3d{border:0;width:100%;cursor:pointer;transition:transform .25s}.card3d:active{transform:scale(.97)}
+.notas button{border:0;border-radius:12px;padding:10px 4px;text-align:center;font-size:12px;font-weight:600;background:var(--soft);color:var(--roxo-t)}
+.notas button:hover{background:var(--lilas);color:#fff}
+.voc{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line)}.voc svg{width:16px;height:16px;flex:none;margin-left:8px;color:var(--lilas)}
+.voc b{flex:1}
+.pares button{border:2px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center;font-weight:600;font-size:14px;color:var(--ink);background:var(--card)}
+.pares button.sel{border-color:var(--lilas);background:var(--soft);color:var(--roxo-t)}
+.pares button:disabled{opacity:.35;text-decoration:line-through;cursor:default}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:16px}
+.chat{display:flex;flex-direction:column;gap:8px;flex:1;overflow:auto}
+.pontos{position:relative;display:flex;gap:2px;align-items:center;flex-wrap:nowrap;justify-content:center}
+.pontos button{border:0;background:transparent;font:600 13px Poppins,sans-serif;color:var(--mute);padding:8px 10px;white-space:nowrap;border-radius:999px;cursor:pointer;min-height:36px}
+.pontos button[aria-current=true]{background:var(--roxo);color:#fff}
+.pontos button:focus-visible{outline:3px solid var(--lilas)}
+.palco{position:relative;display:flex;align-items:center;gap:14px}
+.seta{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--roxo-t);background:var(--bg);color:var(--roxo-t);font:600 22px/1 Poppins,sans-serif;cursor:pointer;display:grid;place-items:center}.seta:hover{background:var(--roxo);border-color:var(--roxo);color:#fff}.seta:focus-visible{outline:3px solid var(--lilas);outline-offset:2px}
+@media(max-width:860px){.heroi .wrap{grid-template-columns:1fr}}
+.ponto{display:none;width:10px;height:10px;border-radius:50%;background:currentColor}
+@media(max-width:520px){.pontos .nome{display:none}.ponto{display:block}.pontos button:not(.seta){padding:13px;min-height:36px}}
+</style>
+<section class="band heroi" id="inicio"><div class="wrap">
+  <div>
+    <span class="selo">Aulas online ao vivo, individuais ou em grupo</span>
+    <h1>Aprenda a falar inglês sem sair de casa</h1>
+    <p class="sub">Aulas feitas só pra você, com um material montado a partir do seu nível, dos seus objetivos e até dos seus gostos. E entre uma aula e outra, uma plataforma cheia de conteúdos, jogos e exercícios pra você praticar.</p>
+    <div class="acoes">
+      <a class="btn cheio" id="zap1" href="https://wa.me/5585984810351">Quero começar</a>
+      <a class="btn vazio" href="https://bloominglessons.netlify.app">Fazer o teste de nível</a>
+    </div>
+  </div>
+  <div class="cena">
+    <div class="palco">
+    <button class="seta" id="ant" aria-label="Atividade anterior">‹</button>
+    <div class="cel" role="region" aria-roledescription="carrossel" aria-label="Prévia das atividades da plataforma Blooming">
+      <div class="tela" id="tela" tabindex="0">
+        <div class="sl" aria-label="Lesson">
+          <small>Lesson · Unit 1 · A1</small><h3 style="color:var(--roxo-t)">Verb To Be</h3>
+          <div class="bar"><i id="lBar" style="width:33%"></i></div>
+          <p class="q" id="lQ"></p>
+          <div id="lOps" class="ops"></div>
+          <p class="dica" id="lMsg" aria-live="polite"></p>
+          <button class="go" id="lGo">Next</button>
+        </div>
+        <div class="sl" aria-label="Flashcards">
+          <small>Flashcards · tap the card</small><h3 style="color:var(--roxo-t)">Nature</h3>
+          <button class="card3d" id="fCard" aria-live="polite"></button>
+          <p class="dica">How easy was it to remember?</p>
+          <div class="notas"><button data-n>Hard</button><button data-n>Good</button><button data-n>Easy</button></div>
+        </div>
+        <div class="sl" aria-label="Vocabulary">
+          <small>Vocabulary · tap to listen</small><h3 style="color:var(--roxo-t)">At home</h3>
+          <div id="vList"></div>
+        </div>
+        <div class="sl" aria-label="Game">
+          <small>Game · Match the pairs</small><h3 style="color:var(--roxo-t)">Daily routine</h3>
+          <div class="pares" id="gPares"></div>
+          <button class="go" id="gGo">0 of 4 pairs</button>
+        </div>
+        <div class="sl" aria-label="Video">
+          <small>Video · Listening B1</small><h3 style="color:var(--roxo-t)">Ordering coffee</h3>
+          <div class="video" id="vVideo"><i></i><em>Vídeo de exemplo</em></div>
+          <p class="q" style="font-size:15px">What does the customer order?</p>
+          <div class="ops" id="vOps"></div>
+          <p class="dica" id="vMsg" aria-live="polite"></p>
+        </div>
+        <div class="sl" aria-label="Talk">
+          <small>Talk · Practice speaking</small><h3 style="color:var(--roxo-t)">At the airport</h3>
+          <div class="chat" id="tChat" aria-live="polite"></div>
+          <div class="ops" id="tOps"></div>
+        </div>
+      </div>
+    </div>
+    <button class="seta" id="prox" aria-label="Próxima atividade">›</button>
+    </div>
+    <div class="pontos" id="nomes"></div>
+  </div>
+</div></section>
+
+<style>
+.passos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:40px}
+.passo{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px 22px}
+.passo svg{width:44px;height:44px;margin-bottom:14px}
+.passo p{color:var(--mute);margin-top:8px;font-size:15px}
+.intro{color:var(--mute);font-size:17px;margin-top:12px;max-width:40em}
+@media(max-width:980px){.passos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.passos{grid-template-columns:1fr}}
+</style>
+<section class="band" id="como-funciona" style="background:var(--soft)"><div class="wrap">
+  <h2>Como funciona</h2>
+  <p class="intro">Nada de livro igual pra todo mundo. O seu caminho começa entendendo quem você é.</p>
+  <div class="passos">
+    <div class="passo">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#B57BF0"/><circle cx="22" cy="17" r="7" fill="#fff"/><path d="M10 34c2-7 7-10 12-10s10 3 12 10" fill="#fff"/></svg>
+      <h3>A gente se conhece</h3>
+      <p>Você preenche sua ficha e faz o teste de nível, com gramática, vocabulário, leitura, escrita e uma conversa com um dos nossos professores.</p>
+    </div>
+    <div class="passo">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#450FB0"/><rect x="13" y="11" width="18" height="23" rx="3" fill="#fff"/><path d="M17 18h10M17 23h10M17 28h6" stroke="#450FB0" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <h3>Material sob medida</h3>
+      <p>Montamos o seu workbook com base no seu nível, nos seus objetivos e no que você gosta.</p>
+    </div>
+    <div class="passo">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#B57BF0"/><rect x="10" y="13" width="24" height="16" rx="3" fill="#fff"/><path d="M18 33h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M19 17l7 4-7 4z" fill="#450FB0"/></svg>
+      <h3>Aulas ao vivo</h3>
+      <p>Individuais ou em grupo, online, de onde você estiver: em casa, no trabalho ou até viajando.</p>
+    </div>
+    <div class="passo">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#450FB0"/><rect x="11" y="15" width="22" height="14" rx="7" fill="#fff"/><path d="M16 22h5M18.5 19.5v5" stroke="#450FB0" stroke-width="2.4" stroke-linecap="round"/><circle cx="27" cy="20.5" r="1.8" fill="#450FB0"/><circle cx="29" cy="24" r="1.8" fill="#B57BF0"/></svg>
+      <h3>Prática entre as aulas</h3>
+      <p>Na sua área do aluno tem jogos e atividades pra você praticar quando quiser e o quanto quiser, além dos que o seu professor separa especialmente pra você.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:40px}
+.aviso{font-size:13px;color:var(--mute);margin-top:6px}
+.mod{border:2px solid var(--line);border-radius:22px;padding:22px;background:var(--card);position:relative}
+.mod h3{font-size:18px;color:var(--ink)}.mod p{color:var(--mute);font-size:15px;margin-top:6px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--roxo-t);margin-bottom:12px}
+.mod.destaque{background:var(--roxo);border-color:var(--roxo)}.mod.destaque h3,.mod.destaque p{color:#fff}.mod.destaque .tag{background:#fff;color:#450FB0}
+</style>
+<section class="band" id="plataforma"><div class="wrap">
+  <h2>A plataforma Blooming</h2>
+  <p class="intro">Tudo o que você precisa pra praticar inglês em um lugar só.</p>
+  <p class="aviso"><em>Faça o login para liberar o acesso.</em></p>
+  <div class="mods">
+    <div class="mod destaque"><span class="tag">Com login</span><h3>Área do aluno</h3><p>Seu workbook, suas aulas e as atividades que o seu professor separou pra você, com o seu progresso.</p></div>
+    <div class="mod"><span class="tag">Em breve</span><h3>Conteúdos por nível</h3><p>Cada tema explicado de verdade, com regras, usos, estrutura e exceções. Dá pra buscar por tema.</p></div>
+    <div class="mod"><span class="tag">Em breve</span><h3>Trilhas de lições</h3><p>Explicação, exercícios e jogo, passo a passo, do A1 ao C1.</p></div>
+    <div class="mod"><span class="tag">Em breve</span><h3>Vocabulário</h3><p>Listas de palavras por tema e por nível, com exemplos.</p></div>
+    <div class="mod"><span class="tag">Em breve</span><h3>Flashcards</h3><p>As palavras voltam na hora certa, pra você não esquecer.</p></div>
+    <div class="mod"><span class="tag">Em breve</span><h3>Jogos e exercícios</h3><p>Pra cada conteúdo, um jeito divertido de fixar.</p></div>
+    <div class="mod"><span class="tag">Em breve</span><h3>Vídeos com perguntas</h3><p>Conversas reais em vídeo, com perguntas pra treinar o seu listening.</p></div>
+    <div class="mod"><span class="tag">Em breve</span><h3>Conversação com IA</h3><p>Pra treinar a fala quando quiser, sem vergonha nenhuma.</p></div>
+  </div>
+</div></section>
+
+<style>
+.niveis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:40px}
+.nivel{border-radius:22px;padding:22px 18px;background:var(--f);color:var(--t)}
+.nivel b{display:block;font-size:34px;line-height:1;color:var(--t)}
+.nivel span{display:block;font-weight:600;margin:8px 0 6px}
+.nivel p{font-size:14px;color:var(--t);opacity:.88}
+.nivel:nth-child(1){--f:#F4EEFC;--t:#450FB0}.nivel:nth-child(2){--f:#DCC8F8;--t:#3a0c96}.nivel:nth-child(3){--f:#B57BF0;--t:#24074f}.nivel:nth-child(4){--f:#7A45DA;--t:#fff}.nivel:nth-child(5){--f:#450FB0;--t:#fff}
+@media(max-width:980px){.niveis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.niveis{grid-template-columns:1fr}}
+</style>
+<section class="band" id="niveis" style="background:var(--soft)"><div class="wrap">
+  <h2>Do primeiro "hello" à fluência</h2>
+  <p class="intro">Os níveis seguem o Quadro Europeu Comum de Referência (CEFR).</p>
+  <div class="niveis">
+    <div class="nivel"><b>A1</b><span>Iniciante</span><p>Se apresentar, falar de você e entender frases do dia a dia.</p></div>
+    <div class="nivel"><b>A2</b><span>Básico</span><p>Conversar sobre rotina, compras, viagens e o que aconteceu.</p></div>
+    <div class="nivel"><b>B1</b><span>Intermediário</span><p>Se virar sozinho em viagens e contar histórias e opiniões.</p></div>
+    <div class="nivel"><b>B2</b><span>Intermediário superior</span><p>Conversar com naturalidade e entender séries e notícias.</p></div>
+    <div class="nivel"><b>C1</b><span>Avançado</span><p>Usar o inglês com segurança no trabalho, nos estudos e na vida.</p></div>
+  </div>
+</div></section>
+
+<style>
+.rodape{background:#450FB0;color:#fff}
+.rodape h2{color:#fff}
+.rodape .grade{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end}
+.rodape p{color:#e4d8fb;margin-top:12px;max-width:30em}
+.rodape .btn{background:#fff;color:#450FB0;border-color:#fff;margin-top:26px}
+.contatos{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.contatos li{display:flex;flex-direction:column}
+.contatos span{font-size:13px;color:#d3c2f6}
+.contatos a{font-weight:600;font-size:17px;text-decoration:none;overflow-wrap:anywhere}.contatos a:hover{text-decoration:underline}
+.base{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,255,.25);font-size:14px;color:#d3c2f6}
+.base img{height:30px;width:auto}
+@media(max-width:760px){.rodape .grade{grid-template-columns:1fr}}
+</style>
+<footer class="band rodape" id="contato"><div class="wrap">
+  <div class="grade">
+    <div>
+      <h2>Bora começar?</h2>
+      <p>Chama a gente no WhatsApp e conta o que você quer com o inglês. A gente explica como funcionam as aulas e já marca o seu teste de nível.</p>
+      <a class="btn" id="zap3" href="https://wa.me/5585984810351">Chamar no WhatsApp</a>
+    </div>
+    <ul class="contatos">
+      <li><span>WhatsApp</span><a id="zap4" href="https://wa.me/5585984810351">+55 85 98481-0351</a></li>
+      <li><span>Instagram</span><a href="https://instagram.com/bloomingbrazil">@bloomingbrazil</a></li>
+      <li><span>E-mail</span><a href="mailto:blooming@bloomingbrazil.com.br">blooming@bloomingbrazil.com.br</a></li>
+    </ul>
+  </div>
+  <div class="base">
+    <img src="assets/logo-branca.png" alt="Blooming">
+    <span>© <span id="ano">2026</span> Blooming · Inglês online</span>
+  </div>
+</div></footer>
+
+<script>
+{
+  const msg = encodeURIComponent('Oi! Vim pelo site da Blooming e quero saber mais sobre as aulas de inglês 😊');
+  for (const id of ['zap1','zap2','zap3','zap4']) {
+    const a = document.getElementById(id);
+    if (a) a.href = 'https://wa.me/5585984810351?text=' + msg;
+  }
+  const ano = document.getElementById('ano');
+  if (ano) ano.textContent = String(new Date().getFullYear());
+}
+
+{
+  const tela = document.getElementById('tela');
+  const nomes = document.getElementById('nomes');
+  const slides = [...tela.querySelectorAll('.sl')];
+  const rot = ['Lesson','Flashcards','Vocabulary','Game','Video','Talk'];
+  nomes.innerHTML = rot.map((r,i)=>`<button data-i="${i}" aria-label="${r}"><span class="nome">${r}</span><i class="ponto" aria-hidden="true"></i></button>`).join('');
+  const bts = [...nomes.querySelectorAll('button')];
+  let atual = 0, parado = false;
+  const ir = i => { atual = (i + slides.length) % slides.length; tela.scrollTo({left: atual * tela.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); marcar(); };
+  const marcar = () => bts.forEach((b,i)=>b.setAttribute('aria-current', i===atual ? 'true' : 'false'));
+  bts.forEach(b=>b.addEventListener('click',()=>{parado=true;ir(+b.dataset.i)}));
+  document.getElementById('ant').addEventListener('click',()=>{parado=true;ir(atual-1)});
+  document.getElementById('prox').addEventListener('click',()=>{parado=true;ir(atual+1)});
+  tela.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'){parado=true;ir(atual+1)} if(e.key==='ArrowLeft'){parado=true;ir(atual-1)} });
+  let t; tela.addEventListener('scroll',()=>{ clearTimeout(t); t=setTimeout(()=>{ atual=Math.round(tela.scrollLeft/tela.clientWidth); marcar(); },80); });
+  tela.addEventListener('pointerdown',()=>{parado=true});
+  marcar();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(()=>{ if(!parado && !document.hidden) ir(atual+1) }, 3500);
+}
+
+{
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const L = [["She ___ my English teacher.",["am","is","are"],1],["We ___ from Brazil.",["is","am","are"],2],["I ___ happy today!",["am","are","is"],0]];
+  let li = 0;
+  const lesson = () => {
+    const [q, ops] = L[li];
+    $('lQ').textContent = q; $('lMsg').textContent = ''; $('lBar').style.width = ((li+1)/L.length*100)+'%';
+    $('lOps').innerHTML = ops.map((o,i)=>`<button class="op" data-i="${i}">${esc(o)}</button>`).join('');
+  };
+  $('lOps').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const ok = +b.dataset.i === L[li][2];
+    b.classList.remove('no'); void b.offsetWidth;
+    b.classList.add(ok ? 'ok' : 'no');
+    $('lMsg').textContent = ok ? 'Great job! ✓' : 'Almost! Try again.';
+  });
+  $('lGo').addEventListener('click', () => { li = (li+1) % L.length; lesson(); });
+  lesson();
+
+  const F = [["blooming","florescendo"],["seed","semente"],["leaf","folha"],["sunflower","girassol"]];
+  let fi = 0, virado = false;
+  const card = () => { const [en,pt] = F[fi]; $('fCard').innerHTML = virado ? `<div><b>${esc(pt)}</b><span>${esc(en)}</span></div>` : `<div><b>${esc(en)}</b><span>toque pra ver a tradução</span></div>`; };
+  $('fCard').addEventListener('click', () => { virado = !virado; card(); });
+  document.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { fi = (fi+1) % F.length; virado = false; card(); }));
+  card();
+
+  const V = [["kitchen","cozinha"],["bedroom","quarto"],["couch","sofá"],["fridge","geladeira"],["backyard","quintal"]];
+  const som = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+  $('vList').innerHTML = V.map(([en,pt]) => `<button class="voc" data-w="${esc(en)}"><b>${esc(en)}</b><span>${esc(pt)}</span>${som}</button>`).join('');
+  $('vList').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    try { const u = new SpeechSynthesisUtterance(b.dataset.w); u.lang = 'en-US'; u.rate = .9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (err) {}
+  });
+
+  const G = [["wake up","acordar"],["have lunch","almoçar"],["take a shower","tomar banho"],["go to bed","ir dormir"]];
+  let gSel = null, gFeitos = 0;
+  const jogo = () => {
+    const en = G.map((p,i)=>({t:p[0],k:i})), pt = G.map((p,i)=>({t:p[1],k:i})).sort(()=>Math.random()-.5);
+    let h = ''; for (let i=0;i<G.length;i++) h += `<button data-k="${en[i].k}" data-l="en">${esc(en[i].t)}</button><button data-k="${pt[i].k}" data-l="pt">${esc(pt[i].t)}</button>`;
+    $('gPares').innerHTML = h; gSel = null; gFeitos = 0; $('gGo').textContent = '0 of 4 pairs';
+  };
+  $('gPares').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (!gSel || gSel.dataset.l === b.dataset.l) { if (gSel) gSel.classList.remove('sel'); gSel = b; b.classList.add('sel'); return; }
+    if (gSel.dataset.k === b.dataset.k) { gSel.disabled = b.disabled = true; gSel.classList.remove('sel'); gFeitos++; $('gGo').textContent = gFeitos === 4 ? 'All pairs! Play again' : gFeitos + ' of 4 pairs'; }
+    else { b.classList.add('sel'); const a = gSel; setTimeout(()=>{ a.classList.remove('sel'); b.classList.remove('sel'); }, 400); }
+    gSel = null;
+  });
+  $('gGo').addEventListener('click', () => { if (gFeitos === 4) jogo(); });
+  jogo();
+
+  const VQ = [["A tea and a cookie",false],["A latte to go",true],["Two espressos",false]];
+  $('vOps').innerHTML = VQ.map(([t],i)=>`<button class="op" data-i="${i}">${esc(t)}</button>`).join('');
+  $('vOps').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const ok = VQ[+b.dataset.i][1]; b.classList.remove('no'); void b.offsetWidth; b.classList.add(ok?'ok':'no');
+    $('vMsg').textContent = ok ? 'Correct! ✓' : 'Listen again and try once more.';
+  });
+  const YT = '';
+  if (YT && location.protocol.startsWith('http') && !location.hostname.endsWith('claude.ai')) {
+    $('vVideo').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${YT}" title="Vídeo de listening" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+  }
+
+  const T = [
+    {ia:"Good morning! Can I see your passport, please?", ops:[["Sure, here you are.",1],["Yes, I am passport.",0]]},
+    {ia:"Thank you! Where are you flying to today?", ops:[["I'm going to Lisbon.",1],["I going Lisbon.",0]]},
+    {ia:"Great! Did you pack your bag yourself?", ops:[["Yes, I did.",1],["Yes, I packed myself it.",0]]},
+    {ia:"Perfect. Have a nice flight! ✈", ops:[["Start again",2]]}
+  ];
+  let ti = 0;
+  const bal = (cls, t) => { const d = document.createElement('div'); d.className = 'bal ' + cls; d.textContent = t; $('tChat').appendChild(d); $('tChat').scrollTop = 1e6; };
+  const talk = () => { bal('ia', T[ti].ia); $('tOps').innerHTML = T[ti].ops.map(([t],i)=>`<button class="op" data-i="${i}">${esc(t)}</button>`).join(''); };
+  $('tOps').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const [t, ok] = T[ti].ops[+b.dataset.i];
+    if (ok === 2) { $('tChat').innerHTML = ''; ti = 0; talk(); return; }
+    if (!ok) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
+    bal('eu', t); ti++; talk();
+  });
+  talk();
+}
+</script>
+</body>
+</html>
