@@ -147,7 +147,7 @@ function micOk(){
     <div class="nav"><button class="btn cheio dir" id="go">Começar</button></div></div>`;
   document.getElementById("hi").onclick = () => fala("Hello! Welcome to your speaking test.");
   document.getElementById("go").onclick = () => {
-    S.id = crypto.randomUUID ? crypto.randomUUID() : ("" + Date.now());
+    S.id = B.novoId();
     S.items = montaItens(LEVELS[S.lvl], S.grupo); S.i = 0; S.part = "q"; S.answers = [];
     item();
   };
@@ -260,7 +260,8 @@ async function fim(){
       answers:{ nivel:LEVELS[S.lvl], respostas:S.answers }, result:{ text:asText(), audios_enviados:ok.length, audios_total:uploads.length },
       audio_paths: ok
     });
-    if(error) throw error;
+    if(error && error.code !== "23505") throw error;
+    B.copia(S.id);
     pb.style.width = "100%";
     msg.className = "msg ok";
     msg.textContent = ok.length === uploads.length ? "Tudo enviado pra Blooming! A equipe vai ouvir as suas respostas e falar com você em breve." : `Enviamos as respostas, mas ${uploads.length - ok.length} áudio(s) não subiram. A equipe vai ver o texto e, se precisar, a gente faz essa parte na aula.`;

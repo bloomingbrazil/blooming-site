@@ -127,7 +127,16 @@
       </div>`).join("")}</div>`;
   }
 
-  window.B = { sb, esc, session, profile, access, zap, header, requireLogin, track, speakingHtml };
+  /* Pede pro servidor mandar a cópia do envio pro e-mail da Blooming (não atrapalha o aluno se falhar) */
+  function copia(id){
+    try{
+      fetch(URL_SB + "/functions/v1/enviar-copia", { method:"POST", keepalive:true,
+        headers:{ "Content-Type":"application/json", apikey:KEY_SB }, body:JSON.stringify({ id }) }).catch(() => {});
+    }catch(e){}
+  }
+  const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
+
+  window.B = { sb, esc, session, profile, access, zap, header, requireLogin, track, speakingHtml, copia, novoId };
 
   const page = location.pathname.split("/").pop();
   if(PAGE_AREA[page] !== undefined) addEventListener("load", () => track(PAGE_AREA[page]));

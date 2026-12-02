@@ -88,7 +88,7 @@ async function intro(){
   [nm, em, ph].forEach(i => i.oninput = upd); lg.onchange = upd; upd();
   go.onclick = () => {
     clearSaved();
-    Object.assign(S, {name:nm.value.trim(), email:em.value.trim(), phone:ph.value.trim(), lgpd:true, lvl:0, results:[], picks:{}, plays:{}, writing:"", items:buildLevel(LEVELS[0]), i:0, saved:false});
+    Object.assign(S, {subId:null, name:nm.value.trim(), email:em.value.trim(), phone:ph.value.trim(), lgpd:true, lvl:0, results:[], picks:{}, plays:{}, writing:"", items:buildLevel(LEVELS[0]), i:0, saved:false});
     item();
   };
   const rs = document.getElementById("resume");
@@ -218,14 +218,16 @@ function asText(){
 async function save(){
   const f = finalLevel(), sk = skillTotals();
   const s = await B.session();
+  S.subId = S.subId || B.novoId(); persist();
   const row = {
-    kind:"level_test", age_group:S.grupo, full_name:S.name.slice(0,200), email:S.email, phone:S.phone,
+    id:S.subId, kind:"level_test", age_group:S.grupo, full_name:S.name.slice(0,200), email:S.email, phone:S.phone,
     profile_id: s ? s.user.id : null, consent_lgpd:true,
     answers:{ results:S.results, writing:S.writing, writing_prompt:writingPrompt(f.base) },
     result:{ label:f.label, base:f.base, skills:sk, weak:weakTopics(), scores:S.results.map(r => ({level:r.L, score:r.score})), text:asText() }
   };
   const { error } = await B.sb.from("intake_submissions").insert(row);
-  if(error) throw error;
+  if(error && error.code !== "23505") throw error; // 23505 = já tinha sido salvo
+  B.copia(S.subId);
 }
 
 async function result(){

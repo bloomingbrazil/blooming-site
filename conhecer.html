@@ -119,11 +119,13 @@ async function summary(){
       const s = await B.session();
       const answers = {};
       list.forEach(q => { answers[q.id] = {question:q.t, hint:q.h, answer:S.a[q.id] ?? null}; });
+      S.subId = S.subId || B.novoId(); persist();
       const { error } = await B.sb.from("intake_submissions").insert({
-        kind:"getting_to_know_you", age_group:MODE[S.mode], full_name:S.name.slice(0,200), email:S.email, phone:S.phone,
+        id:S.subId, kind:"getting_to_know_you", age_group:MODE[S.mode], full_name:S.name.slice(0,200), email:S.email, phone:S.phone,
         profile_id: s ? s.user.id : null, consent_lgpd:true, answers, result:{text:asText()}
       });
-      if(error) throw error;
+      if(error && error.code !== "23505") throw error;
+      B.copia(S.subId);
       S.saved = true; persist();
     }
     msg.className = "msg ok"; msg.textContent = "Respostas enviadas pra Blooming! Obrigado por contar um pouco de você.";
