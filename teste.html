@@ -12,13 +12,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app.css?v=202612022024">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js"></script>
-<script src="assets/menu.js"></script>
-<script src="assets/teste-data.js"></script>
-<script src="assets/teste-banco-adults.js"></script>
-<script src="assets/teste-banco-kids.js"></script>
+<script src="assets/blooming.js?v=202612022024"></script>
+<script src="assets/menu.js?v=202612022024"></script>
+<script src="assets/teste-data.js?v=202612022024"></script>
+<script src="assets/teste-banco-adults.js?v=202612022024"></script>
+<script src="assets/teste-banco-kids.js?v=202612022024"></script>
 </head>
 <body>
 <main class="app" id="screen"></main>
@@ -285,7 +285,15 @@ async function result(){
   </div>`;
   window.scrollTo({top:0});
   const msg = document.getElementById("msg"), acoes = document.getElementById("acoes");
-  const fim = () => { acoes.innerHTML = `<a class="btn cheio" href="conhecer.html">Agora: Getting to know you →</a>`; };
+  const fim = () => {
+    const ct = B.contato(); if(ct) B.guardaContato(Object.assign(ct, {nivel:f.base}));
+    acoes.outerHTML = `<div class="card" style="background:var(--soft);border:0;gap:12px;width:100%">
+      <span class="tag">Próxima etapa</span>
+      <h2>Can you speak now? 🎤</h2>
+      <p class="muted">Agora vem o <b>Speaking test</b>: você ouve umas perguntas e responde falando, uns 15 minutos. Precisa de um lugar tranquilo e do microfone liberado.</p>
+      <div class="nav"><a class="btn cheio" href="speaking.html">Yes! Fazer o speaking agora</a><a class="btn" href="conhecer.html">Deixar pra depois</a></div>
+      <p class="muted" style="font-size:13px">Se deixar pra depois, você segue pro Getting to know you. O speaking fica na sua área do aluno e no menu ⋮ › Testes.</p></div>`;
+  };
   if(S.saved){ msg.className = "msg ok"; msg.textContent = "Resultado enviado pra Blooming!"; fim(); return; }
   try{
     await save();

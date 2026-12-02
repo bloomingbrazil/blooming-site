@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app.css?v=202612022024">
 <style>
 .pics{display:grid;gap:8px}.pics.n2{grid-template-columns:1fr 1fr}.pics.n3{grid-template-columns:1fr 1fr 1fr}
 .pics>div{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
@@ -33,9 +33,9 @@
 .escrita{font-size:15px;color:var(--mute)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js"></script>
-<script src="assets/menu.js"></script>
-<script src="assets/speaking-data.js"></script>
+<script src="assets/blooming.js?v=202612022024"></script>
+<script src="assets/menu.js?v=202612022024"></script>
+<script src="assets/speaking-data.js?v=202612022024"></script>
 </head>
 <body>
 <main class="app" id="screen"></main>
@@ -93,7 +93,8 @@ async function intro(){
     const base = data && data[0] && data[0].result && data[0].result.base; if(base) sugest = Math.max(0, LEVELS.indexOf(base));
   }
   S.lvl = sugest;
-  const ct = B.contato(); if(ct){ S.grupo = ct.grupo; S.name = S.name || ct.name; S.email = S.email || ct.email; S.phone = S.phone || ct.phone; }
+  const ct = B.contato ? B.contato() : null; if(ct && ct.nivel && LEVELS.includes(ct.nivel)) S.lvl = LEVELS.indexOf(ct.nivel);
+  if(ct){ S.grupo = ct.grupo; S.name = S.name || ct.name; S.email = S.email || ct.email; S.phone = S.phone || ct.phone; }
   el.innerHTML = `<div class="card">
     <h1>Speaking test</h1>
     <p class="muted">Você vai ouvir umas perguntas em inglês e responder <b>falando</b>, como numa conversa. Leva uns 15 minutos.</p>
@@ -129,7 +130,7 @@ async function intro(){
   ["nm","em","ph"].forEach(i => $(i).oninput = upd); $("lg").onchange = upd; upd();
   $("go").onclick = async () => {
     S.name = $("nm").value.trim(); S.email = $("em").value.trim(); S.phone = $("ph").value.trim();
-    B.guardaContato({grupo:S.grupo, name:S.name, email:S.email, phone:S.phone});
+    if(B.guardaContato) B.guardaContato({grupo:S.grupo, name:S.name, email:S.email, phone:S.phone});
     try{
       stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true } });
     }catch(e){
@@ -268,7 +269,7 @@ async function fim(){
     pb.style.width = "100%";
     msg.className = "msg ok";
     msg.textContent = ok.length === uploads.length ? "Tudo enviado pra Blooming! A equipe vai ouvir as suas respostas e falar com você em breve." : `Enviamos as respostas, mas ${uploads.length - ok.length} áudio(s) não subiram. A equipe vai ver o texto e, se precisar, a gente faz essa parte na aula.`;
-    acoes.innerHTML = `<a class="btn cheio" href="area.html">Ir pra minha área</a><a class="btn" href="index.html">Início</a>`;
+    acoes.innerHTML = `<a class="btn cheio" href="conhecer.html">Agora: Getting to know you →</a><a class="btn" href="area.html">Minha área</a>`;
   }catch(e){
     console.warn(e);
     msg.className = "msg erro"; msg.textContent = "Não conseguimos enviar agora. Confira a internet e toque em tentar de novo.";
@@ -278,7 +279,7 @@ async function fim(){
 }
 
 addEventListener("beforeunload", e => { if(S.answers.length && !document.querySelector(".msg.ok")){ e.preventDefault(); e.returnValue = ""; } });
-intro();
+intro().catch(e => { console.warn(e); el.innerHTML = `<div class="card"><h2>Ops, algo não carregou direito.</h2><p class="muted">Atualize a página. Se continuar, fale com a gente no WhatsApp.</p><div class="nav"><button class="btn cheio" onclick="location.reload()">Atualizar</button></div></div>`; });
 </script>
 </body>
 </html>
