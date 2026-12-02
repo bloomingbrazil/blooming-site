@@ -103,7 +103,7 @@ function desenhar(){
           <span class="muted" style="font-size:13px;margin-left:auto">${data(x.created_at)}</span></summary>
         <div class="corpo">
           <span class="muted" style="font-size:14px">${esc(x.email || "")} · ${esc(x.phone || "")}</span>
-          <pre class="resp">${esc((x.result && x.result.text) || JSON.stringify(x.answers, null, 2))}</pre>
+          ${x.kind === "speaking_test" ? `<div class="spk" data-spk="${x.id}"><p class="muted">Carregando os áudios…</p></div>` : `<pre class="resp">${esc((x.result && x.result.text) || JSON.stringify(x.answers, null, 2))}</pre>`}
           <div class="field"><label for="n-${x.id}">Anotações da equipe</label><textarea id="n-${x.id}" rows="3">${esc(x.notes || "")}</textarea></div>
           <div class="linha">
             <button class="btn" data-copiar="${x.id}">Copiar texto</button>
@@ -135,6 +135,10 @@ function desenhar(){
     </table></div>
   </section>`;
 
+  tela.querySelectorAll("details.sub").forEach(d => d.addEventListener("toggle", async () => {
+    const box = d.querySelector("[data-spk]"); if(!d.open || !box || box.dataset.ok) return;
+    box.dataset.ok = 1; box.innerHTML = await B.speakingHtml(subs.find(y => y.id === box.dataset.spk)) || `<p class="muted">Sem respostas.</p>`;
+  }));
   const bx = document.getElementById("busca");
   bx.oninput = () => { busca = bx.value.trim().toLowerCase(); const pos = bx.selectionStart; desenhar(); const n = document.getElementById("busca"); n.focus(); n.setSelectionRange(pos, pos); };
 

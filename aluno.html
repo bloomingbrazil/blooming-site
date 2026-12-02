@@ -111,13 +111,17 @@ function barras(lista, total){
   </section>
 
   <section class="card"><h2>Testes e fichas</h2>
-    ${(subs || []).length ? (subs || []).map(x => `<details class="card" style="padding:14px"><summary style="cursor:pointer"><b>${KIND[x.kind] || x.kind}</b> · ${data(x.created_at)}${x.result && x.result.label ? ` · <span class="tag ok">${esc(x.result.label)}</span>` : ""}</summary><pre class="resp">${esc((x.result && x.result.text) || JSON.stringify(x.answers, null, 2))}</pre>${x.notes ? `<p class="note">${esc(x.notes)}</p>` : ""}</details>`).join("") : `<p class="muted">Nenhum teste feito com essa conta ainda.</p>`}
+    ${(subs || []).length ? (subs || []).map(x => `<details class="card" style="padding:14px"><summary style="cursor:pointer"><b>${KIND[x.kind] || x.kind}</b> · ${data(x.created_at)}${x.result && x.result.label ? ` · <span class="tag ok">${esc(x.result.label)}</span>` : ""}</summary>${x.kind === "speaking_test" ? `<div data-spk="${x.id}"><p class="muted">Carregando os áudios…</p></div>` : `<pre class="resp">${esc((x.result && x.result.text) || JSON.stringify(x.answers, null, 2))}</pre>`}${x.notes ? `<p class="note">${esc(x.notes)}</p>` : ""}</details>`).join("") : `<p class="muted">Nenhum teste feito com essa conta ainda.</p>`}
   </section>
 
   <section class="card"><h2>Histórico de acessos</h2>
     <div class="rolar"><table><thead><tr><th>Quando</th><th>Parte</th><th>O quê</th><th>Tempo</th></tr></thead>
     <tbody>${v.slice(0,100).map(x => `<tr><td>${data(x.started_at)}</td><td>${esc(x.area)}</td><td>${esc(x.item || "—")}</td><td>${horas(x.seconds)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nada ainda.</td></tr>`}</tbody></table></div>
   </section>`;
+  tela.querySelectorAll("details").forEach(d => d.addEventListener("toggle", async () => {
+    const box = d.querySelector("[data-spk]"); if(!d.open || !box || box.dataset.ok) return;
+    box.dataset.ok = 1; box.innerHTML = await B.speakingHtml((subs || []).find(y => y.id === box.dataset.spk)) || `<p class="muted">Sem respostas.</p>`;
+  }));
 })();
 </script>
 </body>

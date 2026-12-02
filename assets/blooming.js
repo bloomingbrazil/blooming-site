@@ -73,7 +73,7 @@
      Cada parte aberta vira uma "visita". Enquanto a tela está aberta e a pessoa
      mexeu nela nos últimos 2 minutos, os segundos vão sendo somados (salva a cada 15 s).
      Uso: B.track("jogos", "Memory: daily routine") ao abrir um jogo, lição, vídeo… */
-  const PAGE_AREA = { "area.html":"Minha área", "teste.html":"Teste de nível", "conhecer.html":"Getting to know you", "index.html":"Página inicial", "":"Página inicial", "privacidade.html":"Privacidade" };
+  const PAGE_AREA = { "area.html":"Minha área", "teste.html":"Teste de nível", "conhecer.html":"Getting to know you", "speaking.html":"Speaking test", "index.html":"Página inicial", "":"Página inicial", "privacidade.html":"Privacidade" };
   let cur = null, lastInput = Date.now(), tick = null;
   ["pointerdown","keydown","scroll","touchstart","mousemove"].forEach(ev => addEventListener(ev, () => { lastInput = Date.now(); }, {passive:true}));
 
@@ -107,7 +107,27 @@
   document.addEventListener("visibilitychange", () => { if(cur){ if(document.visibilityState === "hidden") flush(); else { cur.mark = Date.now(); lastInput = Date.now(); } } });
   addEventListener("pagehide", flush);
 
-  window.B = { sb, esc, session, profile, access, zap, header, requireLogin, track };
+  /* Mostra as respostas do Speaking Test com o áudio de cada uma (só a equipe consegue abrir) */
+  async function speakingHtml(x){
+    const resp = (x.answers && x.answers.respostas) || [];
+    if(!resp.length) return "";
+    const paths = resp.map(r => r.audio).filter(Boolean);
+    let urls = {};
+    if(paths.length){
+      const { data } = await sb.storage.from("speaking").createSignedUrls(paths, 3600);
+      (data || []).forEach(d => { if(d.signedUrl) urls[d.path] = d.signedUrl; });
+    }
+    return `<div style="display:flex;flex-direction:column;gap:14px">${resp.map((r, k) => `
+      <div style="border-bottom:1px solid var(--line);padding-bottom:12px;display:flex;flex-direction:column;gap:6px">
+        <span class="muted" style="font-size:13px">${k+1}. ${esc(r.level)}${r.desafio ? " · desafio" : ""} · ${r.tipo === "extra" ? "pergunta extra" : "pergunta"} · ${r.segundos}s</span>
+        <b>${esc(r.pergunta)}</b>
+        ${urls[r.audio] ? `<audio controls preload="none" src="${urls[r.audio]}" style="width:100%"></audio>` : `<span class="muted" style="font-size:13px">(áudio não enviado)</span>`}
+        <span style="font-size:14px"><span class="muted">Transcrição:</span> ${esc(r.transcricao || "—")}</span>
+        <span class="muted" style="font-size:13px">Observar: ${esc(r.observar || "")}</span>
+      </div>`).join("")}</div>`;
+  }
+
+  window.B = { sb, esc, session, profile, access, zap, header, requireLogin, track, speakingHtml };
 
   const page = location.pathname.split("/").pop();
   if(PAGE_AREA[page] !== undefined) addEventListener("load", () => track(PAGE_AREA[page]));
