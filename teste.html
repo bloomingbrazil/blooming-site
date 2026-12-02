@@ -16,38 +16,41 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/blooming.js"></script>
 <script src="assets/teste-data.js"></script>
+<script src="assets/teste-banco-adults.js"></script>
+<script src="assets/teste-banco-kids.js"></script>
 </head>
 <body>
 <main class="app" id="screen"></main>
 <script>
 B.header({});
-const AUDIO = Object.fromEntries(LEVELS.map(L => [L, "assets/audio/listening-" + L.toLowerCase() + ".mp3"]));
-const WRITING_KIDS = {
-  A1:"Write 3 to 5 sentences about you: your name, your age, your family and what you like.",
-  A2:"Write 50 to 70 words about your last weekend. Where did you go? What did you do?",
-  B1:"Write 80 to 100 words: tell a friend about the best day of your last holidays.",
-  B2:"Write 120 to 150 words: should students have homework every day? Give your opinion with reasons.",
-  C1:"Write 150 to 200 words: 'Teenagers spend too much time on their phones.' To what extent do you agree?"
-};
 const MAX_PLAYS = 2, PER_LEVEL = 12, PASS = 8;
 const SKILL_NAMES = {gv:"Gramática e vocabulário", read:"Leitura", listen:"Listening"};
-const KEY = "blooming_teste_v3";
-const S = {grupo:"",name:"",email:"",phone:"",lgpd:false,lvl:0,items:[],i:0,picks:{},results:[],writing:"",plays:{},stage:"intro",saved:false};
+const KEY = "blooming_teste_v4";
+const S = {grupo:"",name:"",email:"",phone:"",lgpd:false,lvl:0,items:[],i:0,picks:{},results:[],writing:"",plays:{},stage:"intro",saved:false,listen:{},wp:{}};
 const el = document.getElementById("screen");
 const esc = B.esc;
-let player = null, userId = null;
+let player = null, userId = null; // player = {parar:true} enquanto a voz lê o diálogo
 
 function persist(stage){ if(stage) S.stage = stage; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function loadSaved(){ try{ const v = JSON.parse(localStorage.getItem(KEY) || "null"); return v && v.stage && v.stage !== "intro" && !v.saved ? v : null; }catch(e){ return null; } }
 function clearSaved(){ try{ localStorage.removeItem(KEY); }catch(e){} }
 const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const writingPrompt = base => (S.grupo === "kids_teens" ? WRITING_KIDS : WRITING)[base];
+const pick1 = a => a[Math.floor(Math.random() * a.length)];
+// sorteia a proposta de redação uma vez por teste
+const writingPrompt = base => { if(!S.wp[base]) { S.wp[base] = pick1(WRITING_POOL[S.grupo === "kids_teens" ? "kids" : "adults"][base]); persist(); } return S.wp[base]; };
 
 function buildLevel(L){
-  const b = (S.grupo === "kids_teens" ? BANK_KIDS : BANK)[L], out = [];
-  b.gv.forEach(x => out.push({L, kind:"gv", q:x.q, ans:x.o[0], opts:shuffle(x.o), t:x.t}));
-  b.read.qs.forEach(x => out.push({L, kind:"read", text:b.read.text, q:x.q, ans:x.o[0], opts:shuffle(x.o), t:"Leitura (" + L + ")"}));
-  LISTEN[L].qs.forEach(x => out.push({L, kind:"listen", intro:LISTEN[L].intro, q:x.q, ans:x.o[0], opts:shuffle(x.o), t:"Listening (" + L + ")"}));
+  const b = (S.grupo === "kids_teens" ? BANK_KIDS : BANK_ADULTS)[L], out = [];
+  // 6 de gramática sorteadas, priorizando assuntos diferentes
+  const vistos = new Set(), gv = [];
+  shuffle(b.gv).forEach(x => { if(gv.length < 6 && !vistos.has(x.t)){ vistos.add(x.t); gv.push(x); } });
+  shuffle(b.gv).forEach(x => { if(gv.length < 6 && !gv.includes(x)) gv.push(x); });
+  gv.forEach(x => out.push({L, kind:"gv", q:x.q, ans:x.o[0], opts:shuffle(x.o), t:x.t}));
+  const r = pick1(b.read);
+  r.qs.forEach(x => out.push({L, kind:"read", text:r.text, q:x.q, ans:x.o[0], opts:shuffle(x.o), t:"Leitura (" + L + ")"}));
+  const li = Math.floor(Math.random() * LISTEN_POOL[L].length), ls = LISTEN_POOL[L][li];
+  S.listen[L] = li;
+  ls.qs.forEach(x => out.push({L, kind:"listen", intro:ls.intro, q:x.q, ans:x.o[0], opts:shuffle(x.o), t:"Listening (" + L + ")"}));
   return out;
 }
 
@@ -88,7 +91,7 @@ async function intro(){
   [nm, em, ph].forEach(i => i.oninput = upd); lg.onchange = upd; upd();
   go.onclick = () => {
     clearSaved();
-    Object.assign(S, {subId:null, name:nm.value.trim(), email:em.value.trim(), phone:ph.value.trim(), lgpd:true, lvl:0, results:[], picks:{}, plays:{}, writing:"", items:buildLevel(LEVELS[0]), i:0, saved:false});
+    Object.assign(S, {subId:null, name:nm.value.trim(), email:em.value.trim(), phone:ph.value.trim(), lgpd:true, lvl:0, results:[], picks:{}, plays:{}, listen:{}, wp:{}, writing:"", items:buildLevel(LEVELS[0]), i:0, saved:false});
     item();
   };
   const rs = document.getElementById("resume");
@@ -96,7 +99,26 @@ async function intro(){
 }
 
 const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
-function stopAudio(){ if(player){ player.pause(); player.onended = null; player.ontimeupdate = null; player = null; } }
+let vozes = [];
+function pegaVozes(){
+  const vs = speechSynthesis.getVoices().filter(v => /^en(-|_)/i.test(v.lang));
+  const pref = ["Google US English","Samantha","Microsoft Aria","Microsoft Jenny","Google UK English Male","Daniel","Microsoft Guy","Alex","Karen"];
+  const ord = pref.map(n => vs.find(v => v.name.includes(n))).filter(Boolean).concat(vs);
+  vozes = [...new Set(ord)];
+}
+if("speechSynthesis" in window){ pegaVozes(); speechSynthesis.onvoiceschanged = pegaVozes; }
+function stopAudio(){ if(player){ player.parar = true; player = null; } if("speechSynthesis" in window) speechSynthesis.cancel(); }
+function falaLinha(txt, quem, rate){
+  return new Promise(res => {
+    const u = new SpeechSynthesisUtterance(txt);
+    const v = vozes.length ? vozes[quem === "B" && vozes.length > 1 ? 1 : 0] : null;
+    if(v) u.voice = v; u.lang = v ? v.lang : "en-US"; u.rate = rate;
+    if(quem === "B" && vozes.length < 2) u.pitch = 0.8; // sem segunda voz: muda o tom
+    let ok = false; const fim = () => { if(!ok){ ok = true; res(); } };
+    u.onend = fim; u.onerror = fim; setTimeout(fim, 3000 + txt.split(/\s+/).length * 700);
+    speechSynthesis.speak(u);
+  });
+}
 function playerHtml(L){
   const left = MAX_PLAYS - (S.plays[L] || 0);
   return `<div class="player"><button class="playbtn" id="pbtn" aria-label="Ouvir o áudio" ${left <= 0 ? "disabled" : ""}>${PLAY_ICON}</button>
@@ -107,15 +129,26 @@ function wirePlayer(L){
   btn.onclick = () => {
     if((S.plays[L] || 0) >= MAX_PLAYS) return;
     stopAudio();
-    player = new Audio(AUDIO[L]);
+    const roteiro = LISTEN_POOL[L][S.listen[L] || 0];
+    const eu = player = {parar:false};
     S.plays[L] = (S.plays[L] || 0) + 1; persist();
     el.querySelectorAll(".opt").forEach(o => o.removeAttribute("disabled"));
     const lm = document.getElementById("lockmsg"); if(lm) lm.remove();
     btn.setAttribute("disabled", "");
     document.getElementById("plabel").textContent = "Tocando…";
-    player.ontimeupdate = () => { const f = document.getElementById("pfill"); if(f && player && player.duration) f.style.width = (player.currentTime / player.duration * 100) + "%"; };
-    player.onended = () => { player = null; const box = el.querySelector(".player"); if(box) box.outerHTML = playerHtml(L); wirePlayer(L); };
-    player.play().catch(() => { S.plays[L]--; player = null; btn.removeAttribute("disabled"); document.getElementById("plabel").textContent = "Não deu pra tocar. Toque de novo."; });
+    (async () => {
+      if(!("speechSynthesis" in window)){ S.plays[L]--; player = null; btn.removeAttribute("disabled"); document.getElementById("plabel").textContent = "Esse navegador não toca o áudio. Tente pelo Chrome ou Safari."; return; }
+      speechSynthesis.cancel();
+      const rate = S.lvl <= 1 ? 0.85 : S.lvl === 2 ? 0.92 : 1;
+      for(let k = 0; k < roteiro.lines.length; k++){
+        if(eu.parar) return;
+        const f = document.getElementById("pfill"); if(f) f.style.width = Math.round(k / roteiro.lines.length * 100) + "%";
+        await falaLinha(roteiro.lines[k][1], roteiro.lines[k][0], rate);
+        await new Promise(r => setTimeout(r, 350));
+      }
+      if(eu.parar) return;
+      player = null; const box = el.querySelector(".player"); if(box) box.outerHTML = playerHtml(L); wirePlayer(L);
+    })();
   };
   if(player){ btn.setAttribute("disabled", ""); document.getElementById("plabel").textContent = "Tocando…"; }
 }
@@ -154,7 +187,7 @@ function next(){
   stopAudio();
   const wrong = []; let score = 0; const by = {gv:[0,0], read:[0,0], listen:[0,0]};
   S.items.forEach((it, k) => { const p = S.picks[S.lvl + "_" + k]; by[it.kind][1]++; if(p === it.ans){ score++; by[it.kind][0]++; } else wrong.push({q:it.q, t:it.t, picked:p, ans:it.ans}); });
-  S.results.push({L:LEVELS[S.lvl], score, wrong, by, plays:S.plays[LEVELS[S.lvl]] || 0});
+  S.results.push({L:LEVELS[S.lvl], score, wrong, by, plays:S.plays[LEVELS[S.lvl]] || 0, listen:(LISTEN_POOL[LEVELS[S.lvl]][S.listen[LEVELS[S.lvl]] || 0] || {}).intro});
   if(score >= PASS && S.lvl < LEVELS.length - 1){ S.lvl++; S.items = buildLevel(LEVELS[S.lvl]); S.i = 0; levelUp(); }
   else writing();
 }
@@ -208,7 +241,7 @@ function writing(){
 function asText(){
   const f = finalLevel(), sk = skillTotals();
   let s = `TESTE DE NÍVEL BLOOMING (${S.grupo === "kids_teens" ? "Kids & Teens" : "Adults"})\nAluno: ${S.name}\nE-mail: ${S.email}\nWhatsApp: ${S.phone}\nData: ${new Date().toLocaleDateString("pt-BR")}\nNível estimado: ${f.label}\n\nPontuação por nível (de ${PER_LEVEL}):\n`;
-  s += S.results.map(r => `• ${r.L}: ${r.score}/${PER_LEVEL} (gramática ${r.by.gv[0]}/${r.by.gv[1]}, leitura ${r.by.read[0]}/${r.by.read[1]}, listening ${r.by.listen[0]}/${r.by.listen[1]}, ouviu o áudio ${r.plays}x)`).join("\n");
+  s += S.results.map(r => `• ${r.L}: ${r.score}/${PER_LEVEL} (gramática ${r.by.gv[0]}/${r.by.gv[1]}, leitura ${r.by.read[0]}/${r.by.read[1]}, listening ${r.by.listen[0]}/${r.by.listen[1]}, ouviu o áudio ${r.plays}x${r.listen ? `, diálogo: ${r.listen}` : ""})`).join("\n");
   s += "\n\nPor habilidade:\n" + Object.keys(sk).map(k => `• ${SKILL_NAMES[k]}: ${sk[k][0]}/${sk[k][1]}`).join("\n");
   s += "\n\nErros:\n" + (S.results.flatMap(r => r.wrong.map(w => `• [${r.L}] ${w.q} → marcou "${w.picked}", certo: "${w.ans}" (${w.t})`)).join("\n") || "• Nenhum");
   s += `\n\nEscrita (proposta ${f.base}): ${writingPrompt(f.base)}\n${S.writing || "(em branco)"}`;

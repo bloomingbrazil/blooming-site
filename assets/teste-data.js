@@ -1,147 +1,118 @@
+// Teste de nível Blooming — listening e redação (sorteados a cada teste).
+// Gramática e leitura ficam em teste-banco-adults.js e teste-banco-kids.js.
+// Os diálogos são lidos pela voz do aparelho (A e B com vozes diferentes quando der).
 const LEVELS = ["A1","A2","B1","B2","C1"];
-const BANK = {
- A1:{gv:[
-  {q:"She ___ a teacher.",o:["is","are","am","be"],t:"Verb to be"},
-  {q:"I ___ from Brazil.",o:["am","is","are","be"],t:"Verb to be"},
-  {q:"They ___ two cats and a dog.",o:["have","has","having","haves"],t:"Have / has"},
-  {q:"___ you like pizza?",o:["Do","Does","Are","Is"],t:"Present simple (perguntas)"},
-  {q:"There ___ three books on the table.",o:["are","is","am","be"],t:"There is / there are"},
-  {q:"The opposite of 'big' is ___.",o:["small","tall","long","old"],t:"Vocabulário: adjetivos básicos"}],
-  read:{text:"My name is Ana. I live in Recife with my brother. I work in a hospital and I get up at 6 a.m. every day. On Saturdays, I play volleyball on the beach with my friends.",
-   qs:[{q:"Where does Ana work?",o:["In a hospital","In a school","In a bank","On the beach"]},
-       {q:"Who does Ana live with?",o:["Her brother","Her mother","Her friends","Alone"]},
-       {q:"When does Ana play volleyball?",o:["On Saturdays","Every day","At 6 a.m.","On Sundays"]}]}},
- A2:{gv:[
-  {q:"Yesterday I ___ to the supermarket.",o:["went","go","goes","going"],t:"Past simple (irregulares)"},
-  {q:"She ___ TV when I called her.",o:["was watching","watched","is watching","watches"],t:"Past continuous"},
-  {q:"This book is ___ than that one.",o:["more interesting","most interesting","interestinger","the more interesting"],t:"Comparativos"},
-  {q:"We ___ visit my grandma next weekend.",o:["are going to","going to","will to","go to"],t:"Futuro com going to"},
-  {q:"I don't have ___ money right now.",o:["much","many","a few","few"],t:"Much / many (contáveis e incontáveis)"},
-  {q:"I usually ___ the bus to work.",o:["take","make","do","bring"],t:"Vocabulário: collocations do dia a dia"}],
-  read:{text:"Last summer, Marcos travelled to Chile with two friends. They stayed in a small hotel in Santiago for five days. On the third day, they took a bus to the mountains, but it was very cold and Marcos didn't have a good jacket, so he bought one at a local market. He says it was the best trip of his life.",
-   qs:[{q:"How long did they stay in Santiago?",o:["Five days","Three days","Two days","One week"]},
-       {q:"Why did Marcos buy a jacket?",o:["Because it was very cold","Because he lost his jacket","Because it was a gift","Because it was cheap"]},
-       {q:"How did they get to the mountains?",o:["By bus","By car","By train","On foot"]}]}},
- B1:{gv:[
-  {q:"I ___ in Fortaleza since 2018.",o:["have lived","live","lived","am living"],t:"Present perfect (since / for)"},
-  {q:"If it rains tomorrow, we ___ at home.",o:["will stay","would stay","stayed","would have stayed"],t:"First conditional"},
-  {q:"The museum ___ in 1890.",o:["was built","built","is built","has built"],t:"Voz passiva"},
-  {q:"She asked me where I ___.",o:["lived","do live","did I live","do I live"],t:"Reported speech"},
-  {q:"I'm not used to ___ up so early.",o:["getting","get","got","have got"],t:"Be used to + -ing"},
-  {q:"Can you ___ my dog while I'm away?",o:["look after","look for","look up","look into"],t:"Phrasal verbs comuns"}],
-  read:{text:"Since 2020, many companies have allowed their employees to work from home. Some workers say they are more productive because they no longer waste time in traffic. However, others feel lonely and miss chatting with colleagues. As a result, a growing number of companies now offer a 'hybrid' model, in which employees spend part of the week at the office and the rest at home.",
-   qs:[{q:"Why do some workers feel more productive at home?",o:["They don't waste time in traffic","They work longer hours","Their colleagues help them more","Their bosses pay them more"]},
-       {q:"What disadvantage of working from home is mentioned?",o:["Feeling lonely","Earning less money","Having slower internet","Working at night"]},
-       {q:"What is the 'hybrid' model?",o:["Part of the week at the office, part at home","Working only from home","Working only at the office","Working for two companies"]}]}},
- B2:{gv:[
-  {q:"If I had known about the party, I ___.",o:["would have gone","would go","will go","had gone"],t:"Third conditional"},
-  {q:"By the time we arrived, the film ___.",o:["had already started","already started","has already started","was already starting"],t:"Past perfect"},
-  {q:"I wish I ___ more time to travel.",o:["had","have","will have","am having"],t:"Wish + past"},
-  {q:"He denied ___ the money.",o:["taking","to take","take","that take"],t:"Verb patterns (-ing / to)"},
-  {q:"___ the rain, the match went ahead.",o:["Despite","Although","Even though","However"],t:"Conectivos de contraste"},
-  {q:"We've ___ out of milk. Can you buy some?",o:["run","got","gone","made"],t:"Phrasal verbs intermediários"}],
-  read:{text:"Although social media was originally designed to bring people closer, a number of studies suggest that heavy users are more likely to report feelings of isolation. Researchers point out, however, that the relationship is not necessarily causal: people who already feel lonely may simply spend more time online. What seems clearer is that passive scrolling, rather than active interaction, is associated with lower well-being.",
-   qs:[{q:"What do researchers warn about?",o:["Social media may not be the cause of loneliness","Social media always causes loneliness","Lonely people never use social media","Studies about social media are useless"]},
-       {q:"Which kind of use is linked to lower well-being?",o:["Passively scrolling","Chatting with friends","Posting photos","Using it for work"]},
-       {q:"What was social media originally designed for?",o:["To bring people closer","To sell products","To share news","To help researchers"]}]}},
- C1:{gv:[
-  {q:"The more you practise, ___ you'll become.",o:["the more confident","more confident","the most confident","most confident"],t:"Comparativo duplo (the more… the more)"},
-  {q:"Had I known, I ___ differently.",o:["would have acted","would act","had acted","will act"],t:"Condicional com inversão"},
-  {q:"It's high time we ___ a decision.",o:["made","make","will make","have made"],t:"It's (high) time + past"},
-  {q:"The proposal, ___ was rejected, had taken months to prepare.",o:["which","that","what","whom"],t:"Relative clauses (non-defining)"},
-  {q:"Hardly ___ the house when it started to rain.",o:["had we left","we had left","did we leave","we left"],t:"Inversão (hardly / no sooner)"},
-  {q:"Her argument didn't hold ___ under close examination.",o:["water","ground","fire","air"],t:"Vocabulário: idioms"}],
-  read:{text:"The notion that multitasking boosts productivity has been largely debunked. What we perceive as doing several things at once is, in most cases, rapid task-switching, and each switch carries a cognitive cost. Paradoxically, those who multitask most frequently tend to be the worst at it, as they are more easily distracted by irrelevant information. This is not to say that every form of simultaneous activity is harmful: listening to music while doing a routine task may even enhance performance.",
-   qs:[{q:"According to the text, what is 'multitasking' really?",o:["Switching quickly between tasks","Doing several tasks perfectly at once","A way to save energy","A skill that improves with practice"]},
-       {q:"What is the paradox mentioned?",o:["Frequent multitaskers are the worst at it","Music always reduces performance","Productive people never multitask","Switching tasks has no cost"]},
-       {q:"What is the author's view on listening to music while working?",o:["It can help with routine tasks","It is always harmful","It only helps creative work","It has no effect at all"]}]}}
-};
-const LISTEN = {
- A1:{intro:"Two neighbours meet for the first time.",qs:[
-  {q:"Where is Lisa from?",o:["Canada","Brazil","Italy","The USA"]},
-  {q:"How old is Lisa's son?",o:["Seven","Eleven","Twelve","Two"]},
-  {q:"What's Tom's job?",o:["He's a cook","He's a waiter","He's a teacher","He's a driver"]}]},
- A2:{intro:"Listen to a voice message from Mike to Julia.",qs:[
-  {q:"When is the party now?",o:["Saturday at 7:30","Friday at 7:30","Saturday at 7:00","Friday at 8:30"]},
-  {q:"Where is the party?",o:["At Anna's sister's flat","At a restaurant","At Mike's house","At Anna's office"]},
-  {q:"What does Mike ask Julia to bring?",o:["Drinks","A cake","A present","Some food"]}]},
- B1:{intro:"Kate and Dan are talking about their weekend plans.",qs:[
-  {q:"Why can't they stay at the hotel?",o:["It's fully booked because of a festival","It's too expensive","It's closed for repairs","It's too far from the mountains"]},
-  {q:"What is Kate worried about?",o:["The weather","The cost of the trip","Cooking","Going to the festival"]},
-  {q:"What will they do if it rains?",o:["Stay at Dan's aunt's house","Go back home","Sleep in the car","Book another hotel"]}]},
- B2:{intro:"Listen to part of a radio interview with Mark Ellis.",qs:[
-  {q:"How did Mark start baking?",o:["As a weekend hobby to relax from work","On a course paid for by the bank","In his parents' bakery","After he lost his job"]},
-  {q:"How does Mark feel about his decision now?",o:["He doesn't regret it, despite the difficulties","He regrets it on bad days","He thinks his parents were right","He'd like to go back to finance"]},
-  {q:"What is Mark's main advice?",o:["Test your idea before quitting your job","Ask your family for financial help","Open a shop as soon as possible","Be ready to work longer hours"]}]},
- C1:{intro:"Listen to part of a talk about memory.",qs:[
-  {q:"According to Ebbinghaus's findings, what happens after the first day or so?",o:["We start forgetting more slowly","We start forgetting even faster","We stop forgetting completely","We remember most of it again"]},
-  {q:"What does the speaker say makes the biggest difference?",o:["When we review the material","How many hours we study","Studying the night before","Reading the material slowly"]},
-  {q:"Why does spaced review feel less productive?",o:["Because remembering requires more effort","Because it takes more time overall","Because it is boring","Because the results take years to appear"]}]}
-};
-const WRITING = {
-  A1:"Write 3 to 5 sentences about you: your name, where you live, your family and what you like.",
-  A2:"Write 50 to 70 words about your last weekend. Where did you go? What did you do?",
-  B1:"Write 80 to 100 words: tell a friend about a trip you took. Where did you go, what happened, and would you go back?",
-  B2:"Write 120 to 150 words: is working from home better than working at an office? Give your opinion with reasons.",
-  C1:"Write 150 to 200 words: 'Social media does more harm than good.' To what extent do you agree?"
+
+const LISTEN_POOL = {
+ A1:[
+  {intro:"Two people meet at a language school.", lines:[
+    ["A","Hi! Are you new here?"],["B","Yes, I am. I'm Paula."],["A","Nice to meet you, Paula. I'm Sam. Where are you from?"],
+    ["B","I'm from Peru. And you?"],["A","I'm from Australia. I'm a chef here in the city."],["B","Oh, cool! I'm a student. I study music."]],
+   qs:[{q:"Where is Paula from?",o:["Peru","Australia","Brazil","Portugal"]},
+       {q:"What is Sam's job?",o:["He's a chef","He's a teacher","He's a student","He's a musician"]},
+       {q:"What does Paula study?",o:["Music","English","Cooking","Art"]}]},
+  {intro:"A customer is in a café.", lines:[
+    ["A","Good morning! What would you like?"],["B","Hi! A coffee with milk, please."],["A","Small or large?"],
+    ["B","Large, please. And a cheese sandwich."],["A","Sure. That's eight reais."],["B","Here you are. Thank you!"]],
+   qs:[{q:"What does the customer order to drink?",o:["A large coffee with milk","A small coffee","A tea","An orange juice"]},
+       {q:"What does the customer order to eat?",o:["A cheese sandwich","A cake","A salad","Nothing"]},
+       {q:"How much is it?",o:["Eight reais","Eighteen reais","Six reais","Nine reais"]}]},
+  {intro:"Two friends talk about their families.", lines:[
+    ["A","Have you got any brothers or sisters?"],["B","Yes, I've got one sister. Her name is Clara. She's twenty."],
+    ["A","Does she live with you?"],["B","No, she lives in Lisbon. She's a nurse there."],["A","I've got two brothers. They're very funny!"]],
+   qs:[{q:"How old is Clara?",o:["Twenty","Twelve","Twenty-two","Thirty"]},
+       {q:"Where does Clara live?",o:["In Lisbon","With her family","In London","In Rio"]},
+       {q:"How many brothers does the other friend have?",o:["Two","One","Three","None"]}]}],
+ A2:[
+  {intro:"Listen to a phone message.", lines:[
+    ["A","Hi Leo, it's Marta. The dentist called. Your appointment is not on Tuesday any more. It's on Thursday at half past ten. Oh, and don't forget your health card. Call me back if you can't go. Bye!"]],
+   qs:[{q:"When is the new appointment?",o:["Thursday at 10:30","Tuesday at 10:30","Thursday at 12:30","Tuesday at 12:00"]},
+       {q:"What must Leo take?",o:["His health card","His passport","Some money","His glasses"]},
+       {q:"Why should Leo call Marta?",o:["If he can't go","To say thank you","To book a table","To change the dentist"]}]},
+  {intro:"Two friends talk about last weekend.", lines:[
+    ["A","How was your weekend?"],["B","Great! I went to the mountains with my cousins."],["A","Nice! Did you stay in a hotel?"],
+    ["B","No, we stayed in a small house near a lake. On Saturday we went fishing, but we didn't catch anything!"],
+    ["A","Ha! And on Sunday?"],["B","It rained, so we stayed inside and played board games."]],
+   qs:[{q:"Who did the speaker go with?",o:["Cousins","Parents","Friends from work","Nobody"]},
+       {q:"Where did they stay?",o:["In a small house near a lake","In a hotel","In a tent","At a friend's flat"]},
+       {q:"What did they do on Sunday?",o:["Played board games inside","Went fishing","Went to the lake","Went home early"]}]},
+  {intro:"A tourist asks for directions.", lines:[
+    ["A","Excuse me, how can I get to the museum?"],["B","It's easy. Go straight on and turn left at the bank. The museum is opposite the park."],
+    ["A","Is it far?"],["B","No, it's about ten minutes on foot. But it closes at five, so you need to hurry!"]],
+   qs:[{q:"Where must the tourist turn left?",o:["At the bank","At the park","At the museum","At the station"]},
+       {q:"Where is the museum?",o:["Opposite the park","Next to the bank","Behind the station","In the park"]},
+       {q:"What time does the museum close?",o:["At five","At four","At six","At seven"]}]}],
+ B1:[
+  {intro:"Two colleagues talk about a work trip.", lines:[
+    ["A","So, are you ready for the trip to Chile next week?"],["B","Almost. I've booked the flight, but I haven't found a hotel yet. Everything near the conference is full."],
+    ["A","Have you thought about renting an apartment? My sister did that last year and it was cheaper."],
+    ["B","Good idea. The only problem is that I'd need to take a taxi every day."],["A","Actually, there's a really good metro there. It's faster than a taxi."]],
+   qs:[{q:"What hasn't the speaker done yet?",o:["Found a place to stay","Booked the flight","Prepared the presentation","Bought a suitcase"]},
+       {q:"Why is renting an apartment a good idea?",o:["It's cheaper","It's closer to the conference","It has a pool","It includes breakfast"]},
+       {q:"What does the colleague recommend instead of taxis?",o:["The metro","Walking","Renting a car","A bus tour"]}]},
+  {intro:"Listen to part of a podcast about habits.", lines:[
+    ["A","A lot of people try to change everything on the first of January, and by February they've given up. My advice is to start small. If you want to read more, don't promise to read a book a week. Start with five pages before bed. If you've done it for a month, then you can increase it. The key isn't motivation, it's routine."]],
+   qs:[{q:"What happens to many people's resolutions?",o:["They give up by February","They succeed easily","They start in March","They forget them in January"]},
+       {q:"What does the speaker suggest?",o:["Starting with small goals","Reading a book a week","Waiting for motivation","Changing everything at once"]},
+       {q:"According to the speaker, what is the key?",o:["Routine","Motivation","Money","Free time"]}]},
+  {intro:"Two friends plan a birthday surprise.", lines:[
+    ["A","Ana's birthday is on Saturday. Shall we organise a surprise party?"],["B","Great idea! But where? My flat is too small."],
+    ["A","We could use my parents' garden. They're travelling that weekend."],["B","Perfect. I'll make a cake if you buy the drinks."],
+    ["A","Deal. We just need someone to take Ana out for a few hours."],["B","I'll ask her sister. She's good at keeping secrets."]],
+   qs:[{q:"Where will the party be?",o:["In the parents' garden","In a small flat","At a restaurant","At Ana's house"]},
+       {q:"What will the second speaker make?",o:["A cake","The drinks","The decorations","The invitations"]},
+       {q:"Who will take Ana out?",o:["Ana's sister","Ana's parents","The first speaker","Nobody"]}]}],
+ B2:[
+  {intro:"Listen to part of an interview with a nutritionist.", lines:[
+    ["A","Is it true that skipping breakfast is bad for you?"],
+    ["B","It's less simple than that. For years we were told it was the most important meal of the day, but recent studies show that what matters more is the overall quality of your diet. Some people feel great without breakfast; others get irritable and overeat later. My advice is to notice how your body responds, rather than following a rule blindly."]],
+   qs:[{q:"What does the nutritionist say about breakfast?",o:["It depends on the person","Everyone must eat it","It is always bad","It should be the biggest meal"]},
+       {q:"According to recent studies, what matters more?",o:["The overall quality of the diet","The time of breakfast","Eating very little","Drinking coffee"]},
+       {q:"What is the nutritionist's advice?",o:["Notice how your body responds","Never skip breakfast","Follow strict rules","Eat only twice a day"]}]},
+  {intro:"Two friends discuss a job offer.", lines:[
+    ["A","So, are you going to take the job in Curitiba?"],["B","I honestly don't know. The salary is much better, but I'd have to leave everyone here."],
+    ["A","Couldn't you ask to work remotely some of the time?"],["B","I did, but they want people in the office at least four days a week, at least for the first year."],
+    ["A","Well, if I were you, I'd go. A year passes quickly, and you'd come back with a lot more experience."]],
+   qs:[{q:"What is the main advantage of the job?",o:["A better salary","Working from home","Shorter hours","Being close to friends"]},
+       {q:"What did the company say about remote work?",o:["Four days a week in the office in the first year","It's not allowed at all","It's allowed every day","Only on Fridays"]},
+       {q:"What does the friend advise?",o:["Taking the job","Refusing the offer","Asking for more money","Waiting another year"]}]},
+  {intro:"Listen to part of a talk about tourism.", lines:[
+    ["A","Cities like Venice and Barcelona have become victims of their own success. Residents complain that rents have risen so much that they can no longer afford to live in the city centre. Some governments have introduced tourist taxes or limited the number of cruise ships. These measures haven't solved the problem, but they've opened an important debate about who cities are really for."]],
+   qs:[{q:"What problem do residents complain about?",o:["Rents have become too high","There aren't enough hotels","Tourists don't visit anymore","Public transport is bad"]},
+       {q:"Which measure is mentioned?",o:["Tourist taxes","Closing museums","Banning flights","Building more hotels"]},
+       {q:"What does the speaker say these measures have done?",o:["Opened an important debate","Solved the problem","Made things worse","Increased tourism"]}]}],
+ C1:[
+  {intro:"Listen to part of a lecture about decision-making.", lines:[
+    ["A","We like to think of ourselves as rational decision-makers, yet a growing body of research suggests that our choices are heavily shaped by how options are presented. Describe a medical treatment as having a ninety percent survival rate and most people will accept it; describe the very same treatment as having a ten percent mortality rate and many will refuse. This phenomenon, known as framing, has profound implications not only for medicine but for marketing and public policy."]],
+   qs:[{q:"What does the research suggest about our decisions?",o:["They are influenced by how options are presented","They are always rational","They depend mainly on intelligence","They are random"]},
+       {q:"What is the example used to explain framing?",o:["A medical treatment described in two ways","A marketing campaign","An election result","A financial investment"]},
+       {q:"Where else does the speaker say framing matters?",o:["Marketing and public policy","Sports and music","Education and art","Only in hospitals"]}]},
+  {intro:"Two people discuss artificial intelligence at work.", lines:[
+    ["A","Do you genuinely think AI will replace translators?"],
+    ["B","Replace is probably too strong a word. It's already taken over a lot of the routine work, admittedly. But the jobs that require cultural sensitivity, humour or legal precision still need a human, at least for the foreseeable future."],
+    ["A","So the profession will shrink rather than disappear?"],
+    ["B","I'd say it will change shape. Translators who learn to work alongside these tools will probably be in higher demand, not lower."]],
+   qs:[{q:"What does the second speaker think about AI replacing translators?",o:["'Replace' is too strong a word","It will happen very soon","It will never affect them","It has already happened"]},
+       {q:"Which kind of work still needs humans?",o:["Work requiring cultural sensitivity and precision","Routine translations","Short messages","All technical texts"]},
+       {q:"What future does the speaker predict?",o:["Translators who use the tools will be in higher demand","The profession will disappear","Salaries will rise for everyone","Nobody will learn languages"]}]},
+  {intro:"Listen to part of a radio programme about cities.", lines:[
+    ["A","Urban planners increasingly speak of the 'fifteen-minute city': the idea that residents should be able to reach work, schools, shops and green spaces within a short walk or bike ride. Its supporters argue it reduces traffic and strengthens communities. Its critics, however, contend that it is difficult to apply in sprawling cities, and some fear that, without careful planning, it could simply push up property prices in the most desirable neighbourhoods."]],
+   qs:[{q:"What is the 'fifteen-minute city'?",o:["Having daily needs within a short walk or ride","A city built in fifteen years","A city with fast trains","A limit on driving time"]},
+       {q:"What do supporters say it achieves?",o:["Less traffic and stronger communities","Lower taxes","More tourists","Bigger houses"]},
+       {q:"What is one concern of the critics?",o:["Property prices could rise","It is too cheap","People would walk too much","Shops would close"]}]}]
 };
 
-// Kids & Teens: mesmos pontos de gramática (pro diagnóstico ficar igual), com frases e textos do mundo deles.
-// O listening continua o mesmo (os áudios já gravados).
-const BANK_KIDS = {
- A1:{gv:[
-  {q:"My mum ___ a doctor.",o:["is","are","am","be"],t:"Verb to be"},
-  {q:"I ___ eleven years old.",o:["am","is","are","be"],t:"Verb to be"},
-  {q:"My best friend ___ a big dog.",o:["has","have","having","haves"],t:"Have / has"},
-  {q:"___ you like video games?",o:["Do","Does","Are","Is"],t:"Present simple (perguntas)"},
-  {q:"There ___ twenty students in my class.",o:["are","is","am","be"],t:"There is / there are"},
-  {q:"The opposite of 'happy' is ___.",o:["sad","fast","tall","new"],t:"Vocabulário: adjetivos básicos"}],
-  read:{text:"Hi! I'm Leo and I'm ten. I live in Natal with my mum, my dad and my little sister, Bia. I go to school in the morning. My favourite subject is Science. In the afternoon, I play football with my friends in the park.",
-   qs:[{q:"How old is Leo?",o:["Ten","Eleven","Nine","Twelve"]},
-       {q:"What's Leo's favourite subject?",o:["Science","Maths","English","Art"]},
-       {q:"What does Leo do in the afternoon?",o:["He plays football","He goes to school","He watches TV","He helps his mum"]}]}},
- A2:{gv:[
-  {q:"Last Saturday we ___ to the beach.",o:["went","go","goes","going"],t:"Past simple (irregulares)"},
-  {q:"I ___ a game when my mum called me for dinner.",o:["was playing","played","am playing","play"],t:"Past continuous"},
-  {q:"Maths is ___ than History for me.",o:["more difficult","most difficult","difficulter","the more difficult"],t:"Comparativos"},
-  {q:"We ___ watch the new film on Sunday.",o:["are going to","going to","will to","go to"],t:"Futuro com going to"},
-  {q:"There aren't ___ students in the library today.",o:["many","much","a little","little"],t:"Much / many (contáveis e incontáveis)"},
-  {q:"Can you ___ your homework before you play?",o:["do","make","take","bring"],t:"Vocabulário: collocations do dia a dia"}],
-  read:{text:"Last month, Julia's class went on a school trip to a farm. They travelled by bus and the trip took two hours. At the farm, they fed the goats and picked strawberries. Julia's friend Pedro fell in the mud, and everybody laughed, even Pedro! Julia says it was the best day of the year.",
-   qs:[{q:"How did the class get to the farm?",o:["By bus","By car","By train","On foot"]},
-       {q:"What did the students pick?",o:["Strawberries","Apples","Flowers","Eggs"]},
-       {q:"What happened to Pedro?",o:["He fell in the mud","He lost his bag","He got lost","He was sick"]}]}},
- B1:{gv:[
-  {q:"I ___ English since I was seven.",o:["have studied","study","studied","am studying"],t:"Present perfect (since / for)"},
-  {q:"If I finish my homework early, I ___ online with my friends.",o:["will play","would play","played","would have played"],t:"First conditional"},
-  {q:"This school ___ in 1975.",o:["was built","built","is built","has built"],t:"Voz passiva"},
-  {q:"My teacher asked me why I ___ late.",o:["was","am","was I","am I"],t:"Reported speech"},
-  {q:"I'm not used to ___ in front of the whole class.",o:["speaking","speak","spoke","have spoken"],t:"Be used to + -ing"},
-  {q:"I always ___ new words in the dictionary.",o:["look up","look after","look for","look into"],t:"Phrasal verbs comuns"}],
-  read:{text:"More and more schools are using tablets in the classroom. Many students say lessons are more fun because they can watch videos and play learning games. However, some teachers worry that students get distracted easily and forget how to write by hand. Most schools now try to find a balance: tablets for some activities, and notebooks for others.",
-   qs:[{q:"Why do many students like using tablets?",o:["Lessons are more fun","They don't have homework","They can talk to friends","Tablets are cheap"]},
-       {q:"What are some teachers worried about?",o:["Students get distracted","Tablets break easily","Videos are too long","Students write too much"]},
-       {q:"What do most schools try to do?",o:["Find a balance between tablets and notebooks","Use only tablets","Use only notebooks","Stop using technology"]}]}},
- B2:{gv:[
-  {q:"If I had studied more, I ___ the test.",o:["would have passed","would pass","will pass","had passed"],t:"Third conditional"},
-  {q:"By the time I got to school, the bell ___.",o:["had already rung","already rang","has already rung","was already ringing"],t:"Past perfect"},
-  {q:"I wish I ___ play the guitar.",o:["could","can","will","am able"],t:"Wish + past"},
-  {q:"My brother avoids ___ his room.",o:["tidying","to tidy","tidy","that tidies"],t:"Verb patterns (-ing / to)"},
-  {q:"___ being tired, she finished the race.",o:["Despite","Although","Even though","However"],t:"Conectivos de contraste"},
-  {q:"I can't ___ up with all this noise!",o:["put","make","get","take"],t:"Phrasal verbs intermediários"}],
-  read:{text:"Many teenagers say they feel pressure to look perfect online. Filters and edited photos can make everyday life seem boring in comparison. Psychologists suggest that following accounts that make you feel bad is a choice you can change. They also recommend spending time on hobbies away from the screen, which, they say, builds confidence in a way that 'likes' never can.",
-   qs:[{q:"What pressure do many teenagers feel?",o:["To look perfect online","To get good grades","To play sports","To have many friends at school"]},
-       {q:"What do psychologists say about the accounts you follow?",o:["You can choose to change them","You should follow more of them","They don't affect you","Only adults should follow them"]},
-       {q:"According to the text, what builds confidence?",o:["Hobbies away from the screen","Getting a lot of likes","Using filters","Posting every day"]}]}},
- C1:{gv:[
-  {q:"The earlier you start revising, ___ you'll feel on exam day.",o:["the calmer","calmer","the calmest","calmest"],t:"Comparativo duplo (the more… the more)"},
-  {q:"Had I known about the test, I ___ harder.",o:["would have studied","would study","had studied","will study"],t:"Condicional com inversão"},
-  {q:"It's about time you ___ your room!",o:["cleaned","clean","will clean","have cleaned"],t:"It's (high) time + past"},
-  {q:"My grandmother, ___ grew up in Portugal, still speaks with an accent.",o:["who","that","which","whom"],t:"Relative clauses (non-defining)"},
-  {q:"No sooner ___ the exam than she realised her mistake.",o:["had she handed in","she had handed in","did she hand in","she handed in"],t:"Inversão (hardly / no sooner)"},
-  {q:"Don't worry about the presentation. It'll be a piece of ___!",o:["cake","bread","pie","sugar"],t:"Vocabulário: idioms"}],
-  read:{text:"Teenagers are often accused of being addicted to their phones, yet research paints a more nuanced picture. Much of what adults dismiss as wasted time, such as messaging friends or watching tutorials, actually helps young people maintain friendships and pick up new skills. The real issue, experts argue, is not screen time itself but what it replaces: sleep, physical activity and face-to-face conversation.",
-   qs:[{q:"What does the research suggest about teenagers and phones?",o:["The picture is more complex than people think","All phone use is harmful","Teenagers use phones less than adults","Phones have no effect on teenagers"]},
-       {q:"Which activity is mentioned as useful?",o:["Watching tutorials","Playing violent games","Scrolling without purpose","Buying things online"]},
-       {q:"According to experts, what is the real problem?",o:["What screen time replaces","The amount of messages","The price of phones","Watching videos"]}]}}
+const WRITING_POOL = {
+ adults:{
+  A1:["Write 3 to 5 sentences about you: your name, where you live, your job and what you like.","Write 3 to 5 sentences about your best friend: name, age, job and what you do together.","Write 3 to 5 sentences about your house: how many rooms, your favourite room and why."],
+  A2:["Write 50 to 70 words about your last weekend. Where did you go? What did you do?","Write 50 to 70 words about a special birthday you had. Where was it? Who was there?","Write 50 to 70 words about your daily routine on a typical weekday."],
+  B1:["Write 80 to 100 words: tell a friend about a trip you took. Where did you go, what happened, and would you go back?","Write 80 to 100 words about a skill you would like to learn and why.","Write 80 to 100 words: describe a film or series you love and recommend it to a friend."],
+  B2:["Write 120 to 150 words: is working from home better than working at an office? Give your opinion with reasons.","Write 120 to 150 words: should public transport be free in big cities? Give reasons and examples.","Write 120 to 150 words about a difficult decision you made and what you learned from it."],
+  C1:["Write 150 to 200 words: 'Social media does more harm than good.' To what extent do you agree?","Write 150 to 200 words: 'Artificial intelligence will make most jobs disappear.' Discuss.","Write 150 to 200 words: should tourism be limited in popular cities? Consider both sides."]},
+ kids:{
+  A1:["Write 3 to 5 sentences about you: your name, your age, your family and what you like.","Write 3 to 5 sentences about your favourite animal: what it is, what it looks like and why you like it.","Write 3 to 5 sentences about your school: your class, your teacher and your favourite subject."],
+  A2:["Write 50 to 70 words about your last weekend. Where did you go? What did you do?","Write 50 to 70 words about your best friend. What is he or she like? What do you do together?","Write 50 to 70 words about your last birthday. What did you do? What presents did you get?"],
+  B1:["Write 80 to 100 words: tell a friend about the best day of your last holidays.","Write 80 to 100 words: if you could have any superpower, which would you choose and why?","Write 80 to 100 words about a game, book or series you love and recommend it to a friend."],
+  B2:["Write 120 to 150 words: should students have homework every day? Give your opinion with reasons.","Write 120 to 150 words: should phones be allowed at school? Give reasons and examples.","Write 120 to 150 words about a challenge you faced and how you dealt with it."],
+  C1:["Write 150 to 200 words: 'Teenagers spend too much time on their phones.' To what extent do you agree?","Write 150 to 200 words: should video games be considered a sport? Discuss.","Write 150 to 200 words: what would you change about the school system and why?"]}
 };
