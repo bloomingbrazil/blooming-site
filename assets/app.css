@@ -92,6 +92,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--roxo)}
 @media(max-width:480px){.skills{grid-template-columns:1fr}}
 .skill{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.list b,.list li::marker{color:var(--roxo);font-weight:700}
 .count{font-size:13px;color:var(--mute);text-align:right}
 
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
