@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel · Blooming</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.num b{display:block;font-size:30px;color:var(--roxo);line-height:1.1}
+.num span{font-size:14px;color:var(--mute)}
+.linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.linha .btn{padding:8px 14px;font-size:14px}
+.busca{max-width:320px}
+details.sub{border:1px solid var(--line);border-radius:14px;background:#fff}
+details.sub summary{cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;list-style:none}
+details.sub summary::-webkit-details-marker{display:none}
+details.sub[open] summary{border-bottom:1px solid var(--line)}
+details.sub .corpo{padding:14px;display:flex;flex-direction:column;gap:12px}
+.lista{display:flex;flex-direction:column;gap:10px}
+select.mini{width:auto;padding:6px 10px;border-radius:10px;font-size:14px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/blooming.js"></script>
+</head>
+<body>
+<main class="app largo" id="tela"><p class="muted">Carregando…</p></main>
+<script>
+const esc = B.esc, tela = document.getElementById("tela");
+const KIND = {level_test:"Teste de nível", getting_to_know_you:"Getting to know you", speaking_test:"Speaking test"};
+const GRUPO = {adults:"Adults", kids_teens:"Kids & Teens"};
+const STATUS = {trial:["Teste grátis",""], pending_approval:["Esperando aprovação","alerta"], active:["Aluno(a)","ok"], expired:["Acesso encerrado","erro"], blocked:["Pausado","erro"]};
+const data = d => new Date(d).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"});
+let perfis = [], subs = [], busca = "";
+
+(async () => {
+  B.header({here:"painel"});
+  const s = await B.requireLogin(); if(!s) return;
+  const p = await B.profile();
+  if(!p || !(p.role === "admin" || p.role === "teacher")){
+    tela.innerHTML = `<div class="card"><h2>Essa página é só da equipe Blooming.</h2><div class="nav"><a class="btn cheio" href="area.html">Ir pra minha área</a></div></div>`;
+    return;
+  }
+  await carregar();
+})();
+
+async function carregar(){
+  const [a, b] = await Promise.all([
+    B.sb.from("profiles").select("*").order("created_at", {ascending:false}),
+    B.sb.from("intake_submissions").select("*").order("created_at", {ascending:false}).limit(300)
+  ]);
+  if(a.error || b.error){ tela.innerHTML = `<div class="card"><p class="msg erro">Não deu pra carregar os dados agora. Recarregue a página.</p></div>`; return; }
+  perfis = a.data; subs = b.data;
+  desenhar();
+}
+
+function desenhar(){
+  const pend = perfis.filter(x => x.status === "pending_approval" && x.role !== "admin" && x.role !== "teacher");
+  const alunos = perfis.filter(x => x.status === "active" && x.role === "student");
+  const naoVistos = subs.filter(x => !x.reviewed_at);
+  const casa = t => !busca || [t.full_name, t.email, t.phone].join(" ").toLowerCase().includes(busca);
+
+  tela.innerHTML = `
+  <h1>Painel Blooming</h1>
+  <div class="resumo-num">
+    <div class="num"><b>${pend.length}</b><span>esperando aprovação</span></div>
+    <div class="num"><b>${alunos.length}</b><span>alunos ativos</span></div>
+    <div class="num"><b>${perfis.length}</b><span>cadastros no total</span></div>
+    <div class="num"><b>${naoVistos.length}</b><span>testes pra avaliar</span></div>
+  </div>
+  <input type="text" class="busca" id="busca" placeholder="Buscar por nome, e-mail ou WhatsApp" value="${esc(busca)}">
+
+  <section class="card">
+    <h2>Esperando aprovação</h2>
+    ${pend.filter(casa).length ? `<div class="lista">${pend.filter(casa).map(x => `
+      <div class="linha" style="border-bottom:1px solid var(--line);padding-bottom:10px">
+        <div style="flex:1;min-width:200px"><b>${esc(x.full_name || "(sem nome)")}</b><br><span class="muted" style="font-size:14px">${esc(x.email)} · ${esc(x.phone || "")} · ${data(x.created_at)}</span></div>
+        <button class="btn cheio" data-aprovar="${x.id}">Aprovar como aluno</button>
+        <button class="btn ghost" data-recusar="${x.id}">Não é aluno</button>
+      </div>`).join("")}</div>` : `<p class="muted">Ninguém esperando agora.</p>`}
+  </section>
+
+  <section class="card">
+    <h2>Testes e fichas recebidos</h2>
+    <div class="lista">${subs.filter(casa).map(x => `
+      <details class="sub" data-id="${x.id}">
+        <summary>${x.reviewed_at ? `<span class="tag ok">Visto</span>` : `<span class="tag alerta">Novo</span>`}
+          <b>${esc(x.full_name)}</b><span class="tag">${KIND[x.kind] || x.kind}</span>${x.age_group ? `<span class="tag">${GRUPO[x.age_group]}</span>` : ""}
+          ${x.kind === "level_test" && x.result && x.result.label ? `<span class="tag ok">${esc(x.result.label)}</span>` : ""}
+          <span class="muted" style="font-size:13px;margin-left:auto">${data(x.created_at)}</span></summary>
+        <div class="corpo">
+          <span class="muted" style="font-size:14px">${esc(x.email || "")} · ${esc(x.phone || "")}</span>
+          <pre class="resp">${esc((x.result && x.result.text) || JSON.stringify(x.answers, null, 2))}</pre>
+          <div class="field"><label for="n-${x.id}">Anotações da equipe</label><textarea id="n-${x.id}" rows="3">${esc(x.notes || "")}</textarea></div>
+          <div class="linha">
+            <button class="btn" data-copiar="${x.id}">Copiar texto</button>
+            <button class="btn cheio" data-visto="${x.id}">${x.reviewed_at ? "Salvar anotações" : "Marcar como visto"}</button>
+            <span class="msg" id="m-${x.id}"></span>
+          </div>
+        </div>
+      </details>`).join("") || `<p class="muted">Nada recebido ainda.</p>`}</div>
+  </section>
+
+  <section class="card">
+    <h2>Todos os cadastros</h2>
+    <div class="rolar"><table>
+      <thead><tr><th>Nome</th><th>Contato</th><th>Situação</th><th>Nível</th><th>Desde</th><th></th></tr></thead>
+      <tbody>${perfis.filter(casa).map(x => {
+        const st = x.role === "admin" || x.role === "teacher" ? ["Equipe","ok"] : (STATUS[x.status] || [x.status,""]);
+        const acesso = B.access(x);
+        const extra = acesso.kind === "trial" ? ` · ${acesso.days}d` : "";
+        return `<tr>
+          <td><b>${esc(x.full_name || "(sem nome)")}</b></td>
+          <td>${esc(x.email)}<br><span class="muted">${esc(x.phone || "")}</span></td>
+          <td><span class="tag ${st[1]}">${st[0]}${extra}</span></td>
+          <td><select class="mini" data-nivel="${x.id}" aria-label="Nível de ${esc(x.full_name)}"><option value="">—</option>${["A1","A2","B1","B2","C1"].map(n => `<option ${x.level === n ? "selected" : ""}>${n}</option>`).join("")}</select></td>
+          <td>${new Date(x.created_at).toLocaleDateString("pt-BR")}</td>
+          <td>${x.role === "student" && x.status === "active" ? `<button class="btn ghost" data-pausar="${x.id}">Pausar</button>` : (x.role !== "admin" && x.role !== "teacher" ? `<button class="btn ghost" data-aprovar="${x.id}">Tornar aluno</button>` : "")}</td>
+        </tr>`; }).join("")}</tbody>
+    </table></div>
+  </section>`;
+
+  const bx = document.getElementById("busca");
+  bx.oninput = () => { busca = bx.value.trim().toLowerCase(); const pos = bx.selectionStart; desenhar(); const n = document.getElementById("busca"); n.focus(); n.setSelectionRange(pos, pos); };
+
+  tela.querySelectorAll("[data-aprovar]").forEach(b => b.onclick = () => muda(b.dataset.aprovar, {role:"student", status:"active", approved_at:new Date().toISOString()}));
+  tela.querySelectorAll("[data-recusar]").forEach(b => b.onclick = () => muda(b.dataset.recusar, {status:"trial", wants_to_be_student:false}));
+  tela.querySelectorAll("[data-pausar]").forEach(b => b.onclick = () => { if(confirm("Pausar o acesso desse aluno?")) muda(b.dataset.pausar, {status:"blocked"}); });
+  tela.querySelectorAll("[data-nivel]").forEach(s => s.onchange = () => muda(s.dataset.nivel, {level:s.value || null}, true));
+  tela.querySelectorAll("[data-copiar]").forEach(b => b.onclick = async () => {
+    const x = subs.find(y => y.id === b.dataset.copiar);
+    try{ await navigator.clipboard.writeText((x.result && x.result.text) || JSON.stringify(x.answers, null, 2)); b.textContent = "Copiado!"; }catch(e){ b.textContent = "Não deu pra copiar"; }
+  });
+  tela.querySelectorAll("[data-visto]").forEach(b => b.onclick = async () => {
+    const id = b.dataset.visto, x = subs.find(y => y.id === id);
+    const notes = document.getElementById("n-" + id).value.trim() || null;
+    const { error } = await B.sb.from("intake_submissions").update({reviewed_at: x.reviewed_at || new Date().toISOString(), notes}).eq("id", id);
+    const m = document.getElementById("m-" + id);
+    if(error){ m.className = "msg erro"; m.textContent = "Não salvou. Tente de novo."; return; }
+    x.reviewed_at = x.reviewed_at || new Date().toISOString(); x.notes = notes;
+    m.className = "msg ok"; m.textContent = "Salvo!";
+  });
+}
+
+async function muda(id, campos, quieto){
+  const { error } = await B.sb.from("profiles").update(campos).eq("id", id);
+  if(error){ alert("Não deu pra salvar agora. Tente de novo."); return; }
+  Object.assign(perfis.find(x => x.id === id), campos);
+  if(!quieto) desenhar();
+}
+</script>
+</body>
+</html>

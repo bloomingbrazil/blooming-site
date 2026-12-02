@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrar · Blooming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/blooming.js"></script>
+</head>
+<body>
+<main class="app">
+  <div class="card">
+    <h1 id="titulo">Bem-vindo à Blooming</h1>
+    <div class="abas" role="tablist">
+      <button role="tab" id="t-entrar" aria-selected="true">Entrar</button>
+      <button role="tab" id="t-criar" aria-selected="false">Criar conta</button>
+    </div>
+
+    <!-- ENTRAR -->
+    <form id="f-entrar" class="card" style="padding:0;border:0" novalidate>
+      <div class="field"><label for="e-email">E-mail</label><input type="email" id="e-email" autocomplete="email" required></div>
+      <div class="field"><label for="e-senha">Senha</label><input type="password" id="e-senha" autocomplete="current-password" required></div>
+      <div class="nav">
+        <button type="button" class="btn ghost" id="esqueci">Esqueci a senha</button>
+        <button type="submit" class="btn cheio dir">Entrar</button>
+      </div>
+    </form>
+
+    <!-- CRIAR CONTA -->
+    <form id="f-criar" class="card" style="padding:0;border:0" novalidate hidden>
+      <div class="field"><label for="c-nome">Nome completo</label><input type="text" id="c-nome" autocomplete="name" required></div>
+      <div class="field"><label for="c-email">E-mail</label><input type="email" id="c-email" autocomplete="email" required></div>
+      <div class="field"><label for="c-zap">WhatsApp</label><input type="tel" id="c-zap" autocomplete="tel" placeholder="(85) 9 9999-9999" required></div>
+      <div class="field"><label for="c-senha">Crie uma senha</label><input type="password" id="c-senha" autocomplete="new-password" minlength="8" required><span class="muted" style="font-size:13px">Pelo menos 8 caracteres.</span></div>
+      <fieldset class="field" style="border:0;padding:0;margin:0">
+        <legend style="font-weight:600;font-size:14px;margin-bottom:8px">Você é aluno(a) da Blooming?</legend>
+        <div class="choices">
+          <button type="button" class="pick" data-aluno="1" aria-pressed="false"><b>Sou ou quero ser</b><span class="muted" style="font-size:14px">A gente libera o seu acesso completo e monta a sua área.</span></button>
+          <button type="button" class="pick" data-aluno="0" aria-pressed="false"><b>Só quero conhecer</b><span class="muted" style="font-size:14px">3 dias grátis pra explorar os conteúdos.</span></button>
+        </div>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="c-lgpd"><span>Li e concordo com a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e autorizo a Blooming a guardar os meus dados pra cuidar do meu aprendizado.</span></label>
+      <div class="nav"><button type="submit" class="btn cheio dir">Criar conta</button></div>
+    </form>
+
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+</main>
+<script>
+B.header({here:"entrar"});
+const $ = id => document.getElementById(id);
+const msg = (t, ok) => { $("msg").textContent = t; $("msg").className = "msg " + (ok ? "ok" : "erro"); };
+const params = new URLSearchParams(location.search);
+const volta = (params.get("volta") || "area.html").replace(/^[^a-z]+/i, "");
+const destino = /^[a-z0-9_-]+\.html(\?.*)?$/i.test(volta) ? volta : "area.html";
+
+function aba(qual){
+  $("t-entrar").setAttribute("aria-selected", qual === "entrar");
+  $("t-criar").setAttribute("aria-selected", qual === "criar");
+  $("f-entrar").hidden = qual !== "entrar";
+  $("f-criar").hidden = qual !== "criar";
+  $("titulo").textContent = qual === "entrar" ? "Bem-vindo à Blooming" : "Crie a sua conta";
+  msg("");
+}
+$("t-entrar").onclick = () => aba("entrar");
+$("t-criar").onclick = () => aba("criar");
+if(params.get("criar")) aba("criar");
+
+let querAluno = null;
+document.querySelectorAll(".pick").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".pick").forEach(x => x.setAttribute("aria-pressed", "false"));
+  b.setAttribute("aria-pressed", "true"); querAluno = b.dataset.aluno === "1";
+});
+
+const traduz = e => {
+  const m = (e && e.message || "").toLowerCase();
+  if(m.includes("invalid login")) return "E-mail ou senha não conferem.";
+  if(m.includes("email not confirmed")) return "Falta confirmar o seu e-mail. Olhe a sua caixa de entrada (e o spam).";
+  if(m.includes("already registered")) return "Esse e-mail já tem conta. Use a aba Entrar.";
+  if(m.includes("password")) return "A senha precisa ter pelo menos 8 caracteres.";
+  if(m.includes("rate limit")) return "Muitas tentativas seguidas. Espere uns minutos e tente de novo.";
+  return "Não deu certo agora. Tente de novo em instantes.";
+};
+
+$("f-entrar").onsubmit = async ev => {
+  ev.preventDefault();
+  const email = $("e-email").value.trim(), password = $("e-senha").value;
+  if(!email || !password) return msg("Preencha e-mail e senha.");
+  msg("Entrando…", true);
+  const { error } = await B.sb.auth.signInWithPassword({ email, password });
+  if(error) return msg(traduz(error));
+  location.href = destino;
+};
+
+$("esqueci").onclick = async () => {
+  const email = $("e-email").value.trim();
+  if(!email) return msg("Escreva o seu e-mail no campo acima e toque de novo em Esqueci a senha.");
+  const { error } = await B.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/senha.html" });
+  if(error) return msg(traduz(error));
+  msg("Se esse e-mail tiver conta, chega um link pra criar uma senha nova.", true);
+};
+
+$("f-criar").onsubmit = async ev => {
+  ev.preventDefault();
+  const nome = $("c-nome").value.trim(), email = $("c-email").value.trim(), zap = $("c-zap").value.trim(), password = $("c-senha").value;
+  if(!nome || !email || !zap) return msg("Preencha nome, e-mail e WhatsApp.");
+  if(password.length < 8) return msg("A senha precisa ter pelo menos 8 caracteres.");
+  if(querAluno === null) return msg("Conta pra gente se você é aluno(a) ou se só quer conhecer.");
+  if(!$("c-lgpd").checked) return msg("Pra criar a conta, marque que concorda com a Política de Privacidade.");
+  msg("Criando a sua conta…", true);
+  const { data, error } = await B.sb.auth.signUp({
+    email, password,
+    options: { data: { full_name: nome, phone: zap, wants_to_be_student: querAluno }, emailRedirectTo: location.origin + "/area.html" }
+  });
+  if(error) return msg(traduz(error));
+  if(data.session) { location.href = destino; return; }
+  msg("Conta criada! Mandamos um link pro seu e-mail. Toque nele pra confirmar e entrar.", true);
+};
+</script>
+</body>
+</html>

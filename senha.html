@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova senha · Blooming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/blooming.js"></script>
+</head>
+<body>
+<main class="app">
+  <form class="card" id="f" novalidate>
+    <h1>Crie uma senha nova</h1>
+    <div class="field"><label for="s1">Nova senha</label><input type="password" id="s1" autocomplete="new-password" minlength="8"></div>
+    <div class="field"><label for="s2">Repita a senha</label><input type="password" id="s2" autocomplete="new-password" minlength="8"></div>
+    <div class="nav"><button class="btn cheio dir" type="submit">Salvar senha</button></div>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+</main>
+<script>
+B.header({here:"entrar"});
+const $ = id => document.getElementById(id);
+const msg = (t, ok) => { $("msg").textContent = t; $("msg").className = "msg " + (ok ? "ok" : "erro"); };
+$("f").onsubmit = async ev => {
+  ev.preventDefault();
+  const a = $("s1").value, b = $("s2").value;
+  if(a.length < 8) return msg("A senha precisa ter pelo menos 8 caracteres.");
+  if(a !== b) return msg("As duas senhas não estão iguais.");
+  const s = await B.session();
+  if(!s) return msg("Esse link expirou. Peça um novo na tela de Entrar, em Esqueci a senha.");
+  const { error } = await B.sb.auth.updateUser({ password: a });
+  if(error) return msg("Não deu certo agora. Tente de novo em instantes.");
+  msg("Senha nova salva! Levando você pra sua área…", true);
+  setTimeout(() => location.href = "area.html", 1200);
+};
+</script>
+</body>
+</html>

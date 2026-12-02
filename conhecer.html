@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Getting to know you · Blooming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<style>.resumo{display:flex;flex-direction:column;gap:10px}.resumo div{border-bottom:1px solid var(--line);padding-bottom:8px}.resumo small{color:var(--mute);display:block}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/blooming.js"></script>
+<script src="assets/conhecer-data.js"></script>
+</head>
+<body>
+<main class="app" id="screen"></main>
+<script>
+B.header({});
+const el = document.getElementById("screen"), esc = B.esc;
+const KEY = "blooming_conhecer_v1";
+const S = {mode:null, i:0, a:{}, name:"", email:"", phone:"", saved:false};
+const persist = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+const MODE = {adult:"adults", kid:"kids_teens"};
+
+async function welcome(){
+  let old = null; try{ old = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){}
+  if(old && old.mode && !old.saved) Object.assign(S, old);
+  const p = await B.profile();
+  if(p){ S.name = S.name || p.full_name || ""; S.email = S.email || p.email || ""; S.phone = S.phone || p.phone || ""; }
+  el.innerHTML = `<div class="card">
+    <h1>Getting to know you</h1>
+    <p class="muted">Algumas perguntas rapidinhas pra gente deixar as aulas com a sua cara. Responda só o que quiser: dá pra pular qualquer pergunta.</p>
+    <div class="choices">
+      <button class="pick" data-m="adult" aria-pressed="${S.mode === "adult"}"><b>Adults</b><span class="muted" style="font-size:14px">Trabalho, rotina, viagens e objetivos</span></button>
+      <button class="pick" data-m="kid" aria-pressed="${S.mode === "kid"}"><b>Kids &amp; Teens</b><span class="muted" style="font-size:14px">Escola, jogos, bichinhos e sonhos</span></button>
+    </div>
+    <div class="field"><label for="nm">Full name</label><input type="text" id="nm" autocomplete="name" value="${esc(S.name)}"></div>
+    <div class="field"><label for="em">E-mail</label><input type="email" id="em" autocomplete="email" value="${esc(S.email)}"></div>
+    <div class="field"><label for="ph">WhatsApp</label><input type="tel" id="ph" autocomplete="tel" value="${esc(S.phone)}"></div>
+    <label class="check"><input type="checkbox" id="lg"><span id="lgtxt"></span></label>
+    <div class="nav"><button class="btn cheio dir" id="go" disabled>${old && old.mode && !old.saved && old.i ? "Continuar" : "Start"}</button></div>
+  </div>`;
+  const nm = document.getElementById("nm"), em = document.getElementById("em"), ph = document.getElementById("ph"), lg = document.getElementById("lg"), go = document.getElementById("go");
+  const upd = () => {
+    go.toggleAttribute("disabled", !(S.mode && nm.value.trim() && /\S+@\S+\.\S+/.test(em.value) && ph.value.trim() && lg.checked));
+    document.getElementById("lgtxt").innerHTML = S.mode === "kid"
+      ? `Sou o(a) responsável, ou tenho autorização dele(a), li a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e autorizo a Blooming a guardar estas respostas.`
+      : `Li e concordo com a <a href="privacidade.html" target="_blank">Política de Privacidade</a> e autorizo a Blooming a guardar estas respostas.`;
+  };
+  el.querySelectorAll(".pick").forEach(b => b.onclick = () => {
+    el.querySelectorAll(".pick").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+    if(S.mode !== b.dataset.m){ S.mode = b.dataset.m; S.i = 0; S.a = {}; }
+    upd();
+  });
+  [nm, em, ph].forEach(i => i.oninput = upd); lg.onchange = upd; upd();
+  go.onclick = () => {
+    S.name = nm.value.trim(); S.email = em.value.trim(); S.phone = ph.value.trim();
+    if(!S.a.name) S.a.name = S.name;
+    step();
+  };
+}
+
+const val = q => S.a[q.id] || (q.type === "multi" || q.type === "single" ? {sel:[], more:""} : "");
+
+function step(){
+  const list = QUESTIONS[S.mode], q = list[S.i], v = val(q), pct = Math.round(S.i / list.length * 100);
+  let field = "";
+  if(q.type === "text") field = `<input type="text" id="f_${q.id}" value="${esc(v)}" placeholder="Type here / digite aqui">`;
+  else if(q.type === "long") field = `<textarea id="f_${q.id}" rows="4" placeholder="Type here / digite aqui">${esc(v)}</textarea>`;
+  else {
+    field = `<div class="chips" role="group">${q.opts.map(o => `<button class="chip" aria-pressed="${v.sel.includes(o)}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+    if(q.more) field += `<input type="text" id="f_${q.id}_more" value="${esc(v.more)}" placeholder="${esc(q.more)}">`;
+  }
+  persist();
+  el.innerHTML = `<div class="progress"><div class="bar"><i style="width:${pct}%"></i></div>${S.i + 1}/${list.length}</div>
+  <div class="card"><span class="tag">${esc(q.tag)}</span><h2>${esc(q.t)}</h2><p class="muted">${esc(q.h)}</p>${field}
+  <div class="nav"><button class="btn ghost" id="back">← Back</button><button class="btn cheio dir" id="next">${S.i === list.length - 1 ? "Finish" : "Next →"}</button></div></div>`;
+  el.querySelectorAll(".chip").forEach(c => c.onclick = () => {
+    const on = c.getAttribute("aria-pressed") !== "true";
+    if(q.type === "single") el.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", "false"));
+    c.setAttribute("aria-pressed", String(on));
+  });
+  const inp = el.querySelector("input,textarea");
+  if(inp && q.type !== "multi" && q.type !== "single") inp.focus();
+  if(inp) inp.addEventListener("keydown", e => { if(e.key === "Enter" && inp.tagName === "INPUT"){ e.preventDefault(); save(q); go(1); } });
+  document.getElementById("next").onclick = () => { save(q); go(1); };
+  document.getElementById("back").onclick = () => { save(q); S.i ? go(-1) : welcome(); };
+}
+function save(q){
+  if(q.type === "text" || q.type === "long") S.a[q.id] = document.getElementById("f_" + q.id).value.trim();
+  else S.a[q.id] = {sel:[...el.querySelectorAll('.chip[aria-pressed="true"]')].map(c => c.dataset.o), more:(document.getElementById("f_" + q.id + "_more")?.value || "").trim()};
+  persist();
+}
+function go(d){ const n = S.i + d; if(n >= QUESTIONS[S.mode].length) return summary(); S.i = n; step(); window.scrollTo({top:0}); }
+function show(q){ const v = S.a[q.id]; if(!v) return ""; if(typeof v === "string") return v; return [v.sel.join(", "), v.more].filter(Boolean).join(" · "); }
+function asText(){
+  return `GETTING TO KNOW YOU (${S.mode === "adult" ? "Adults" : "Kids & Teens"})\nNome: ${S.name}\nE-mail: ${S.email}\nWhatsApp: ${S.phone}\nData: ${new Date().toLocaleDateString("pt-BR")}\n\n` +
+    QUESTIONS[S.mode].map(q => `• ${q.h.replace(/[🙂👀]/g, "").trim()}\n  ${show(q) || "—"}`).join("\n");
+}
+
+async function summary(){
+  const list = QUESTIONS[S.mode];
+  el.innerHTML = `<div class="progress"><div class="bar"><i style="width:100%"></i></div>Done!</div>
+  <div class="card"><h2>Thank you, ${esc((S.a.name || S.name).split(/[ ,]/)[0] || "friend")}! 🎉</h2>
+  <p class="msg" id="msg" role="status">Enviando as suas respostas pra Blooming…</p>
+  <div class="nav" id="acoes"></div>
+  <div class="resumo">${list.map(q => `<div><small>${esc(q.t)}</small>${esc(show(q) || "—")}</div>`).join("")}</div></div>`;
+  window.scrollTo({top:0});
+  const msg = document.getElementById("msg"), acoes = document.getElementById("acoes");
+  try{
+    if(!S.saved){
+      const s = await B.session();
+      const answers = {};
+      list.forEach(q => { answers[q.id] = {question:q.t, hint:q.h, answer:S.a[q.id] ?? null}; });
+      const { error } = await B.sb.from("intake_submissions").insert({
+        kind:"getting_to_know_you", age_group:MODE[S.mode], full_name:S.name.slice(0,200), email:S.email, phone:S.phone,
+        profile_id: s ? s.user.id : null, consent_lgpd:true, answers, result:{text:asText()}
+      });
+      if(error) throw error;
+      S.saved = true; persist();
+    }
+    msg.className = "msg ok"; msg.textContent = "Respostas enviadas pra Blooming! Obrigado por contar um pouco de você.";
+    acoes.innerHTML = `<a class="btn cheio" href="teste.html">Fazer o teste de nível</a><a class="btn" href="area.html">Minha área</a>`;
+  }catch(e){
+    console.warn(e);
+    msg.className = "msg erro"; msg.textContent = "Não conseguimos enviar agora. Confira a internet e tente de novo.";
+    acoes.innerHTML = `<button class="btn cheio" id="retry">Tentar de novo</button><button class="btn ghost" id="edit">Editar respostas</button>`;
+    document.getElementById("retry").onclick = summary;
+    document.getElementById("edit").onclick = () => { S.i = 0; step(); };
+  }
+}
+welcome();
+</script>
+</body>
+</html>
