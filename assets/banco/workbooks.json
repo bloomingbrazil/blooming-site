@@ -1,0 +1,1922 @@
+[
+{
+"word": "go abroad",
+"src": "helena",
+"page": 3,
+"file": "assets/banco/helena-go-abroad.png"
+},
+{
+"word": "win a competition",
+"src": "helena",
+"page": 3,
+"file": "assets/banco/helena-win-a-competition.png"
+},
+{
+"word": "make new friends",
+"src": "helena",
+"page": 3,
+"file": "assets/banco/helena-make-new-friends.png"
+},
+{
+"word": "try something new",
+"src": "helena",
+"page": 3,
+"file": "assets/banco/helena-try-something-new.png"
+},
+{
+"word": "take part in",
+"src": "helena",
+"page": 3,
+"file": "assets/banco/helena-take-part-in.png"
+},
+{
+"word": "achieve a goal",
+"src": "helena",
+"page": 3,
+"file": "assets/banco/helena-achieve-a-goal.png"
+},
+{
+"word": "face a challenge",
+"src": "helena",
+"page": 3,
+"file": "assets/banco/helena-face-a-challenge.png"
+},
+{
+"word": "excited",
+"src": "helena",
+"page": 3,
+"file": "assets/banco/helena-excited.png"
+},
+{
+"word": "bored",
+"src": "helena",
+"page": 3,
+"file": "assets/banco/helena-bored.png"
+},
+{
+"word": "embarrassed",
+"src": "helena",
+"page": 3,
+"file": "assets/banco/helena-embarrassed.png"
+},
+{
+"word": "proud",
+"src": "helena",
+"page": 3,
+"file": "assets/banco/helena-proud.png"
+},
+{
+"word": "exhausted",
+"src": "helena",
+"page": 3,
+"file": "assets/banco/helena-exhausted.png"
+},
+{
+"word": "castle",
+"src": "helena",
+"page": 10,
+"file": "assets/banco/helena-castle.png"
+},
+{
+"word": "crown",
+"src": "helena",
+"page": 10,
+"file": "assets/banco/helena-crown.png"
+},
+{
+"word": "knight",
+"src": "helena",
+"page": 10,
+"file": "assets/banco/helena-knight.png"
+},
+{
+"word": "battle",
+"src": "helena",
+"page": 10,
+"file": "assets/banco/helena-battle.png"
+},
+{
+"word": "treasure",
+"src": "helena",
+"page": 10,
+"file": "assets/banco/helena-treasure.png"
+},
+{
+"word": "legend",
+"src": "helena",
+"page": 10,
+"file": "assets/banco/helena-legend.png"
+},
+{
+"word": "ancient ruins",
+"src": "helena",
+"page": 10,
+"file": "assets/banco/helena-ancient-ruins.png"
+},
+{
+"word": "museum",
+"src": "helena",
+"page": 10,
+"file": "assets/banco/helena-museum.png"
+},
+{
+"word": "explorer",
+"src": "helena",
+"page": 10,
+"file": "assets/banco/helena-explorer.png"
+},
+{
+"word": "shipwreck",
+"src": "helena",
+"page": 10,
+"file": "assets/banco/helena-shipwreck.png"
+},
+{
+"word": "map",
+"src": "helena",
+"page": 10,
+"file": "assets/banco/helena-map.png"
+},
+{
+"word": "discovery",
+"src": "helena",
+"page": 10,
+"file": "assets/banco/helena-discovery.png"
+},
+{
+"word": "toys",
+"src": "helena",
+"page": 17,
+"file": "assets/banco/helena-toys.png"
+},
+{
+"word": "cartoons",
+"src": "helena",
+"page": 17,
+"file": "assets/banco/helena-cartoons.png"
+},
+{
+"word": "playground",
+"src": "helena",
+"page": 17,
+"file": "assets/banco/helena-playground.png"
+},
+{
+"word": "bedtime story",
+"src": "helena",
+"page": 17,
+"file": "assets/banco/helena-bedtime-story.png"
+},
+{
+"word": "braces",
+"src": "helena",
+"page": 17,
+"file": "assets/banco/helena-braces.png"
+},
+{
+"word": "sleepover",
+"src": "helena",
+"page": 17,
+"file": "assets/banco/helena-sleepover.png"
+},
+{
+"word": "hide-and-seek",
+"src": "helena",
+"page": 17,
+"file": "assets/banco/helena-hide-and-seek.png"
+},
+{
+"word": "alarm clock",
+"src": "helena",
+"page": 17,
+"file": "assets/banco/helena-alarm-clock.png"
+},
+{
+"word": "move house",
+"src": "helena",
+"page": 17,
+"file": "assets/banco/helena-move-house.png"
+},
+{
+"word": "grow up",
+"src": "helena",
+"page": 17,
+"file": "assets/banco/helena-grow-up.png"
+},
+{
+"word": "homework",
+"src": "helena",
+"page": 17,
+"file": "assets/banco/helena-homework.png"
+},
+{
+"word": "smartphone",
+"src": "helena",
+"page": 17,
+"file": "assets/banco/helena-smartphone.png"
+},
+{
+"word": "short ribs",
+"src": "helena",
+"page": 24,
+"file": "assets/banco/helena-short-ribs.png"
+},
+{
+"word": "risotto",
+"src": "helena",
+"page": 24,
+"file": "assets/banco/helena-risotto.png"
+},
+{
+"word": "sweet potato",
+"src": "helena",
+"page": 24,
+"file": "assets/banco/helena-sweet-potato.png"
+},
+{
+"word": "recipe",
+"src": "helena",
+"page": 24,
+"file": "assets/banco/helena-recipe.png"
+},
+{
+"word": "ingredients",
+"src": "helena",
+"page": 24,
+"file": "assets/banco/helena-ingredients.png"
+},
+{
+"word": "chop",
+"src": "helena",
+"page": 24,
+"file": "assets/banco/helena-chop.png"
+},
+{
+"word": "boil",
+"src": "helena",
+"page": 24,
+"file": "assets/banco/helena-boil.png"
+},
+{
+"word": "fry",
+"src": "helena",
+"page": 24,
+"file": "assets/banco/helena-fry.png"
+},
+{
+"word": "bake",
+"src": "helena",
+"page": 24,
+"file": "assets/banco/helena-bake.png"
+},
+{
+"word": "oven",
+"src": "helena",
+"page": 24,
+"file": "assets/banco/helena-oven.png"
+},
+{
+"word": "saucepan",
+"src": "helena",
+"page": 24,
+"file": "assets/banco/helena-saucepan.png"
+},
+{
+"word": "spices",
+"src": "helena",
+"page": 24,
+"file": "assets/banco/helena-spices.png"
+},
+{
+"word": "pediatrician",
+"src": "helena",
+"page": 31,
+"file": "assets/banco/helena-pediatrician.png"
+},
+{
+"word": "hospital",
+"src": "helena",
+"page": 31,
+"file": "assets/banco/helena-hospital.png"
+},
+{
+"word": "stethoscope",
+"src": "helena",
+"page": 31,
+"file": "assets/banco/helena-stethoscope.png"
+},
+{
+"word": "medical school",
+"src": "helena",
+"page": 31,
+"file": "assets/banco/helena-medical-school.png"
+},
+{
+"word": "patient",
+"src": "helena",
+"page": 31,
+"file": "assets/banco/helena-patient.png"
+},
+{
+"word": "vaccine",
+"src": "helena",
+"page": 31,
+"file": "assets/banco/helena-vaccine.png"
+},
+{
+"word": "thermometer",
+"src": "helena",
+"page": 31,
+"file": "assets/banco/helena-thermometer.png"
+},
+{
+"word": "lab coat",
+"src": "helena",
+"page": 31,
+"file": "assets/banco/helena-lab-coat.png"
+},
+{
+"word": "university",
+"src": "helena",
+"page": 31,
+"file": "assets/banco/helena-university.png"
+},
+{
+"word": "apply for",
+"src": "helena",
+"page": 31,
+"file": "assets/banco/helena-apply-for.png"
+},
+{
+"word": "graduate",
+"src": "helena",
+"page": 31,
+"file": "assets/banco/helena-graduate.png"
+},
+{
+"word": "career",
+"src": "helena",
+"page": 31,
+"file": "assets/banco/helena-career.png"
+},
+{
+"word": "recycle",
+"src": "helena",
+"page": 37,
+"file": "assets/banco/helena-recycle.png"
+},
+{
+"word": "pollution",
+"src": "helena",
+"page": 37,
+"file": "assets/banco/helena-pollution.png"
+},
+{
+"word": "plastic waste",
+"src": "helena",
+"page": 37,
+"file": "assets/banco/helena-plastic-waste.png"
+},
+{
+"word": "solar panels",
+"src": "helena",
+"page": 37,
+"file": "assets/banco/helena-solar-panels.png"
+},
+{
+"word": "save energy",
+"src": "helena",
+"page": 37,
+"file": "assets/banco/helena-save-energy.png"
+},
+{
+"word": "climate change",
+"src": "helena",
+"page": 37,
+"file": "assets/banco/helena-climate-change.png"
+},
+{
+"word": "flood",
+"src": "helena",
+"page": 37,
+"file": "assets/banco/helena-flood.png"
+},
+{
+"word": "drought",
+"src": "helena",
+"page": 37,
+"file": "assets/banco/helena-drought.png"
+},
+{
+"word": "endangered species",
+"src": "helena",
+"page": 37,
+"file": "assets/banco/helena-endangered-species.png"
+},
+{
+"word": "rainforest",
+"src": "helena",
+"page": 37,
+"file": "assets/banco/helena-rainforest.png"
+},
+{
+"word": "reusable bottle",
+"src": "helena",
+"page": 37,
+"file": "assets/banco/helena-reusable-bottle.png"
+},
+{
+"word": "volunteer",
+"src": "helena",
+"page": 37,
+"file": "assets/banco/helena-volunteer.png"
+},
+{
+"word": "volleyball",
+"src": "helena",
+"page": 44,
+"file": "assets/banco/helena-volleyball.png"
+},
+{
+"word": "net",
+"src": "helena",
+"page": 44,
+"file": "assets/banco/helena-net.png"
+},
+{
+"word": "serve",
+"src": "helena",
+"page": 44,
+"file": "assets/banco/helena-serve.png"
+},
+{
+"word": "spike",
+"src": "helena",
+"page": 44,
+"file": "assets/banco/helena-spike.png"
+},
+{
+"word": "block",
+"src": "helena",
+"page": 44,
+"file": "assets/banco/helena-block.png"
+},
+{
+"word": "coach",
+"src": "helena",
+"page": 44,
+"file": "assets/banco/helena-coach.png"
+},
+{
+"word": "teammate",
+"src": "helena",
+"page": 44,
+"file": "assets/banco/helena-teammate.png"
+},
+{
+"word": "tournament",
+"src": "helena",
+"page": 44,
+"file": "assets/banco/helena-tournament.png"
+},
+{
+"word": "referee",
+"src": "helena",
+"page": 44,
+"file": "assets/banco/helena-referee.png"
+},
+{
+"word": "whistle",
+"src": "helena",
+"page": 44,
+"file": "assets/banco/helena-whistle.png"
+},
+{
+"word": "medal",
+"src": "helena",
+"page": 44,
+"file": "assets/banco/helena-medal.png"
+},
+{
+"word": "knee pads",
+"src": "helena",
+"page": 44,
+"file": "assets/banco/helena-knee-pads.png"
+},
+{
+"word": "novel",
+"src": "helena",
+"page": 50,
+"file": "assets/banco/helena-novel.png"
+},
+{
+"word": "author",
+"src": "helena",
+"page": 50,
+"file": "assets/banco/helena-author.png"
+},
+{
+"word": "plot",
+"src": "helena",
+"page": 50,
+"file": "assets/banco/helena-plot.png"
+},
+{
+"word": "character",
+"src": "helena",
+"page": 50,
+"file": "assets/banco/helena-character.png"
+},
+{
+"word": "episode",
+"src": "helena",
+"page": 50,
+"file": "assets/banco/helena-episode.png"
+},
+{
+"word": "streaming service",
+"src": "helena",
+"page": 50,
+"file": "assets/banco/helena-streaming-service.png"
+},
+{
+"word": "subtitles",
+"src": "helena",
+"page": 50,
+"file": "assets/banco/helena-subtitles.png"
+},
+{
+"word": "anime",
+"src": "helena",
+"page": 50,
+"file": "assets/banco/helena-anime.png"
+},
+{
+"word": "newspaper",
+"src": "helena",
+"page": 50,
+"file": "assets/banco/helena-newspaper.png"
+},
+{
+"word": "podcast",
+"src": "helena",
+"page": 50,
+"file": "assets/banco/helena-podcast.png"
+},
+{
+"word": "review",
+"src": "helena",
+"page": 50,
+"file": "assets/banco/helena-review.png"
+},
+{
+"word": "spoiler",
+"src": "helena",
+"page": 50,
+"file": "assets/banco/helena-spoiler.png"
+},
+{
+"word": "twins",
+"src": "helena",
+"page": 56,
+"file": "assets/banco/helena-twins.png"
+},
+{
+"word": "siblings",
+"src": "helena",
+"page": 56,
+"file": "assets/banco/helena-siblings.png"
+},
+{
+"word": "stepmother",
+"src": "helena",
+"page": 56,
+"file": "assets/banco/helena-stepmother.png"
+},
+{
+"word": "summer camp",
+"src": "helena",
+"page": 56,
+"file": "assets/banco/helena-summer-camp.png"
+},
+{
+"word": "secret",
+"src": "helena",
+"page": 56,
+"file": "assets/banco/helena-secret.png"
+},
+{
+"word": "argue",
+"src": "helena",
+"page": 56,
+"file": "assets/banco/helena-argue.png"
+},
+{
+"word": "get along",
+"src": "helena",
+"page": 56,
+"file": "assets/banco/helena-get-along.png"
+},
+{
+"word": "apologize",
+"src": "helena",
+"page": 56,
+"file": "assets/banco/helena-apologize.png"
+},
+{
+"word": "gossip",
+"src": "helena",
+"page": 56,
+"file": "assets/banco/helena-gossip.png"
+},
+{
+"word": "trust",
+"src": "helena",
+"page": 56,
+"file": "assets/banco/helena-trust.png"
+},
+{
+"word": "jealous",
+"src": "helena",
+"page": 56,
+"file": "assets/banco/helena-jealous.png"
+},
+{
+"word": "clue",
+"src": "helena",
+"page": 56,
+"file": "assets/banco/helena-clue.png"
+},
+{
+"word": "London",
+"src": "helena",
+"page": 62,
+"file": "assets/banco/helena-london.png"
+},
+{
+"word": "Belgium",
+"src": "helena",
+"page": 62,
+"file": "assets/banco/helena-belgium.png"
+},
+{
+"word": "Sydney",
+"src": "helena",
+"page": 62,
+"file": "assets/banco/helena-sydney.png"
+},
+{
+"word": "Boston",
+"src": "helena",
+"page": 62,
+"file": "assets/banco/helena-boston.png"
+},
+{
+"word": "Paris",
+"src": "helena",
+"page": 62,
+"file": "assets/banco/helena-paris.png"
+},
+{
+"word": "northern lights",
+"src": "helena",
+"page": 62,
+"file": "assets/banco/helena-northern-lights.png"
+},
+{
+"word": "suitcase",
+"src": "helena",
+"page": 62,
+"file": "assets/banco/helena-suitcase.png"
+},
+{
+"word": "boarding pass",
+"src": "helena",
+"page": 62,
+"file": "assets/banco/helena-boarding-pass.png"
+},
+{
+"word": "backpack",
+"src": "helena",
+"page": 62,
+"file": "assets/banco/helena-backpack.png"
+},
+{
+"word": "souvenir",
+"src": "helena",
+"page": 62,
+"file": "assets/banco/helena-souvenir.png"
+},
+{
+"word": "jet lag",
+"src": "helena",
+"page": 62,
+"file": "assets/banco/helena-jet-lag.png"
+},
+{
+"word": "sightseeing",
+"src": "helena",
+"page": 62,
+"file": "assets/banco/helena-sightseeing.png"
+},
+{
+"word": "name",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-name.png"
+},
+{
+"word": "last name / surname",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-last-name-surname.png"
+},
+{
+"word": "husband",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-husband.png"
+},
+{
+"word": "wife",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-wife.png"
+},
+{
+"word": "married",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-married.png"
+},
+{
+"word": "single",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-single.png"
+},
+{
+"word": "entrepreneur",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-entrepreneur.png"
+},
+{
+"word": "job",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-job.png"
+},
+{
+"word": "city",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-city.png"
+},
+{
+"word": "to be from",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-to-be-from.png"
+},
+{
+"word": "to live",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-to-live.png"
+},
+{
+"word": "years old",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-years-old.png"
+},
+{
+"word": "house / apartment",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-house-apartment.png"
+},
+{
+"word": "happy / tired / busy",
+"src": "nayane",
+"page": 3,
+"file": "assets/banco/nayane-happy-tired-busy.png"
+},
+{
+"word": "dog / puppy",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-dog-puppy.png"
+},
+{
+"word": "cat / kitten",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-cat-kitten.png"
+},
+{
+"word": "pet",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-pet.png"
+},
+{
+"word": "fur",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-fur.png"
+},
+{
+"word": "tail",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-tail.png"
+},
+{
+"word": "vet",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-vet.png"
+},
+{
+"word": "leash",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-leash.png"
+},
+{
+"word": "food bowl",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-food-bowl.png"
+},
+{
+"word": "toy",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-toy.png"
+},
+{
+"word": "to walk the dog",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-to-walk-the-dog.png"
+},
+{
+"word": "cute",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-cute.png"
+},
+{
+"word": "lazy",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-lazy.png"
+},
+{
+"word": "playful",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-playful.png"
+},
+{
+"word": "big / small",
+"src": "nayane",
+"page": 9,
+"file": "assets/banco/nayane-big-small.png"
+},
+{
+"word": "wake up",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-wake-up.png"
+},
+{
+"word": "get up",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-get-up.png"
+},
+{
+"word": "go to the gym",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-go-to-the-gym.png"
+},
+{
+"word": "have breakfast / coffee",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-have-breakfast-coffee.png"
+},
+{
+"word": "take a shower",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-take-a-shower.png"
+},
+{
+"word": "clean the house",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-clean-the-house.png"
+},
+{
+"word": "do the dishes",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-do-the-dishes.png"
+},
+{
+"word": "do the laundry",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-do-the-laundry.png"
+},
+{
+"word": "take the bus / a taxi",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-take-the-bus-a-taxi.png"
+},
+{
+"word": "go to work",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-go-to-work.png"
+},
+{
+"word": "walk the dog",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-walk-the-dog.png"
+},
+{
+"word": "study English",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-study-english.png"
+},
+{
+"word": "watch TV / a series",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-watch-tv-a-series.png"
+},
+{
+"word": "go to bed",
+"src": "nayane",
+"page": 15,
+"file": "assets/banco/nayane-go-to-bed.png"
+},
+{
+"word": "roasted chicken",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-roasted-chicken.png"
+},
+{
+"word": "rice and beans",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-rice-and-beans.png"
+},
+{
+"word": "meat / fish",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-meat-fish.png"
+},
+{
+"word": "vegetables",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-vegetables.png"
+},
+{
+"word": "salad",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-salad.png"
+},
+{
+"word": "fruit",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-fruit.png"
+},
+{
+"word": "dessert",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-dessert.png"
+},
+{
+"word": "breakfast / lunch / dinner",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-breakfast-lunch-dinner.png"
+},
+{
+"word": "delicious",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-delicious.png"
+},
+{
+"word": "disgusting",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-disgusting.png"
+},
+{
+"word": "spicy / sweet / salty",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-spicy-sweet-salty.png"
+},
+{
+"word": "raw / cooked",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-raw-cooked.png"
+},
+{
+"word": "menu / bill",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-menu-bill.png"
+},
+{
+"word": "waiter / waitress",
+"src": "nayane",
+"page": 21,
+"file": "assets/banco/nayane-waiter-waitress.png"
+},
+{
+"word": "T-shirt / shirt",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-t-shirt-shirt.png"
+},
+{
+"word": "dress / skirt",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-dress-skirt.png"
+},
+{
+"word": "jeans / pants",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-jeans-pants.png"
+},
+{
+"word": "shorts",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-shorts.png"
+},
+{
+"word": "sneakers / sandals",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-sneakers-sandals.png"
+},
+{
+"word": "bag / purse",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-bag-purse.png"
+},
+{
+"word": "size (S, M, L)",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-size-s-m-l.png"
+},
+{
+"word": "cheap / expensive",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-cheap-expensive.png"
+},
+{
+"word": "sale / discount",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-sale-discount.png"
+},
+{
+"word": "price",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-price.png"
+},
+{
+"word": "fitting room",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-fitting-room.png"
+},
+{
+"word": "cash / credit card",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-cash-credit-card.png"
+},
+{
+"word": "to try on",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-to-try-on.png"
+},
+{
+"word": "mall / store",
+"src": "nayane",
+"page": 26,
+"file": "assets/banco/nayane-mall-store.png"
+},
+{
+"word": "own business",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-own-business.png"
+},
+{
+"word": "customer / client",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-customer-client.png"
+},
+{
+"word": "product / service",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-product-service.png"
+},
+{
+"word": "to sell / to buy",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-to-sell-to-buy.png"
+},
+{
+"word": "order",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-order.png"
+},
+{
+"word": "delivery",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-delivery.png"
+},
+{
+"word": "to post",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-to-post.png"
+},
+{
+"word": "to answer messages",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-to-answer-messages.png"
+},
+{
+"word": "meeting",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-meeting.png"
+},
+{
+"word": "employee / partner",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-employee-partner.png"
+},
+{
+"word": "supplier",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-supplier.png"
+},
+{
+"word": "profit",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-profit.png"
+},
+{
+"word": "schedule",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-schedule.png"
+},
+{
+"word": "to be self-employed",
+"src": "nayane",
+"page": 32,
+"file": "assets/banco/nayane-to-be-self-employed.png"
+},
+{
+"word": "yesterday",
+"src": "nayane",
+"page": 37,
+"file": "assets/banco/nayane-yesterday.png"
+},
+{
+"word": "last night",
+"src": "nayane",
+"page": 37,
+"file": "assets/banco/nayane-last-night.png"
+},
+{
+"word": "last weekend",
+"src": "nayane",
+"page": 37,
+"file": "assets/banco/nayane-last-weekend.png"
+},
+{
+"word": "last Sunday / week / month /",
+"src": "nayane",
+"page": 37,
+"file": "assets/banco/nayane-last-sunday-week-month.png"
+},
+{
+"word": "… ago",
+"src": "nayane",
+"page": 37,
+"file": "assets/banco/nayane-ago.png"
+},
+{
+"word": "in 2020 / in June",
+"src": "nayane",
+"page": 37,
+"file": "assets/banco/nayane-in-2020-in-june.png"
+},
+{
+"word": "stadium",
+"src": "nayane",
+"page": 37,
+"file": "assets/banco/nayane-stadium.png"
+},
+{
+"word": "to win / to lose",
+"src": "nayane",
+"page": 37,
+"file": "assets/banco/nayane-to-win-to-lose.png"
+},
+{
+"word": "score",
+"src": "nayane",
+"page": 37,
+"file": "assets/banco/nayane-score.png"
+},
+{
+"word": "to stay at home",
+"src": "nayane",
+"page": 37,
+"file": "assets/banco/nayane-to-stay-at-home.png"
+},
+{
+"word": "to relax",
+"src": "nayane",
+"page": 37,
+"file": "assets/banco/nayane-to-relax.png"
+},
+{
+"word": "to go out",
+"src": "nayane",
+"page": 37,
+"file": "assets/banco/nayane-to-go-out.png"
+},
+{
+"word": "trip / travel",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-trip-travel.png"
+},
+{
+"word": "passport",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-passport.png"
+},
+{
+"word": "flight",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-flight.png"
+},
+{
+"word": "ticket",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-ticket.png"
+},
+{
+"word": "to book",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-to-book.png"
+},
+{
+"word": "suitcase / luggage",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-suitcase-luggage.png"
+},
+{
+"word": "check-in / boarding pass",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-check-in-boarding-pass.png"
+},
+{
+"word": "gate",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-gate.png"
+},
+{
+"word": "window / aisle seat",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-window-aisle-seat.png"
+},
+{
+"word": "sightseeing",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-sightseeing.png"
+},
+{
+"word": "tour guide",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-tour-guide.png"
+},
+{
+"word": "church / museum",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-church-museum.png"
+},
+{
+"word": "crowded",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-crowded.png"
+},
+{
+"word": "abroad",
+"src": "nayane",
+"page": 43,
+"file": "assets/banco/nayane-abroad.png"
+},
+{
+"word": "talkative / chatty",
+"src": "sophie",
+"page": 3,
+"file": "assets/banco/sophie-talkative-chatty.png"
+},
+{
+"word": "outgoing",
+"src": "sophie",
+"page": 3,
+"file": "assets/banco/sophie-outgoing.png"
+},
+{
+"word": "shy",
+"src": "sophie",
+"page": 3,
+"file": "assets/banco/sophie-shy.png"
+},
+{
+"word": "funny",
+"src": "sophie",
+"page": 3,
+"file": "assets/banco/sophie-funny.png"
+},
+{
+"word": "hard-working",
+"src": "sophie",
+"page": 3,
+"file": "assets/banco/sophie-hard-working.png"
+},
+{
+"word": "lazy",
+"src": "sophie",
+"page": 3,
+"file": "assets/banco/sophie-lazy.png"
+},
+{
+"word": "easygoing",
+"src": "sophie",
+"page": 3,
+"file": "assets/banco/sophie-easygoing.png"
+},
+{
+"word": "bossy",
+"src": "sophie",
+"page": 3,
+"file": "assets/banco/sophie-bossy.png"
+},
+{
+"word": "best friend",
+"src": "sophie",
+"page": 3,
+"file": "assets/banco/sophie-best-friend.png"
+},
+{
+"word": "classmate",
+"src": "sophie",
+"page": 3,
+"file": "assets/banco/sophie-classmate.png"
+},
+{
+"word": "to get along (with)",
+"src": "sophie",
+"page": 3,
+"file": "assets/banco/sophie-to-get-along-with.png"
+},
+{
+"word": "to hang out",
+"src": "sophie",
+"page": 3,
+"file": "assets/banco/sophie-to-hang-out.png"
+},
+{
+"word": "pasta",
+"src": "sophie",
+"page": 10,
+"file": "assets/banco/sophie-pasta.png"
+},
+{
+"word": "sauce",
+"src": "sophie",
+"page": 10,
+"file": "assets/banco/sophie-sauce.png"
+},
+{
+"word": "cheese",
+"src": "sophie",
+"page": 10,
+"file": "assets/banco/sophie-cheese.png"
+},
+{
+"word": "to boil",
+"src": "sophie",
+"page": 10,
+"file": "assets/banco/sophie-to-boil.png"
+},
+{
+"word": "to chop",
+"src": "sophie",
+"page": 10,
+"file": "assets/banco/sophie-to-chop.png"
+},
+{
+"word": "to fry",
+"src": "sophie",
+"page": 10,
+"file": "assets/banco/sophie-to-fry.png"
+},
+{
+"word": "to stir",
+"src": "sophie",
+"page": 10,
+"file": "assets/banco/sophie-to-stir.png"
+},
+{
+"word": "frying pan",
+"src": "sophie",
+"page": 10,
+"file": "assets/banco/sophie-frying-pan.png"
+},
+{
+"word": "pot / saucepan",
+"src": "sophie",
+"page": 10,
+"file": "assets/banco/sophie-pot-saucepan.png"
+},
+{
+"word": "oven",
+"src": "sophie",
+"page": 10,
+"file": "assets/banco/sophie-oven.png"
+},
+{
+"word": "recipe",
+"src": "sophie",
+"page": 10,
+"file": "assets/banco/sophie-recipe.png"
+},
+{
+"word": "ingredients",
+"src": "sophie",
+"page": 10,
+"file": "assets/banco/sophie-ingredients.png"
+},
+{
+"word": "detective",
+"src": "sophie",
+"page": 17,
+"file": "assets/banco/sophie-detective.png"
+},
+{
+"word": "police officer",
+"src": "sophie",
+"page": 17,
+"file": "assets/banco/sophie-police-officer.png"
+},
+{
+"word": "suspect",
+"src": "sophie",
+"page": 17,
+"file": "assets/banco/sophie-suspect.png"
+},
+{
+"word": "witness",
+"src": "sophie",
+"page": 17,
+"file": "assets/banco/sophie-witness.png"
+},
+{
+"word": "thief (pl. thieves)",
+"src": "sophie",
+"page": 17,
+"file": "assets/banco/sophie-thief-pl-thieves.png"
+},
+{
+"word": "to steal (stole, stolen)",
+"src": "sophie",
+"page": 17,
+"file": "assets/banco/sophie-to-steal-stole-stolen.png"
+},
+{
+"word": "to arrest",
+"src": "sophie",
+"page": 17,
+"file": "assets/banco/sophie-to-arrest.png"
+},
+{
+"word": "clue",
+"src": "sophie",
+"page": 17,
+"file": "assets/banco/sophie-clue.png"
+},
+{
+"word": "fingerprint",
+"src": "sophie",
+"page": 17,
+"file": "assets/banco/sophie-fingerprint.png"
+},
+{
+"word": "crime scene",
+"src": "sophie",
+"page": 17,
+"file": "assets/banco/sophie-crime-scene.png"
+},
+{
+"word": "handcuffs",
+"src": "sophie",
+"page": 17,
+"file": "assets/banco/sophie-handcuffs.png"
+},
+{
+"word": "magnifying glass",
+"src": "sophie",
+"page": 17,
+"file": "assets/banco/sophie-magnifying-glass.png"
+},
+{
+"word": "island",
+"src": "sophie",
+"page": 24,
+"file": "assets/banco/sophie-island.png"
+},
+{
+"word": "ruins",
+"src": "sophie",
+"page": 24,
+"file": "assets/banco/sophie-ruins.png"
+},
+{
+"word": "temple",
+"src": "sophie",
+"page": 24,
+"file": "assets/banco/sophie-temple.png"
+},
+{
+"word": "ferry",
+"src": "sophie",
+"page": 24,
+"file": "assets/banco/sophie-ferry.png"
+},
+{
+"word": "suitcase",
+"src": "sophie",
+"page": 24,
+"file": "assets/banco/sophie-suitcase.png"
+},
+{
+"word": "passport",
+"src": "sophie",
+"page": 24,
+"file": "assets/banco/sophie-passport.png"
+},
+{
+"word": "sunscreen",
+"src": "sophie",
+"page": 24,
+"file": "assets/banco/sophie-sunscreen.png"
+},
+{
+"word": "souvenir",
+"src": "sophie",
+"page": 24,
+"file": "assets/banco/sophie-souvenir.png"
+},
+{
+"word": "to book",
+"src": "sophie",
+"page": 24,
+"file": "assets/banco/sophie-to-book.png"
+},
+{
+"word": "to go sightseeing",
+"src": "sophie",
+"page": 24,
+"file": "assets/banco/sophie-to-go-sightseeing.png"
+},
+{
+"word": "guided tour",
+"src": "sophie",
+"page": 24,
+"file": "assets/banco/sophie-guided-tour.png"
+},
+{
+"word": "boarding pass",
+"src": "sophie",
+"page": 24,
+"file": "assets/banco/sophie-boarding-pass.png"
+},
+{
+"word": "roller coaster",
+"src": "sophie",
+"page": 30,
+"file": "assets/banco/sophie-roller-coaster.png"
+},
+{
+"word": "theme park",
+"src": "sophie",
+"page": 30,
+"file": "assets/banco/sophie-theme-park.png"
+},
+{
+"word": "speedboat",
+"src": "sophie",
+"page": 30,
+"file": "assets/banco/sophie-speedboat.png"
+},
+{
+"word": "to go snorkeling",
+"src": "sophie",
+"page": 30,
+"file": "assets/banco/sophie-to-go-snorkeling.png"
+},
+{
+"word": "sand dunes",
+"src": "sophie",
+"page": 30,
+"file": "assets/banco/sophie-sand-dunes.png"
+},
+{
+"word": "waterfall",
+"src": "sophie",
+"page": 30,
+"file": "assets/banco/sophie-waterfall.png"
+},
+{
+"word": "to go camping",
+"src": "sophie",
+"page": 30,
+"file": "assets/banco/sophie-to-go-camping.png"
+},
+{
+"word": "to climb (a mountain)",
+"src": "sophie",
+"page": 30,
+"file": "assets/banco/sophie-to-climb-a-mountain.png"
+},
+{
+"word": "sunrise / sunset",
+"src": "sophie",
+"page": 30,
+"file": "assets/banco/sophie-sunrise-sunset.png"
+},
+{
+"word": "concert",
+"src": "sophie",
+"page": 30,
+"file": "assets/banco/sophie-concert.png"
+},
+{
+"word": "hot-air balloon",
+"src": "sophie",
+"page": 30,
+"file": "assets/banco/sophie-hot-air-balloon.png"
+},
+{
+"word": "to try (something new)",
+"src": "sophie",
+"page": 30,
+"file": "assets/banco/sophie-to-try-something-new.png"
+},
+{
+"word": "lawyer",
+"src": "sophie",
+"page": 37,
+"file": "assets/banco/sophie-lawyer.png"
+},
+{
+"word": "judge",
+"src": "sophie",
+"page": 37,
+"file": "assets/banco/sophie-judge.png"
+},
+{
+"word": "dermatologist",
+"src": "sophie",
+"page": 37,
+"file": "assets/banco/sophie-dermatologist.png"
+},
+{
+"word": "psychologist",
+"src": "sophie",
+"page": 37,
+"file": "assets/banco/sophie-psychologist.png"
+},
+{
+"word": "scientist",
+"src": "sophie",
+"page": 37,
+"file": "assets/banco/sophie-scientist.png"
+},
+{
+"word": "chef",
+"src": "sophie",
+"page": 37,
+"file": "assets/banco/sophie-chef.png"
+},
+{
+"word": "university / college",
+"src": "sophie",
+"page": 37,
+"file": "assets/banco/sophie-university-college.png"
+},
+{
+"word": "degree",
+"src": "sophie",
+"page": 37,
+"file": "assets/banco/sophie-degree.png"
+},
+{
+"word": "job interview",
+"src": "sophie",
+"page": 37,
+"file": "assets/banco/sophie-job-interview.png"
+},
+{
+"word": "salary",
+"src": "sophie",
+"page": 37,
+"file": "assets/banco/sophie-salary.png"
+},
+{
+"word": "to apply (for)",
+"src": "sophie",
+"page": 37,
+"file": "assets/banco/sophie-to-apply-for.png"
+},
+{
+"word": "uniform",
+"src": "sophie",
+"page": 37,
+"file": "assets/banco/sophie-uniform.png"
+},
+{
+"word": "influencer / YouTuber",
+"src": "sophie",
+"page": 44,
+"file": "assets/banco/sophie-influencer-youtuber.png"
+},
+{
+"word": "followers",
+"src": "sophie",
+"page": 44,
+"file": "assets/banco/sophie-followers.png"
+},
+{
+"word": "to subscribe (to)",
+"src": "sophie",
+"page": 44,
+"file": "assets/banco/sophie-to-subscribe-to.png"
+},
+{
+"word": "to post / a post",
+"src": "sophie",
+"page": 44,
+"file": "assets/banco/sophie-to-post-a-post.png"
+},
+{
+"word": "to scroll",
+"src": "sophie",
+"page": 44,
+"file": "assets/banco/sophie-to-scroll.png"
+},
+{
+"word": "notification",
+"src": "sophie",
+"page": 44,
+"file": "assets/banco/sophie-notification.png"
+},
+{
+"word": "to comment / a comment",
+"src": "sophie",
+"page": 44,
+"file": "assets/banco/sophie-to-comment-a-comment.png"
+},
+{
+"word": "video call",
+"src": "sophie",
+"page": 44,
+"file": "assets/banco/sophie-video-call.png"
+},
+{
+"word": "livestream",
+"src": "sophie",
+"page": 44,
+"file": "assets/banco/sophie-livestream.png"
+},
+{
+"word": "screen time",
+"src": "sophie",
+"page": 44,
+"file": "assets/banco/sophie-screen-time.png"
+},
+{
+"word": "password",
+"src": "sophie",
+"page": 44,
+"file": "assets/banco/sophie-password.png"
+},
+{
+"word": "headphones",
+"src": "sophie",
+"page": 44,
+"file": "assets/banco/sophie-headphones.png"
+},
+{
+"word": "rabbit",
+"src": "sophie",
+"page": 51,
+"file": "assets/banco/sophie-rabbit.png"
+},
+{
+"word": "sea turtle",
+"src": "sophie",
+"page": 51,
+"file": "assets/banco/sophie-sea-turtle.png"
+},
+{
+"word": "endangered",
+"src": "sophie",
+"page": 51,
+"file": "assets/banco/sophie-endangered.png"
+},
+{
+"word": "coral reef",
+"src": "sophie",
+"page": 51,
+"file": "assets/banco/sophie-coral-reef.png"
+},
+{
+"word": "rainforest",
+"src": "sophie",
+"page": 51,
+"file": "assets/banco/sophie-rainforest.png"
+},
+{
+"word": "desert",
+"src": "sophie",
+"page": 51,
+"file": "assets/banco/sophie-desert.png"
+}
+]
