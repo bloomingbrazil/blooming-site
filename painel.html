@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022304">
+<link rel="stylesheet" href="assets/app.css?v=202612022306">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -22,6 +22,16 @@
 .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .linha .btn{padding:8px 14px;font-size:14px}
 .busca{max-width:320px}
+details.dobra>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px}
+details.dobra>summary::-webkit-details-marker{display:none}
+details.dobra>summary h2{margin:0}
+details.dobra .seta{margin-left:auto;width:12px;height:12px;border-right:2.5px solid var(--roxo);border-bottom:2.5px solid var(--roxo);transform:rotate(45deg);transition:transform .2s;margin-right:6px;margin-top:-6px}
+details.dobra[open] .seta{transform:rotate(-135deg);margin-top:6px}
+.aviso{background:#E5333A;color:#fff;font-weight:700;font-size:13px;min-width:24px;height:24px;padding:0 7px;border-radius:99px;display:inline-grid;place-items:center;box-shadow:0 0 0 0 rgba(229,51,58,.55);animation:pulso 1.8s infinite}
+.brilha{animation:brilho 1.8s ease-in-out infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(229,51,58,.55)}70%{box-shadow:0 0 0 10px rgba(229,51,58,0)}100%{box-shadow:0 0 0 0 rgba(229,51,58,0)}}
+@keyframes brilho{0%,100%{text-shadow:0 0 0 rgba(181,123,240,0)}50%{text-shadow:0 0 14px rgba(181,123,240,.95),0 0 4px rgba(181,123,240,.8)}}
+@media (prefers-reduced-motion:reduce){.aviso,.brilha{animation:none}}
 details.sub{border:1px solid var(--line);border-radius:14px;background:#fff}
 details.sub summary{cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;list-style:none}
 details.sub summary::-webkit-details-marker{display:none}
@@ -39,8 +49,8 @@ select.mini{width:auto;padding:6px 10px;border-radius:10px;font-size:14px}
 .est small{font-size:12px;color:var(--mute)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022304"></script>
-<script src="assets/menu.js?v=202612022304"></script>
+<script src="assets/blooming.js?v=202612022306"></script>
+<script src="assets/menu.js?v=202612022306"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -52,6 +62,7 @@ const STATUS = {trial:["Free trial",""], pending_approval:["Waiting for approval
 const data = d => new Date(d).toLocaleString("en-GB", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"});
 const iniciais = n => { const w = String(n || "").trim().split(/\s+/).filter(Boolean); return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length-1][0] : "")).toUpperCase(); };
 const COR_NIVEL = {A1:"#9B6FE0", A2:"#8A5BDB", B1:"#B57BF0", B2:"#7A45DA", C1:"#450FB0"};
+let abertos = {testes:false, todos:false};
 let perfis = [], subs = [], uso = {}, turma = [], busca = "";
 const horas = s => { s = s || 0; const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h}h ${String(m).padStart(2,"0")}min` : `${m} min`; };
 
@@ -123,8 +134,8 @@ function desenhar(){
       </div>`).join("")}</div>` : `<p class="muted">No one waiting right now.</p>`}
   </section>
 
-  <section class="card">
-    <h2>Tests and forms</h2>
+  <details class="card dobra" id="d-testes" ${abertos.testes ? "open" : ""}>
+    <summary><h2 class="${naoVistos.length ? "brilha" : ""}">Tests and forms</h2>${naoVistos.length ? `<span class="aviso">${naoVistos.length}</span>` : ""}<span class="seta" aria-hidden="true"></span></summary>
     <div class="lista">${subs.filter(casa).map(x => `
       <details class="sub" data-id="${x.id}">
         <summary>${x.reviewed_at ? `<span class="tag ok">Reviewed</span>` : `<span class="tag alerta">New</span>`}
@@ -142,10 +153,10 @@ function desenhar(){
           </div>
         </div>
       </details>`).join("") || `<p class="muted">Nothing received yet.</p>`}</div>
-  </section>
+  </details>
 
-  <section class="card">
-    <h2>All sign-ups</h2>
+  <details class="card dobra" id="d-todos" ${abertos.todos ? "open" : ""}>
+    <summary><h2>All sign-ups</h2><span class="muted" style="font-size:14px">${perfis.length}</span><span class="seta" aria-hidden="true"></span></summary>
     <p class="muted" style="font-size:14px">Tap a name to see everything that person does in the app.</p>
     <div class="rolar"><table>
       <thead><tr><th>Name</th><th>Contact</th><th>Status</th><th>Level</th><th>Time in app</th><th>Last seen</th><th></th></tr></thead>
@@ -163,8 +174,9 @@ function desenhar(){
           <td>${x.role === "student" && x.status === "active" ? `<button class="btn ghost" data-pausar="${x.id}">Pause</button>` : (x.role !== "admin" && x.role !== "teacher" ? `<button class="btn ghost" data-aprovar="${x.id}">Make student</button>` : "")}</td>
         </tr>`; }).join("")}</tbody>
     </table></div>
-  </section>`;
+  </details>`;
 
+  ["testes","todos"].forEach(k => { const d = document.getElementById("d-" + k); d.addEventListener("toggle", () => abertos[k] = d.open); });
   tela.querySelectorAll("details.sub").forEach(d => d.addEventListener("toggle", async () => {
     const box = d.querySelector("[data-spk]"); if(!d.open || !box || box.dataset.ok) return;
     box.dataset.ok = 1; box.innerHTML = await B.speakingHtml(subs.find(y => y.id === box.dataset.spk)) || `<p class="muted">No answers.</p>`;
@@ -209,6 +221,10 @@ function desenhar(){
     if(error){ m.className = "msg erro"; m.textContent = "Not saved. Please try again."; return; }
     x.reviewed_at = x.reviewed_at || new Date().toISOString(); x.notes = notes;
     m.className = "msg ok"; m.textContent = "Saved!";
+    const n = subs.filter(y => !y.reviewed_at).length, sm = document.querySelector("#d-testes > summary");
+    sm.querySelector("h2").classList.toggle("brilha", n > 0);
+    const av = sm.querySelector(".aviso"); if(av){ if(n) av.textContent = n; else av.remove(); }
+    const sum = d => d.closest("details.sub").querySelector("summary .tag"); const tg = sum(m); if(tg){ tg.className = "tag ok"; tg.textContent = "Reviewed"; } b.textContent = "Save notes";
   });
 }
 
