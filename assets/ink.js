@@ -1,0 +1,300 @@
+/* Canetas da teacher em cima do workbook: caneta, marca-texto, borracha de traço,
+   laser com rastro, seleção (mover / aumentar / diminuir só os traços) e 10 cores.
+   Tudo aparece ao vivo pro aluno e fica salvo. */
+(function(){
+  const PADRAO = ["#2e2a38","#450FB0","#B57BF0","#D6457A","#E5333A","#E58A1F","#F2B705","#1F9D74","#2F6FD6","#ffffff"];
+  const ESP = {pen:[0.0016, 0.003, 0.0055], hl:0.02};
+  const SW = ["#000000","#2e2a38","#6f6385","#9a90ad","#c9c2d6","#ffffff",
+    "#450FB0","#5B21B6","#7A45DA","#B57BF0","#DCC8F8","#F4EEFC",
+    "#B3264F","#D6457A","#E5333A","#F07A8C","#E58A1F","#F2B705",
+    "#FFE066","#A3D977","#1F9D74","#2AA3B8","#2F6FD6","#5B7FD6",
+    "#8B5A2B","#C68B59","#FF6FB5","#FFB3D1","#9AE6B4","#90CDF4"];
+
+  window.Ink = function(cfg){
+    const {folhas, adm, id, sb} = cfg;
+    let ink = cfg.ink || {};               // página -> [traços]
+    const vivos = {};                       // traços chegando ao vivo (aluno)
+    const lasers = {};                      // página -> [{x,y,t}]
+    let tool = "none", cor = 0, esp = 1;
+    let cores = PADRAO.slice();
+    try{ const c = JSON.parse(localStorage.getItem("blooming_ink_cores") || "null"); if(Array.isArray(c) && c.length === 10) cores = c; }catch(e){}
+    try{ esp = +localStorage.getItem("blooming_ink_esp") || 1; }catch(e){}
+    const hist = [], futuro = [];
+    const uid = () => Math.random().toString(36).slice(2, 10);
+    let atual = null, sel = null, arrasto = null;
+
+    /* ---------- camadas por página ---------- */
+    const P = folhas.map((f, n) => {
+      const c = document.createElement("canvas"); c.className = "ink";
+      const l = document.createElement("canvas"); l.className = "ink laser";
+      const hit = document.createElement("div"); hit.className = "inkhit";
+      f.insertBefore(c, f.querySelector(".ov")); f.appendChild(l); f.appendChild(hit);
+      return {f, c, l, hit, n};
+    });
+    function ajusta(p){
+      const r = p.f.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      [p.c, p.l].forEach(cv => { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); });
+      desenha(p.n);
+    }
+    const ro = new ResizeObserver(es => es.forEach(e => { const p = P.find(q => q.f === e.target); if(p) ajusta(p); }));
+    P.forEach(p => ro.observe(p.f));
+
+    function traco(ctx, s, W, H){
+      if(!s.p || !s.p.length) return;
+      ctx.save();
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.strokeStyle = s.c; ctx.lineWidth = Math.max(1, s.w * W);
+      ctx.globalAlpha = s.t === "hl" ? 0.35 : 1;
+      ctx.beginPath();
+      ctx.moveTo(s.p[0][0] * W, s.p[0][1] * H);
+      if(s.p.length === 1) ctx.lineTo(s.p[0][0] * W + 0.1, s.p[0][1] * H);
+      for(let k = 1; k < s.p.length - 1; k++){
+        const a = s.p[k], b = s.p[k + 1];
+        ctx.quadraticCurveTo(a[0] * W, a[1] * H, (a[0] + b[0]) / 2 * W, (a[1] + b[1]) / 2 * H);
+      }
+      if(s.p.length > 1){ const z = s.p[s.p.length - 1]; ctx.lineTo(z[0] * W, z[1] * H); }
+      ctx.stroke(); ctx.restore();
+    }
+    function desenha(n){
+      const p = P[n]; if(!p) return;
+      const ctx = p.c.getContext("2d"), W = p.c.width, H = p.c.height;
+      ctx.clearRect(0, 0, W, H);
+      (ink[n] || []).forEach(s => traco(ctx, s, W, H));
+      Object.values(vivos).forEach(s => { if(s.pg === n) traco(ctx, s, W, H); });
+      if(atual && atual.pg === n) traco(ctx, atual, W, H);
+      if(sel && sel.pg === n) caixaSel(ctx, W, H);
+    }
+
+    /* ---------- laser com rastro ---------- */
+    let rodando = false;
+    function animaLaser(){
+      const agora = performance.now(); let algum = false;
+      P.forEach(p => {
+        const pts = (lasers[p.n] || []).filter(q => agora - q.t < 900); lasers[p.n] = pts;
+        const ctx = p.l.getContext("2d"), W = p.l.width, H = p.l.height;
+        ctx.clearRect(0, 0, W, H);
+        if(!pts.length) return; algum = true;
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        for(let k = 1; k < pts.length; k++){
+          if(pts[k].t - pts[k - 1].t > 200) continue;
+          const vida = 1 - (agora - pts[k].t) / 900;
+          ctx.strokeStyle = `rgba(229,51,58,${Math.max(0, vida)})`; ctx.lineWidth = Math.max(2, W * 0.004 * vida + 1);
+          ctx.beginPath(); ctx.moveTo(pts[k - 1].x * W, pts[k - 1].y * H); ctx.lineTo(pts[k].x * W, pts[k].y * H); ctx.stroke();
+        }
+        const u = pts[pts.length - 1];
+        if(agora - u.t < 300){ ctx.fillStyle = "rgba(229,51,58,.95)"; ctx.shadowColor = "rgba(229,51,58,.8)"; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.arc(u.x * W, u.y * H, W * 0.006, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; }
+      });
+      if(algum) requestAnimationFrame(animaLaser); else rodando = false;
+    }
+    function laserPonto(pg, x, y){ (lasers[pg] = lasers[pg] || []).push({x, y, t: performance.now()}); if(!rodando){ rodando = true; requestAnimationFrame(animaLaser); } }
+
+    /* ---------- ao vivo ---------- */
+    const ch = sb.channel("ink-" + id, {config: {broadcast: {self: false}}});
+    ch.on("broadcast", {event: "laser"}, ({payload}) => { if(!adm) laserPonto(payload.pg, payload.x, payload.y); });
+    ch.on("broadcast", {event: "vivo"}, ({payload}) => { if(adm) return; vivos[payload.id] = payload; desenha(payload.pg); });
+    ch.on("broadcast", {event: "fim"}, ({payload}) => {
+      if(adm) return; delete vivos[payload.id];
+      if(payload.ink){ ink = payload.ink; P.forEach(p => desenha(p.n)); }
+    });
+    ch.subscribe();
+    const envia = (event, payload) => { try{ ch.send({type: "broadcast", event, payload}); }catch(e){} };
+
+    // quando o banco muda (ex.: aluno abriu depois), redesenha
+    function recebe(novo){ if(adm) return; ink = novo || {}; P.forEach(p => desenha(p.n)); }
+
+    if(!adm) return {recebe};
+
+    /* ---------- salvar ---------- */
+    let tSalva = null;
+    function salva(){
+      clearTimeout(tSalva);
+      tSalva = setTimeout(async () => { await sb.from("workbook_answers").upsert({workbook_id: id, ink}, {onConflict: "workbook_id"}); }, 400);
+      envia("fim", {id: "", ink});
+    }
+    function marca(){ hist.push(JSON.stringify(ink)); if(hist.length > 60) hist.shift(); futuro.length = 0; }
+
+    /* ---------- desenhar / apagar / laser / selecionar ---------- */
+    const toques = new Map();
+    function pos(p, e){ const r = p.f.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+    function bbox(list){ let a = [1e9, 1e9, -1e9, -1e9]; list.forEach(s => s.p.forEach(([x, y]) => { a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; })); return a; }
+    function caixaSel(ctx, W, H){
+      if(!sel.ids.length && !sel.ret) return;
+      const b = sel.ret || sel.b;
+      ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "#7a45da"; ctx.lineWidth = 2;
+      ctx.strokeRect(b[0] * W - 6, b[1] * H - 6, (b[2] - b[0]) * W + 12, (b[3] - b[1]) * H + 12);
+      if(!sel.ret){ ctx.setLineDash([]); ctx.fillStyle = "#fff"; ctx.strokeStyle = "#7a45da";
+        const hx = b[2] * W + 6, hy = b[3] * H + 6; ctx.beginPath(); ctx.arc(hx, hy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#7a45da"; ctx.font = "bold 13px Poppins"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("⤡", hx, hy + 1); }
+      ctx.restore();
+    }
+    function apagaPerto(pg, x, y){
+      const r = 0.012, antes = (ink[pg] || []).length;
+      ink[pg] = (ink[pg] || []).filter(s => !s.p.some(([a, b]) => Math.hypot(a - x, (b - y) * 1.414) < r + s.w / 2));
+      if(ink[pg].length !== antes){ desenha(pg); return true; }
+      return false;
+    }
+
+    P.forEach(p => {
+      const h = p.hit;
+      h.addEventListener("pointerdown", e => {
+        toques.set(e.pointerId, {x: e.clientX, y: e.clientY});
+        if(toques.size === 2){ // dois dedos: rola a página
+          if(atual){ atual = null; desenha(p.n); }
+          return;
+        }
+        if(toques.size > 2) return;
+        h.setPointerCapture(e.pointerId);
+        const [x, y] = pos(p, e);
+        if(tool === "pen" || tool === "hl"){
+          marca();
+          atual = {id: uid(), pg: p.n, t: tool, c: cores[cor], w: tool === "hl" ? ESP.hl : ESP.pen[esp], p: [[x, y]]};
+          desenha(p.n);
+        } else if(tool === "eraser"){ marca(); arrasto = {apagou: apagaPerto(p.n, x, y)}; }
+        else if(tool === "laser"){ laserPonto(p.n, x, y); envia("laser", {pg: p.n, x, y}); }
+        else if(tool === "select"){
+          if(sel && sel.pg === p.n && sel.ids.length){
+            const b = sel.b, W = p.c.width / (window.devicePixelRatio || 1), H = p.c.height / (window.devicePixelRatio || 1);
+            const hx = b[2] + 6 / W, hy = b[3] + 6 / H;
+            if(Math.hypot((x - hx) * W, (y - hy) * H) < 22){ marca(); arrasto = {modo: "esc", x0: x, y0: y, orig: JSON.parse(JSON.stringify(ink[p.n])), b: b.slice()}; return; }
+            if(x > b[0] - 0.01 && x < b[2] + 0.01 && y > b[1] - 0.01 && y < b[3] + 0.01){ marca(); arrasto = {modo: "mov", x0: x, y0: y, orig: JSON.parse(JSON.stringify(ink[p.n])), b: b.slice()}; return; }
+          }
+          sel = {pg: p.n, ids: [], ret: [x, y, x, y], x0: x, y0: y}; P.forEach(q => desenha(q.n));
+        }
+      });
+      h.addEventListener("pointermove", e => {
+        const t0 = toques.get(e.pointerId);
+        if(toques.size === 2 && t0){ // rolar com dois dedos
+          window.scrollBy(0, (t0.y - e.clientY) / 2); toques.set(e.pointerId, {x: e.clientX, y: e.clientY}); return;
+        }
+        if(t0) toques.set(e.pointerId, {x: e.clientX, y: e.clientY});
+        if(!(e.buttons || e.pointerType === "touch")) return;
+        const [x, y] = pos(p, e);
+        if(atual){
+          const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+          evs.forEach(ev => { const q = pos(p, ev); const u = atual.p[atual.p.length - 1]; if(Math.hypot(q[0] - u[0], q[1] - u[1]) > 0.0008) atual.p.push([+q[0].toFixed(4), +q[1].toFixed(4)]); });
+          desenha(p.n);
+          const agora = performance.now(); if(!atual.env || agora - atual.env > 60){ atual.env = agora; envia("vivo", atual); }
+        } else if(tool === "eraser" && arrasto){ if(apagaPerto(p.n, x, y)) arrasto.apagou = true; }
+        else if(tool === "laser" && toques.size === 1){ laserPonto(p.n, x, y); envia("laser", {pg: p.n, x, y}); }
+        else if(tool === "select" && sel && sel.ret){ sel.ret = [Math.min(sel.x0, x), Math.min(sel.y0, y), Math.max(sel.x0, x), Math.max(sel.y0, y)]; desenha(p.n); }
+        else if(tool === "select" && arrasto && arrasto.modo){
+          const lista = ink[p.n], dx = x - arrasto.x0, dy = y - arrasto.y0, b = arrasto.b;
+          lista.forEach((s, k) => {
+            if(!sel.ids.includes(s.id)) return;
+            const o = arrasto.orig[k];
+            if(arrasto.modo === "mov") s.p = o.p.map(([a, c]) => [+(a + dx).toFixed(4), +(c + dy).toFixed(4)]);
+            else { const f = Math.max(0.2, ((b[2] - b[0]) + dx) / Math.max(0.01, b[2] - b[0]));
+                   s.p = o.p.map(([a, c]) => [+(b[0] + (a - b[0]) * f).toFixed(4), +(b[1] + (c - b[1]) * f).toFixed(4)]); s.w = o.w * f; }
+          });
+          sel.b = bbox(lista.filter(s => sel.ids.includes(s.id))); desenha(p.n);
+        }
+      });
+      const fim = e => {
+        toques.delete(e.pointerId);
+        if(atual){ (ink[p.n] = ink[p.n] || []).push({id: atual.id, t: atual.t, c: atual.c, w: atual.w, p: atual.p}); atual = null; desenha(p.n); salva(); }
+        else if(tool === "eraser" && arrasto){ if(arrasto.apagou) salva(); else hist.pop(); arrasto = null; }
+        else if(tool === "select" && sel && sel.ret){
+          const r = sel.ret; sel.ret = null;
+          sel.ids = (ink[p.n] || []).filter(s => s.p.some(([a, c]) => a >= r[0] && a <= r[2] && c >= r[1] && c <= r[3])).map(s => s.id);
+          sel.b = bbox((ink[p.n] || []).filter(s => sel.ids.includes(s.id)));
+          if(!sel.ids.length) sel = null;
+          desenha(p.n); barraSel();
+        } else if(tool === "select" && arrasto && arrasto.modo){ arrasto = null; salva(); }
+      };
+      h.addEventListener("pointerup", fim); h.addEventListener("pointercancel", fim);
+    });
+
+    /* ---------- barra de ferramentas ---------- */
+    const I = {
+      none:'<path d="M5 3l14 8-6 1.5L10 19z"/>',
+      pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+      hl:'<path d="M9 15l-4 4h6l1-1"/><path d="M8 14l7-9 5 4-8 8z"/>',
+      eraser:'<path d="M7 20h12"/><path d="M5 14l8-8 6 6-6 6H9z"/>',
+      laser:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+      select:'<rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 3"/>',
+      undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+      redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+      trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
+    };
+    const svg = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const bar = document.createElement("div"); bar.className = "inkbar";
+    bar.innerHTML = `<div class="linha1">
+      ${[["none","Normal"],["pen","Pen"],["hl","Highlighter"],["eraser","Eraser"],["laser","Laser"],["select","Select"]].map(([k, n]) => `<button data-tool="${k}" title="${n}">${svg(I[k])}</button>`).join("")}
+      <span class="sep"></span><button data-a="undo" title="Undo">${svg(I.undo)}</button><button data-a="redo" title="Redo">${svg(I.redo)}</button></div>
+      <div class="linha2"><span class="esps">${[0, 1, 2].map(k => `<button data-esp="${k}" title="Thickness"><i style="width:${[5, 9, 14][k]}px;height:${[5, 9, 14][k]}px"></i></button>`).join("")}</span>
+      <span class="cores">${cores.map((c, k) => `<button data-cor="${k}" style="--c:${c}"></button>`).join("")}</span>
+      <button class="edit" data-a="pick" title="Choose this color">Edit color</button></div>
+      <div class="linhasel" hidden><span>Selection</span><button data-a="del">${svg(I.trash)} Delete</button><button data-a="unsel">Done</button></div>`;
+    document.body.appendChild(bar);
+
+    function barraSel(){ bar.querySelector(".linhasel").hidden = !(tool === "select" && sel && sel.ids.length); }
+    function atualiza(){
+      bar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === tool));
+      bar.querySelector(".linha2").hidden = !(tool === "pen" || tool === "hl");
+      bar.querySelector(".esps").hidden = tool !== "pen";
+      bar.querySelectorAll("[data-esp]").forEach(b => b.classList.toggle("on", +b.dataset.esp === esp));
+      bar.querySelectorAll("[data-cor]").forEach(b => { b.classList.toggle("on", +b.dataset.cor === cor); b.style.setProperty("--c", cores[+b.dataset.cor]); });
+      document.body.classList.toggle("inkativo", tool !== "none");
+      P.forEach(p => p.hit.style.cursor = tool === "eraser" ? "cell" : tool === "select" ? "crosshair" : tool === "laser" ? "none" : "crosshair");
+      barraSel();
+    }
+    bar.addEventListener("click", e => {
+      const b = e.target.closest("button"); if(!b) return;
+      if(b.dataset.tool){ tool = b.dataset.tool; if(tool !== "select" && sel){ const pg = sel.pg; sel = null; desenha(pg); } fechaPainel(); }
+      if(b.dataset.esp){ esp = +b.dataset.esp; try{ localStorage.setItem("blooming_ink_esp", esp); }catch(e_){} }
+      if(b.dataset.cor){ if(+b.dataset.cor === cor && !painel) abrePainel(); cor = +b.dataset.cor; if(painel) mostraPainel(); }
+      if(b.dataset.a === "pick") painel ? fechaPainel() : abrePainel();
+      if(b.dataset.a === "undo" && hist.length){ futuro.push(JSON.stringify(ink)); ink = JSON.parse(hist.pop()); sel = null; P.forEach(p => desenha(p.n)); salva(); }
+      if(b.dataset.a === "redo" && futuro.length){ hist.push(JSON.stringify(ink)); ink = JSON.parse(futuro.pop()); sel = null; P.forEach(p => desenha(p.n)); salva(); }
+      if(b.dataset.a === "del" && sel){ marca(); ink[sel.pg] = (ink[sel.pg] || []).filter(s => !sel.ids.includes(s.id)); const pg = sel.pg; sel = null; desenha(pg); salva(); }
+      if(b.dataset.a === "unsel" && sel){ const pg = sel.pg; sel = null; desenha(pg); }
+      atualiza();
+    });
+
+    /* ---------- escolher a cor: espectro + quadradinhos ---------- */
+    let painel = null;
+    function hsv2hex(h, s, v){ const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+      return "#" + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, "0")).join(""); }
+    function hex2hsv(hex){ const n = parseInt(hex.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0;
+      if(d){ h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if(h < 0) h += 360; }
+      return [h, mx ? d / mx : 0, mx]; }
+    let hsv = [0, 0, 0];
+    function abrePainel(){
+      painel = document.createElement("div"); painel.className = "inkpainel";
+      painel.innerHTML = `<div class="tit">Color ${cor + 1} of 10</div>
+        <canvas class="sv" width="260" height="150"></canvas><canvas class="hue" width="260" height="16"></canvas>
+        <div class="hexl"><span class="amostra"></span><input class="hex" maxlength="7"></div>
+        <div class="sws">${SW.map(c => `<button data-sw="${c}" style="background:${c}"></button>`).join("")}</div>`;
+      document.body.appendChild(painel);
+      const sv = painel.querySelector(".sv"), hue = painel.querySelector(".hue"), hx = painel.querySelector(".hex");
+      const aplica = hex => { cores[cor] = hex; try{ localStorage.setItem("blooming_ink_cores", JSON.stringify(cores)); }catch(e){} atualiza(); mostraPainel(); };
+      const arr = (cv, fn) => { const go = e => { const r = cv.getBoundingClientRect(); fn(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))); };
+        cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); go(e); cv.onpointermove = go; }; cv.onpointerup = () => cv.onpointermove = null; };
+      arr(sv, (x, y) => { hsv = [hsv[0], x, 1 - y]; aplica(hsv2hex(...hsv)); });
+      arr(hue, x => { hsv = [x * 359, hsv[1] || 1, hsv[2] || 1]; aplica(hsv2hex(...hsv)); });
+      hx.onchange = () => { const v = hx.value.trim(); if(/^#?[0-9a-f]{6}$/i.test(v)){ const h = v[0] === "#" ? v : "#" + v; hsv = hex2hsv(h); aplica(h.toLowerCase()); } };
+      painel.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => { hsv = hex2hsv(b.dataset.sw); aplica(b.dataset.sw); });
+      hsv = hex2hsv(cores[cor]); mostraPainel();
+    }
+    function mostraPainel(){
+      if(!painel) return;
+      painel.querySelector(".tit").textContent = `Color ${cor + 1} of 10`;
+      const sv = painel.querySelector(".sv"), c = sv.getContext("2d"), W = sv.width, H = sv.height;
+      c.fillStyle = hsv2hex(hsv[0], 1, 1); c.fillRect(0, 0, W, H);
+      let g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, "#fff"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "#000"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.strokeStyle = hsv[2] > .5 ? "#000" : "#fff"; c.lineWidth = 2; c.beginPath(); c.arc(hsv[1] * W, (1 - hsv[2]) * H, 7, 0, Math.PI * 2); c.stroke();
+      const hu = painel.querySelector(".hue"), h2 = hu.getContext("2d"); const gg = h2.createLinearGradient(0, 0, hu.width, 0);
+      [0, 60, 120, 180, 240, 300, 360].forEach(a => gg.addColorStop(a / 360, `hsl(${a},100%,50%)`)); h2.fillStyle = gg; h2.fillRect(0, 0, hu.width, hu.height);
+      h2.fillStyle = "#fff"; h2.strokeStyle = "#2e2a38"; h2.lineWidth = 2; const hxp = hsv[0] / 359 * hu.width; h2.strokeRect(hxp - 3, 1, 6, hu.height - 2);
+      painel.querySelector(".amostra").style.background = cores[cor];
+      const inp = painel.querySelector(".hex"); if(document.activeElement !== inp) inp.value = cores[cor];
+    }
+    function fechaPainel(){ if(painel){ painel.remove(); painel = null; } }
+
+    atualiza();
+    return {recebe: () => {}};
+  };
+})();
