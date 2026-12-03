@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022315">
+<link rel="stylesheet" href="assets/app.css?v=202612022319">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -52,8 +52,8 @@ select.mini{width:auto;padding:6px 10px;border-radius:10px;font-size:14px}
 .est small{font-size:12px;color:var(--mute)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022315"></script>
-<script src="assets/menu.js?v=202612022315"></script>
+<script src="assets/blooming.js?v=202612022319"></script>
+<script src="assets/menu.js?v=202612022319"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -115,12 +115,13 @@ function desenhar(){
     <div id="novobox" hidden class="linha" style="background:var(--soft);padding:14px;border-radius:14px">
       <input type="text" id="novonome" placeholder="Student's name" style="flex:1;min-width:180px">
       <select class="mini" id="novonivel"><option value="">Level</option>${["A1","A2","B1","B2","C1"].map(n => `<option>${n}</option>`).join("")}</select>
+      <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="novokids" style="width:auto"> Kids</label>
       <button class="btn cheio" id="criat">Create button</button></div>
-    ${turma.filter(casaT).length ? ["C1","B2","B1","A2","A1",null].map(nv => { const g = turma.filter(casaT).filter(x => (x.nivel || null) === nv); return g.length ? `
-      <h3 class="nivtit"><span style="background:${COR_NIVEL[nv] || "#cfc6e0"}"></span>${nv || "No level yet"} <small>${g.length}</small></h3>
+    ${turma.filter(casaT).length ? ["C1","B2","B1","A2","A1",null,"KIDS"].map(nv => { const g = turma.filter(casaT).filter(x => nv === "KIDS" ? x.kids : !x.kids && (x.nivel || null) === nv); return g.length ? `
+      <h3 class="nivtit"><span style="background:${nv === "KIDS" ? "#E58A1F" : COR_NIVEL[nv] || "#cfc6e0"}"></span>${nv === "KIDS" ? "Kids" : nv || "No level yet"} <small>${g.length}</small></h3>
       <div class="turma">${g.map(x => `
       <a class="est" href="aluno.html?t=${x.id}"><span class="av" style="--c:${COR_NIVEL[x.nivel] || "#9a90ad"}">${esc(iniciais(x.nome))}</span>
-        <b>${esc(x.nome)}</b><small>${x.profile_id ? "Linked" : "Not linked yet"}</small></a>`).join("")}</div>` : ""; }).join("") : `<p class="muted">No students yet. Tap "Add student" to create the first button.</p>`}
+        <b>${esc(x.nome)}</b><small>${x.kids && x.nivel ? x.nivel + " · " : ""}${x.profile_id ? "Linked" : "Not linked yet"}</small></a>`).join("")}</div>` : ""; }).join("") : `<p class="muted">No students yet. Tap "Add student" to create the first button.</p>`}
   </section>
 
   <div class="card" style="flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 20px">
@@ -207,7 +208,7 @@ function desenhar(){
   document.getElementById("novot").onclick = () => { const bx = document.getElementById("novobox"); bx.hidden = !bx.hidden; if(!bx.hidden) document.getElementById("novonome").focus(); };
   document.getElementById("criat").onclick = async () => {
     const nome = document.getElementById("novonome").value.trim(); if(!nome) return;
-    const { data, error } = await B.sb.from("turma").insert({nome, nivel: document.getElementById("novonivel").value || null}).select().single();
+    const { data, error } = await B.sb.from("turma").insert({nome, nivel: document.getElementById("novonivel").value || null, kids: document.getElementById("novokids").checked}).select().single();
     if(error){ alert("Couldn't create right now. Please try again."); return; }
     location.href = "aluno.html?t=" + data.id;
   };

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022315">
+<link rel="stylesheet" href="assets/app.css?v=202612022319">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -41,8 +41,8 @@
 .mod small{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022315"></script>
-<script src="assets/menu.js?v=202612022315"></script>
+<script src="assets/blooming.js?v=202612022319"></script>
+<script src="assets/menu.js?v=202612022319"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -128,7 +128,8 @@ function barras(lista, total){
     ${p ? `<p class="muted">${esc(p.email)} · ${esc(p.phone || "")} · joined ${new Date(p.created_at).toLocaleDateString("en-GB")}</p>
       <div class="nav">${p.phone ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${String(p.phone).replace(/\D/g,"")}">WhatsApp</a>` : ""}</div>` : ""}
     ${t ? `<div class="field"><label for="tnome">Name on the button</label><input type="text" id="tnome" value="${esc(t.nome)}"></div>
-      <div class="field"><label for="tnivel">Level</label><select id="tnivel"><option value="">No level yet</option>${["A1","A2","B1","B2","C1"].map(n => `<option ${nivel === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>` : ""}
+      <div class="field"><label for="tnivel">Level</label><select id="tnivel"><option value="">No level yet</option>${["A1","A2","B1","B2","C1"].map(n => `<option ${nivel === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="tkids" style="width:auto" ${t.kids ? "checked" : ""}> Kids</label>` : ""}
     <div class="field"><label for="meet">Student's Meet link</label>
       <input type="text" id="meet" placeholder="https://meet.google.com/..." value="${esc(meet)}">
       <span class="muted" style="font-size:13px">Shows up for the student as the "Join class" button.</span></div>
@@ -191,7 +192,7 @@ function barras(lista, total){
     if(t){
       const nm = document.getElementById("tnome").value.trim();
       if(!nm){ msg.textContent = "Write a name for the button."; return; }
-      ({ error: err } = await B.sb.from("turma").update({nome: nm, nivel: nv, meet_url: m || null}).eq("id", t.id));
+      ({ error: err } = await B.sb.from("turma").update({nome: nm, nivel: nv, meet_url: m || null, kids: document.getElementById("tkids").checked}).eq("id", t.id));
     }
     if(!err && p) ({ error: err } = await B.sb.from("profiles").update({meet_url: m || null, level: nv}).eq("id", p.id));
     msg.textContent = err ? "Not saved. Please try again." : "Saved!";
