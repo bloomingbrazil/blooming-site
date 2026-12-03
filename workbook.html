@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612030935">
+<link rel="stylesheet" href="assets/app.css?v=202612030938">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -83,7 +83,20 @@ body.inkativo .folha .inkhit{display:block}
 .inkbar .alfa{display:flex;align-items:center;gap:8px;font:600 12px Poppins,sans-serif;color:#4c1d95;margin:0 6px;padding-left:8px;border-left:1px solid #e4d9f5}
 .inkbar .alfa input{width:110px;accent-color:#7a45da}
 .inkbar .alfa b{font-weight:600;min-width:34px}
-.folha textarea.inknota{position:absolute;z-index:12;min-width:9em;max-width:42%;border:1.5px solid #e58a1f;border-radius:6px;background:#fff8c4;font-family:Poppins,sans-serif;font-weight:500;line-height:1.3;padding:.35em .45em;resize:none;overflow:hidden;box-shadow:0 8px 18px -8px rgba(69,15,176,.4);outline:none}
+.folha .inknotas{position:absolute;inset:0;z-index:13;pointer-events:none}
+.inknotas>*{pointer-events:auto;position:absolute}
+.inota{background:#fff;border:1.5px solid #7a45da;border-radius:12px;box-shadow:0 14px 30px -12px rgba(69,15,176,.55);display:flex;flex-direction:column;min-width:120px;min-height:70px;overflow:hidden}
+.inota.de-s{border-color:#E58A1F}
+.inota .topo{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 8px;background:#f4eefc;color:#7a45da;cursor:move;touch-action:none;user-select:none;font:600 11px Poppins,sans-serif}
+.inota.de-s .topo{background:#fff1dd;color:#b4600b}
+.inota .topo span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inota .topo button{border:0;background:none;color:inherit;width:30px;height:28px;border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.inota .topo .ok{background:#450FB0;color:#fff}
+.inota.de-s .topo .ok{background:#E58A1F}
+.inota textarea{flex:1;border:0;outline:none;resize:none;padding:6px 8px;font-family:Poppins,sans-serif;font-weight:500;line-height:1.35;background:#fff;width:100%}
+.inota .rs{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,#b57bf0 50%,#b57bf0 60%,transparent 60%,transparent 70%,#b57bf0 70%,#b57bf0 80%,transparent 80%)}
+.inotab{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#450FB0;color:#fff;box-shadow:0 8px 18px -6px rgba(69,15,176,.6);cursor:grab;touch-action:none;user-select:none}
+.inotab.de-s{background:#E58A1F}
 .inkbar .ver{position:absolute;right:10px;top:-18px;font:500 10px Poppins,sans-serif;color:#9a90ad}
 .inkbar .linhasel{font:600 13px Poppins,sans-serif;color:#4c1d95;gap:8px}
 .inkbar .linhasel button{display:flex;gap:4px;align-items:center;background:#ede6f8;padding:0 12px}
@@ -98,12 +111,19 @@ body.inkativo .folha .inkhit{display:block}
 .inkpainel .sws button{height:30px;border-radius:8px;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);cursor:pointer}
 main.app{padding-bottom:150px}
 @media (max-width:640px){
-  .inkbar{left:6px;right:6px;transform:none;bottom:8px;padding:4px;border-radius:14px}
-  .inkbar button{min-width:36px;height:36px;padding:0 4px}
+  .inkbar{left:6px;right:6px;transform:none;bottom:8px;padding:3px 4px;border-radius:14px;flex-direction:row;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .inkbar::-webkit-scrollbar{display:none}
+  .inkbar .linha1,.inkbar .linha2,.inkbar .linhasel{flex-wrap:nowrap;flex:none;gap:2px}
+  .inkbar .linha2{padding-left:6px;margin-left:2px;border-left:1px solid #e4d9f5}
+  .inkbar button{min-width:34px;height:34px;padding:0 3px}
+  .inkbar svg{width:20px;height:20px}
+  .inkbar .sep{margin:0 2px}
   .inkbar [data-cor]{min-width:24px;width:24px;height:24px}
-  .inkbar .cores{gap:4px;flex-wrap:wrap;justify-content:center}
+  .inkbar .cores{gap:5px;flex-wrap:nowrap;padding:0 4px}
   .inkbar .alfa input{width:80px}
-  .lados .lado{width:38px;height:38px;top:auto;bottom:130px}
+  .inkbar .ver{display:none}
+  .inkpainel{bottom:62px}
+  .lados .lado{width:38px;height:38px;top:auto;bottom:70px}
   .pagnav{gap:8px}
   .wbcab{gap:6px}
   .wbcab h1{font-size:20px}
@@ -135,9 +155,9 @@ main.app{padding-bottom:150px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612030935"></script>
-<script src="assets/menu.js?v=202612030935"></script>
-<script src="assets/ink.js?v=202612030935"></script>
+<script src="assets/blooming.js?v=202612030938"></script>
+<script src="assets/menu.js?v=202612030938"></script>
+<script src="assets/ink.js?v=202612030938"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
