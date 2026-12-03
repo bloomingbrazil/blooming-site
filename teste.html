@@ -12,13 +12,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022213">
+<link rel="stylesheet" href="assets/app.css?v=202612022222">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022213"></script>
-<script src="assets/menu.js?v=202612022213"></script>
-<script src="assets/teste-data.js?v=202612022213"></script>
-<script src="assets/teste-banco-adults.js?v=202612022213"></script>
-<script src="assets/teste-banco-kids.js?v=202612022213"></script>
+<script src="assets/blooming.js?v=202612022222"></script>
+<script src="assets/menu.js?v=202612022222"></script>
+<script src="assets/teste-data.js?v=202612022222"></script>
+<script src="assets/teste-banco-adults.js?v=202612022222"></script>
+<script src="assets/teste-banco-kids.js?v=202612022222"></script>
 </head>
 <body>
 <main class="app" id="screen"></main>
@@ -110,7 +110,7 @@ function pegaVozes(){
   vozes = [...new Set(ord)];
 }
 if("speechSynthesis" in window){ pegaVozes(); speechSynthesis.onvoiceschanged = pegaVozes; }
-function stopAudio(){ if(player){ player.parar = true; player = null; } if("speechSynthesis" in window) speechSynthesis.cancel(); }
+function stopAudio(){ if(player){ player.parar = true; if(player.audio) player.audio.pause(); player = null; } if("speechSynthesis" in window) speechSynthesis.cancel(); }
 function falaLinha(txt, quem, rate){
   return new Promise(res => {
     const u = new SpeechSynthesisUtterance(txt);
@@ -140,6 +140,18 @@ function wirePlayer(L){
     btn.setAttribute("disabled", "");
     document.getElementById("plabel").textContent = "Tocando…";
     (async () => {
+      // 1º tenta o áudio com voz humanizada
+      const url = await B.vozUrl("d|" + L + "|" + (S.listen[L] || 0));
+      if(url && !eu.parar){
+        const ok = await new Promise(res => {
+          const a = new Audio(url); eu.audio = a;
+          a.ontimeupdate = () => { const f = document.getElementById("pfill"); if(f && a.duration) f.style.width = (a.currentTime / a.duration * 100) + "%"; };
+          a.onended = () => res(true); a.onerror = () => res(false);
+          a.play().catch(() => res(false));
+        });
+        if(eu.parar) return;
+        if(ok){ player = null; const box = el.querySelector(".player"); if(box) box.outerHTML = playerHtml(L); wirePlayer(L); return; }
+      }
       if(!("speechSynthesis" in window)){ S.plays[L]--; player = null; btn.removeAttribute("disabled"); document.getElementById("plabel").textContent = "Esse navegador não toca o áudio. Tente pelo Chrome ou Safari."; return; }
       speechSynthesis.cancel();
       const rate = S.lvl <= 1 ? 0.85 : S.lvl === 2 ? 0.92 : 1;

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022213">
+<link rel="stylesheet" href="assets/app.css?v=202612022222">
 <style>
 .pics{display:grid;gap:8px}.pics.n2{grid-template-columns:1fr 1fr}.pics.n3{grid-template-columns:1fr 1fr 1fr}
 .pics>div{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
@@ -33,9 +33,9 @@
 .escrita{font-size:15px;color:var(--mute)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022213"></script>
-<script src="assets/menu.js?v=202612022213"></script>
-<script src="assets/speaking-data.js?v=202612022213"></script>
+<script src="assets/blooming.js?v=202612022222"></script>
+<script src="assets/menu.js?v=202612022222"></script>
+<script src="assets/speaking-data.js?v=202612022222"></script>
 </head>
 <body>
 <main class="app" id="screen"></main>
@@ -66,7 +66,22 @@ function escolheVoz(){
   voz = pref.map(n => vs.find(v => v.name.includes(n))).find(Boolean) || vs.find(v => /en-US/i.test(v.lang)) || vs[0] || null;
 }
 if("speechSynthesis" in window){ escolheVoz(); speechSynthesis.onvoiceschanged = escolheVoz; }
-function fala(txt){
+let tocando = null;
+async function fala(txt){
+  // 1º tenta a voz humanizada gravada; se não tiver, usa a voz do aparelho
+  const url = await B.vozUrl("q|" + txt);
+  if(url){
+    const ok = await new Promise(res => {
+      if(tocando){ tocando.pause(); }
+      const a = tocando = new Audio(url);
+      a.onended = () => res(true); a.onerror = () => res(false);
+      a.play().catch(() => res(false));
+    });
+    if(ok) return;
+  }
+  return falaAparelho(txt);
+}
+function falaAparelho(txt){
   return new Promise(res => {
     if(!("speechSynthesis" in window)) return res();
     speechSynthesis.cancel();
@@ -227,7 +242,7 @@ function item(){
   };
 
   function comecaGravar(){
-    speechSynthesis && speechSynthesis.cancel();
+    speechSynthesis && speechSynthesis.cancel(); if(tocando) tocando.pause();
     chunks = []; finalTxt = ""; interim = ""; secs = 0;
     const tipos = ["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus","audio/webm"];
     const mime = tipos.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";

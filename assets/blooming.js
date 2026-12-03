@@ -141,7 +141,15 @@
   function contato(){ try{ const c = JSON.parse(localStorage.getItem("blooming_contato") || "null"); return c && Date.now() - c.ts < 2*864e5 ? c : null; }catch(e){ return null; } }
   function esqueceContato(){ try{ localStorage.removeItem("blooming_contato"); }catch(e){} }
 
-  window.B = { guardaContato, contato, esqueceContato, sb, esc, session, profile, access, zap, header, requireLogin, track, speakingHtml, copia, novoId };
+  /* Vozes humanizadas geradas uma vez (bucket "vozes"). Se não tiver o áudio, quem chama usa a voz do aparelho. */
+  const VOZES = URL_SB + "/storage/v1/object/public/vozes/";
+  let manifestP = null;
+  function vozUrl(chave){
+    if(!manifestP) manifestP = fetch(VOZES + "manifest.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    return manifestP.then(m => m[chave] ? VOZES + m[chave] : null);
+  }
+
+  window.B = { vozUrl, guardaContato, contato, esqueceContato, sb, esc, session, profile, access, zap, header, requireLogin, track, speakingHtml, copia, novoId };
 
   const page = location.pathname.split("/").pop();
   if(PAGE_AREA[page] !== undefined) addEventListener("load", () => track(PAGE_AREA[page]));
