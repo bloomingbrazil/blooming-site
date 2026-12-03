@@ -324,10 +324,14 @@
     };
     const ic = (d, w) => `<svg viewBox="0 0 24 24" width="${w || 18}" height="${w || 18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const acha = (n, id, meu) => ((meu ? ink : outro)[n] || []).find(q => q.id === id);
+    const NCORES = [["yellow","#FFF3A6"],["pink","#FFD1E3"],["mint","#C9F2DC"],["lilac","#E6D9FB"],["blue","#CFE6FF"],["peach","#FFDDB8"],["white","#FFFFFF"]];
+    const NEST = [["plain","Plain"],["lined","Lined"],["grid","Grid"],["tape","Tape"]];
+    let ultNota = {cor: "yellow", est: "plain"};
+    try{ ultNota = Object.assign(ultNota, JSON.parse(localStorage.getItem("blooming_nota") || "{}")); }catch(e){}
     const prep = s => { if(!s.w) s.w = 0.34; if(!s.h) s.h = 0.13; return s; };
     let tTexto = null;
     function novaNota(p, x, y){
-      const s = {id: uid(), t: "txt", x: +Math.min(x, 0.64).toFixed(4), y: +Math.min(y, 0.85).toFixed(4), w: 0.34, h: 0.13, s: "", c: cores[cor], fs: 0.022, ab: true};
+      const s = {id: uid(), t: "txt", x: +Math.min(x, 0.64).toFixed(4), y: +Math.min(y, 0.85).toFixed(4), w: 0.34, h: 0.13, s: "", c: cores[cor], fs: 0.022, ab: true, nc: ultNota.cor, ne: ultNota.est};
       marca(); (ink[p.n] = ink[p.n] || []).push(s); desenha(p.n); salva();
       setTimeout(() => { const el = camNotas[p.n].querySelector(`[data-k="m${s.id}"] textarea`); if(el) el.focus(); }, 30);
     }
@@ -343,6 +347,7 @@
     }
     const lim = (v, a, b) => Math.max(a, Math.min(b, v));
     function posiciona(el, s, aberta, W){
+      el.dataset.nc = s.nc || "white"; el.dataset.ne = s.ne || "plain";
       el.style.left = (s.x * 100) + "%"; el.style.top = (s.y * 100) + "%";
       if(aberta){ el.style.width = (s.w * 100) + "%"; el.style.height = (s.h * 100) + "%";
         const ta = el.querySelector("textarea"); ta.style.fontSize = Math.max(13, s.fs * W) + "px"; ta.style.color = s.c === "#ffffff" ? "#2e2a38" : s.c;
@@ -374,12 +379,24 @@
       }
       el.className = "inota de-" + dono;
       el.innerHTML = `<div class="topo">${ic(IC.grip, 16)}<span>${meu ? "My note" : (dono === "t" ? "Teacher's note" : "Student's note")}</span>
+        ${meu ? `<button class="pal" title="Color and style">${ic('<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="10" r="1.3" fill="currentColor"/><path d="M12 21a2 2 0 0 1 0-4h2"/>', 17)}</button>` : ""}
         ${meu ? `<button class="del" title="Delete">${ic(IC.lixo, 16)}</button>` : ""}<button class="ok" title="Done">${ic(IC.ok, 18)}</button></div>
-        <textarea placeholder="Type your note…" ${meu ? "" : "readonly"}></textarea>${meu ? '<span class="rs" title="Resize"></span>' : ""}`;
+        ${meu ? `<div class="estilos" hidden><div class="ncs">${NCORES.map(([k, c]) => `<button data-nc="${k}" style="background:${c}" title="${k}"></button>`).join("")}</div><div class="nes">${NEST.map(([k, t]) => `<button data-ne="${k}">${t}</button>`).join("")}</div></div>` : ""}<textarea placeholder="Type your note…" ${meu ? "" : "readonly"}></textarea>${meu ? '<span class="rs" title="Resize"></span>' : ""}`;
       const ta = el.querySelector("textarea"); ta.value = s.s || "";
       el.querySelector(".ok").addEventListener("click", e => { e.stopPropagation(); fecha(); });
       if(!meu) return el;
       el.querySelector(".del").addEventListener("click", e => { e.stopPropagation(); const q = acha(n, s.id, true); if(!q) return; marca(); ink[n].splice(ink[n].indexOf(q), 1); desenha(n); salva(); });
+      const est = el.querySelector(".estilos");
+      const marcaEst = () => { const q = acha(n, s.id, true) || s; est.querySelectorAll("[data-nc]").forEach(b => b.classList.toggle("on", b.dataset.nc === (q.nc || "white"))); est.querySelectorAll("[data-ne]").forEach(b => b.classList.toggle("on", b.dataset.ne === (q.ne || "plain"))); };
+      el.querySelector(".pal").addEventListener("click", e => { e.stopPropagation(); est.hidden = !est.hidden; marcaEst(); });
+      est.addEventListener("click", e => {
+        const b = e.target.closest("button"); if(!b) return; e.stopPropagation();
+        const q = acha(n, s.id, true); if(!q) return; marca();
+        if(b.dataset.nc) q.nc = ultNota.cor = b.dataset.nc;
+        if(b.dataset.ne) q.ne = ultNota.est = b.dataset.ne;
+        try{ localStorage.setItem("blooming_nota", JSON.stringify(ultNota)); }catch(_){}
+        posiciona(el, q, true, p.f.clientWidth); marcaEst(); salva();
+      });
       let marcouTexto = false;
       ta.addEventListener("focus", () => { marcouTexto = false; });
       ta.addEventListener("input", () => { const q = acha(n, s.id, true); if(!q) return; if(!marcouTexto){ marca(); marcouTexto = true; }
@@ -442,7 +459,7 @@
     document.body.appendChild(bar);
 
     bar.querySelector(".alfa input").addEventListener("input", e => { alfa = +e.target.value / 100; try{ localStorage.setItem("blooming_ink_alfa", alfa); }catch(_){} atualiza(); });
-    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v7</span>');
+    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v8</span>');
     function barraSel(){ bar.querySelector(".linhasel").hidden = !(tool === "select" && sel && sel.ids.length); }
     function atualiza(){
       bar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === tool));

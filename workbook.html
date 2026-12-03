@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612030938">
+<link rel="stylesheet" href="assets/app.css?v=202612030940">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -85,18 +85,36 @@ body.inkativo .folha .inkhit{display:block}
 .inkbar .alfa b{font-weight:600;min-width:34px}
 .folha .inknotas{position:absolute;inset:0;z-index:13;pointer-events:none}
 .inknotas>*{pointer-events:auto;position:absolute}
-.inota{background:#fff;border:1.5px solid #7a45da;border-radius:12px;box-shadow:0 14px 30px -12px rgba(69,15,176,.55);display:flex;flex-direction:column;min-width:120px;min-height:70px;overflow:hidden}
-.inota.de-s{border-color:#E58A1F}
-.inota .topo{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 8px;background:#f4eefc;color:#7a45da;cursor:move;touch-action:none;user-select:none;font:600 11px Poppins,sans-serif}
-.inota.de-s .topo{background:#fff1dd;color:#b4600b}
+.inota{--bg:#fff;--tp:#f4eefc;--tx:#7a45da;--ln:rgba(122,69,218,.18);background:var(--bg);border:1.5px solid rgba(46,42,56,.14);border-radius:4px;box-shadow:0 14px 26px -12px rgba(46,42,56,.5),0 2px 4px rgba(46,42,56,.08);display:flex;flex-direction:column;min-width:120px;min-height:70px;overflow:visible}
+.inota.de-t{outline:2px solid #450FB0;outline-offset:1px}
+.inota.de-s{outline:2px solid #E58A1F;outline-offset:1px}
+[data-nc=white]{--bg:#fff;--tp:#f4eefc;--tx:#7a45da;--ln:rgba(122,69,218,.15)}
+[data-nc=yellow]{--bg:#FFF3A6;--tp:#FFE76A;--tx:#8a6a00;--ln:rgba(138,106,0,.2)}
+[data-nc=pink]{--bg:#FFD1E3;--tp:#FFB3CF;--tx:#a3285a;--ln:rgba(163,40,90,.18)}
+[data-nc=mint]{--bg:#C9F2DC;--tp:#A6E8C4;--tx:#177a4e;--ln:rgba(23,122,78,.18)}
+[data-nc=lilac]{--bg:#E6D9FB;--tp:#D4BFF7;--tx:#5b21b6;--ln:rgba(91,33,182,.18)}
+[data-nc=blue]{--bg:#CFE6FF;--tp:#AFD3FF;--tx:#1f55a8;--ln:rgba(31,85,168,.18)}
+[data-nc=peach]{--bg:#FFDDB8;--tp:#FFC58C;--tx:#a3530b;--ln:rgba(163,83,11,.18)}
+.inota .topo{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 8px;background:var(--tp);color:var(--tx);cursor:move;touch-action:none;user-select:none;font:600 11px Poppins,sans-serif;border-radius:3px 3px 0 0}
 .inota .topo span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .inota .topo button{border:0;background:none;color:inherit;width:30px;height:28px;border-radius:8px;display:grid;place-items:center;cursor:pointer}
 .inota .topo .ok{background:#450FB0;color:#fff}
-.inota.de-s .topo .ok{background:#E58A1F}
-.inota textarea{flex:1;border:0;outline:none;resize:none;padding:6px 8px;font-family:Poppins,sans-serif;font-weight:500;line-height:1.35;background:#fff;width:100%}
-.inota .rs{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,#b57bf0 50%,#b57bf0 60%,transparent 60%,transparent 70%,#b57bf0 70%,#b57bf0 80%,transparent 80%)}
-.inotab{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#450FB0;color:#fff;box-shadow:0 8px 18px -6px rgba(69,15,176,.6);cursor:grab;touch-action:none;user-select:none}
-.inotab.de-s{background:#E58A1F}
+.inota textarea{flex:1;border:0;outline:none;resize:none;padding:6px 10px;font-family:Poppins,sans-serif;font-weight:500;line-height:1.6;background:transparent;width:100%;border-radius:0 0 4px 4px}
+.inota[data-ne=lined] textarea{background:repeating-linear-gradient(transparent 0,transparent calc(1.6em - 1px),var(--ln) calc(1.6em - 1px),var(--ln) 1.6em);background-attachment:local;background-position:0 6px}
+.inota[data-ne=grid] textarea{background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:14px 14px;background-attachment:local}
+.inota[data-ne=tape] .topo{background:rgba(255,255,255,.4)}
+.inota[data-ne=tape]:before{content:"";position:absolute;top:-11px;left:50%;width:74px;height:22px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,255,255,.55);border:1px solid rgba(46,42,56,.08);box-shadow:0 1px 3px rgba(46,42,56,.12);pointer-events:none}
+.inota .estilos[hidden]{display:none}
+.inota .estilos{position:absolute;top:38px;left:0;z-index:3;width:212px;background:#fff;border:1px solid #e4d9f5;border-radius:12px;box-shadow:0 14px 30px -12px rgba(69,15,176,.5);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.inota .ncs{display:flex;gap:6px;flex-wrap:wrap}
+.inota .ncs button{width:24px;height:24px;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px rgba(46,42,56,.2);cursor:pointer}
+.inota .ncs button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #7a45da}
+.inota .nes{display:flex;gap:4px;flex-wrap:wrap}
+.inota .nes button{border:1px solid #e4d9f5;background:#fff;color:#4c1d95;border-radius:999px;padding:3px 10px;font:600 11px Poppins,sans-serif;cursor:pointer}
+.inota .nes button.on{background:#450FB0;color:#fff;border-color:#450FB0}
+.inota .rs{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--tx) 50%,var(--tx) 58%,transparent 58%,transparent 70%,var(--tx) 70%,var(--tx) 78%,transparent 78%);opacity:.6}
+.inotab{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--tp);color:var(--tx);box-shadow:0 8px 18px -6px rgba(46,42,56,.55);cursor:grab;touch-action:none;user-select:none;border:2.5px solid #450FB0}
+.inotab.de-s{border-color:#E58A1F}
 .inkbar .ver{position:absolute;right:10px;top:-18px;font:500 10px Poppins,sans-serif;color:#9a90ad}
 .inkbar .linhasel{font:600 13px Poppins,sans-serif;color:#4c1d95;gap:8px}
 .inkbar .linhasel button{display:flex;gap:4px;align-items:center;background:#ede6f8;padding:0 12px}
@@ -155,9 +173,9 @@ main.app{padding-bottom:150px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612030938"></script>
-<script src="assets/menu.js?v=202612030938"></script>
-<script src="assets/ink.js?v=202612030938"></script>
+<script src="assets/blooming.js?v=202612030940"></script>
+<script src="assets/menu.js?v=202612030940"></script>
+<script src="assets/ink.js?v=202612030940"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
