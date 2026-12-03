@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612030035">
+<link rel="stylesheet" href="assets/app.css?v=202612030037">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -39,6 +39,14 @@
 .ov .o.on.ok{box-shadow:0 0 0 2px #23784a}
 .ov .o.on.no{box-shadow:0 0 0 2px #b3264f}
 .ov .o.certa{box-shadow:0 0 0 2px #23784a!important;border:1.5px dashed #23784a}
+.ov .f.x{cursor:pointer;color:#2f6fd6;font-weight:700}
+.ov .f.x.alvo{box-shadow:0 0 0 2px #7a45da;background:rgba(122,69,218,.2)}
+.ov .pick{position:absolute;z-index:8;display:flex;flex-wrap:nowrap;width:max-content;gap:4px;background:#fff;border:1px solid #e4d9f5;border-radius:99px;padding:4px;box-shadow:0 10px 22px -10px rgba(69,15,176,.5)}
+.ov .pick button{width:34px;height:34px;border-radius:50%;border:0;background:#ede6f8;color:#4c1d95;font:700 15px Poppins,sans-serif;cursor:pointer}
+.ov .pick button:active{background:#b57bf0;color:#fff}
+.ov .pick .lp{background:#fff;color:#8a7fa0}
+.ov .drag{position:absolute;z-index:4;border-radius:6px;cursor:grab;touch-action:none;color:transparent;box-shadow:0 0 0 1.5px #b57bf0;background:rgba(181,123,240,.12)}
+.fantasma{position:fixed;z-index:100;transform:translate(-50%,-120%);width:40px;height:40px;border-radius:50%;background:#7a45da;color:#fff;display:grid;place-items:center;font:700 18px Poppins,sans-serif;pointer-events:none;box-shadow:0 10px 20px -8px rgba(69,15,176,.7)}
 .ov .lt{position:absolute;border:0;background:transparent;border-radius:6px;cursor:pointer;padding:0;z-index:7}
 .ov .lt.adm{box-shadow:0 0 0 1.5px #b57bf0;background:rgba(181,123,240,.10)}
 .ov .lt.adm:hover{background:rgba(181,123,240,.25)}
@@ -59,8 +67,8 @@
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612030035"></script>
-<script src="assets/menu.js?v=202612030035"></script>
+<script src="assets/blooming.js?v=202612030037"></script>
+<script src="assets/menu.js?v=202612030037"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -115,7 +123,7 @@ function confere(valor, gab){
   let lay = null, gab = {}, resp = {}, marks = {};
   if(w.kit_id){
     const { data: kit } = await B.sb.from("workbook_kits").select("layout").eq("id", w.kit_id).maybeSingle();
-    if(kit && kit.layout && kit.layout.src) lay = await fetch(kit.layout.src + "?v=3").then(r => r.ok ? r.json() : null).catch(() => null);
+    if(kit && kit.layout && kit.layout.src) lay = await fetch(kit.layout.src + "?v=4").then(r => r.ok ? r.json() : null).catch(() => null);
     if(adm){ const { data: k } = await B.sb.from("workbook_kit_keys").select("key").eq("kit_id", w.kit_id).maybeSingle(); gab = (k && k.key) || {}; }
     const { data: a } = await B.sb.from("workbook_answers").select("*").eq("workbook_id", id).maybeSingle();
     if(a){ resp = a.answers || {}; marks = a.marks || {}; }
@@ -185,13 +193,49 @@ function confere(valor, gab){
       el.autocomplete = "off"; el.spellcheck = false; el.setAttribute("autocapitalize", "off");
       const h = Math.max(y1 - y0, 0.016);
       el.style.left = pct(x0); el.style.width = pct(x1 - x0); el.style.top = pct(y1 - h); el.style.height = pct(h);
-      if(t === "x") el.maxLength = 2;
+      if(t === "x"){ el.maxLength = 2; el.readOnly = true; el.inputMode = "none"; el.dataset.ch = text || ""; el.dataset.ex = part + "-" + ex;
+        if(!adm) el.onclick = ev => { ev.stopPropagation(); escolhe(el, i); }; }
       el.value = resp[i] || "";
       if(adm) el.readOnly = true;
       else el.oninput = () => { if(el.value.trim()) resp[i] = el.value; else delete resp[i]; salva(); };
     }
     el.dataset.i = i; ov.appendChild(el);
     F[i] = {d, el, ov};
+  });
+
+  // caixinha de letra: toca e escolhe (T/F, R/W, a–e, 1–5…)
+  let pick = null;
+  function fechaPick(){ if(pick){ pick.remove(); pick = null; } }
+  document.addEventListener("click", fechaPick);
+  function poe(el, i, v){ el.value = v; if(v) resp[i] = v; else delete resp[i]; salva(); }
+  function escolhe(el, i){
+    fechaPick();
+    const x = F[i], ch = (el.dataset.ch || "").split("");
+    pick = document.createElement("div"); pick.className = "pick";
+    pick.innerHTML = ch.map(c => `<button type="button" data-v="${c}">${c.toUpperCase()}</button>`).join("") + `<button type="button" data-v="" class="lp" aria-label="Clear">×</button>`;
+    pick.style.left = pct(x.d.x0); pick.style.top = pct(x.d.y1 + 0.004);
+    pick.querySelectorAll("button").forEach(b => b.onclick = ev => { ev.stopPropagation(); poe(el, i, b.dataset.v); fechaPick(); });
+    pick.onclick = ev => ev.stopPropagation();
+    x.ov.appendChild(pick);
+  }
+  // arrastar a letra da coluna da esquerda até a caixinha
+  if(!adm) (lay.dr || []).forEach(([part, ex, pg, x0, y0, x1, y1, lab]) => {
+    const ov = folhas[pg] && folhas[pg].querySelector(".ov"); if(!ov) return;
+    const h = document.createElement("div"); h.className = "drag"; h.textContent = lab;
+    h.style.left = pct(x0 - 0.004); h.style.top = pct(y0 - 0.002); h.style.width = pct(x1 - x0 + 0.008); h.style.height = pct(y1 - y0 + 0.004);
+    h.onpointerdown = ev => {
+      ev.preventDefault(); fechaPick();
+      const g = document.createElement("div"); g.className = "fantasma"; g.textContent = lab.toUpperCase(); document.body.appendChild(g);
+      const move = e => { g.style.left = e.clientX + "px"; g.style.top = e.clientY + "px";
+        document.querySelectorAll(".ov .f.x.alvo").forEach(a => a.classList.remove("alvo"));
+        const t = document.elementFromPoint(e.clientX, e.clientY); if(t && t.matches && t.matches(".f.x") && t.dataset.ex === part + "-" + ex) t.classList.add("alvo"); };
+      const up = e => { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); g.remove();
+        document.querySelectorAll(".ov .f.x.alvo").forEach(a => a.classList.remove("alvo"));
+        const t = document.elementFromPoint(e.clientX, e.clientY);
+        if(t && t.matches && t.matches(".f.x") && t.dataset.ex === part + "-" + ex) poe(t, +t.dataset.i, lab); };
+      move(ev); document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
+    };
+    ov.appendChild(h);
   });
 
   // salvar (aluno) com um pequeno atraso
