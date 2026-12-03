@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612031122">
+<link rel="stylesheet" href="assets/app.css?v=202612031445">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -28,6 +28,7 @@
 .ov .f:focus{background:rgba(181,123,240,.22);box-shadow:0 0 0 1.5px #b57bf0}
 .ov .f[readonly]{cursor:default}
 .ov .f.x{text-align:center;text-transform:uppercase;padding:0}
+.ov .wcount{position:absolute;text-align:right;font:600 calc(var(--fs)*.72) Poppins,sans-serif;color:#7a45da;pointer-events:none;z-index:2}
 .ov textarea.f.t{resize:none;line-height:var(--lh,24px);padding:calc(var(--lh,24px)*.18) .3em 0;overflow:hidden;background:rgba(181,123,240,.05)}
 .ov .aud{position:absolute;z-index:7;border:0;border-radius:99px;background:transparent;cursor:pointer;padding:0}
 .ov .aud:hover{background:rgba(255,255,255,.18)}
@@ -39,17 +40,12 @@
 .ov .hintb{position:absolute;z-index:7;border:0;background:transparent;cursor:pointer;padding:0;border-radius:6px}
 .ov .hintpop{position:absolute;z-index:8;background:#fff;border:1px solid #e4d9f5;border-left:4px solid #b57bf0;border-radius:10px;padding:.5em .8em;font:italic 500 calc(var(--fs)*.9) Poppins,sans-serif;color:#4c1d95;box-shadow:0 12px 24px -12px rgba(69,15,176,.5);max-width:70%}
 .ov .o{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:999px;padding:0}
-.ov .o.on{box-shadow:0 0 0 2px #2f6fd6;background:rgba(47,111,214,.06)}
-.ov .ok{background:rgba(35,120,74,.14)!important}
-.ov .no{background:rgba(179,38,79,.14)!important}
-.ov .o.on.ok{box-shadow:0 0 0 2px #23784a}
-.ov .o.on.no{box-shadow:0 0 0 2px #b3264f}
-.ov .o.certa{box-shadow:0 0 0 2px #23784a;border:1.5px dashed #23784a}
-.ov .ok{background:rgba(35,120,74,.13)!important}
-.ov .no{background:rgba(179,38,79,.12)!important}
-.ov .o.on.ok{box-shadow:0 0 0 2px #23784a}
-.ov .o.on.no{box-shadow:0 0 0 2px #b3264f}
-.ov .o.certa{box-shadow:0 0 0 2px #23784a!important;border:1.5px dashed #23784a}
+.ov .o.on{box-shadow:0 0 0 1.2px #B57BF0;background:rgba(181,123,240,.12)}
+.ov .ok{background:rgba(46,158,91,.12)!important}
+.ov .no{background:rgba(229,48,74,.12)!important}
+.ov .o.on.ok{box-shadow:0 0 0 1.2px #2E9E5B}
+.ov .o.on.no{box-shadow:0 0 0 1.2px #E5304A}
+.ov .o.certa{box-shadow:0 0 0 1.2px #2E9E5B!important;border:0}
 .ov .f.x{cursor:pointer;color:#2f6fd6;font-weight:700}
 .ov .alvo{box-shadow:0 0 0 2px #7a45da;background:rgba(122,69,218,.2)}
 .ov .pick{position:absolute;z-index:8;display:flex;flex-wrap:nowrap;width:max-content;gap:4px;background:#fff;border:1px solid #e4d9f5;border-radius:99px;padding:4px;box-shadow:0 10px 22px -10px rgba(69,15,176,.5)}
@@ -62,18 +58,19 @@
 .ov .lt{position:absolute;border:0;background:transparent;border-radius:6px;cursor:pointer;padding:0;z-index:7}
 .ov .lt.adm{background:transparent}
 .ov .lt.adm:active{background:rgba(181,123,240,.25)}
-.ov .sel{position:absolute;transform:translate(-115%,-5%);font:700 calc(var(--fs)*.8) Poppins,sans-serif;width:1.5em;height:1.5em;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;z-index:3;border:0;padding:0}
-.ov .sel.s-ok{background:#23784a}.ov .sel.s-no{background:#b3264f}.ov .sel.s-q{background:#e58a1f}
+.ov .sel{position:absolute;transform:translate(-118%,-50%);font:700 calc(var(--fs)*.8) Poppins,sans-serif;width:1.5em;height:1.5em;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;z-index:3;border:0;padding:0}
+.ov .sel svg{width:62%;height:62%}
+.ov .sel.s-ok{background:#2E9E5B}.ov .sel.s-no{background:#E5304A}.ov .sel.s-q{background:#e58a1f}
 .ov .card{position:absolute;z-index:6;background:#fff;border:1.5px solid #e4d9f5;border-left:5px solid #b57bf0;border-radius:10px;box-shadow:0 14px 28px -14px rgba(69,15,176,.55);padding:.55em .8em .6em;font:500 calc(var(--fs)*.86) Poppins,sans-serif;color:#2e2a38;line-height:1.35;max-width:78%}
-.ov .card.c-ok{border-left-color:#23784a}.ov .card.c-no{border-left-color:#b3264f}.ov .card.c-q{border-left-color:#e58a1f}
+.ov .card.c-ok{border-left-color:#2E9E5B}.ov .card.c-no{border-left-color:#E5304A}.ov .card.c-q{border-left-color:#e58a1f}
 .ov .card .h{display:flex;align-items:center;gap:.6em;font-weight:700;margin-bottom:.25em}
-.ov .card.c-ok .h{color:#23784a}.ov .card.c-no .h{color:#b3264f}.ov .card.c-q .h{color:#c06d0f}
+.ov .card.c-ok .h{color:#2E9E5B}.ov .card.c-no .h{color:#E5304A}.ov .card.c-q .h{color:#c06d0f}
 .ov .card .x{margin-left:auto;border:0;background:none;color:#8a7fa0;font:700 1.1em Poppins,sans-serif;cursor:pointer;padding:0 .2em}
-.ov .card .ans{color:#23784a;font-weight:600}
+.ov .card .ans{color:#2E9E5B;font-weight:600}
 .ov .card .why{color:#4c1d95;margin-top:.2em}
 .ov .card .act{display:flex;gap:.4em;margin-top:.5em;flex-wrap:wrap}
-.ov .card .act button{border:0;border-radius:99px;padding:.3em .8em;font:600 .9em Poppins,sans-serif;color:#fff;background:#23784a;cursor:pointer}
-.ov .card .act .w{background:#b3264f}.ov .card .act .hd{background:#ede6f8;color:#4c1d95}
+.ov .card .act button{border:0;border-radius:99px;padding:.3em .8em;font:600 .9em Poppins,sans-serif;color:#fff;background:#2E9E5B;cursor:pointer}
+.ov .card .act .w{background:#E5304A}.ov .card .act .hd{background:#ede6f8;color:#4c1d95}
 .folha canvas.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .folha .inkhit{position:absolute;inset:0;z-index:9;display:none;touch-action:pan-x pan-y pinch-zoom}
 body.inkpassa .folha .inkhit{pointer-events:none}
@@ -179,6 +176,7 @@ main.app{padding-bottom:150px}
 .curlsombra{position:absolute;inset:0;background:linear-gradient(90deg,rgba(46,42,56,.28),rgba(46,42,56,0) 70%);opacity:0;border-radius:10px}
 .pagnav{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 14px}
 .pagnum{font:600 15px Poppins,sans-serif;color:var(--roxo)}
+.unitsel{font:600 15px Poppins,sans-serif;color:var(--roxo);border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:#f4eefc;width:auto;max-width:9.5em}
 .pagnum select{font:600 15px Poppins,sans-serif;color:var(--roxo);border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:#fff;width:auto}
 .seta-p,.lado{border:0;cursor:pointer;display:grid;place-items:center}
 .seta-p{width:42px;height:42px;border-radius:50%;background:#ede6f8}
@@ -193,9 +191,9 @@ main.app{padding-bottom:150px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612031122"></script>
-<script src="assets/menu.js?v=202612031122"></script>
-<script src="assets/ink.js?v=202612031122"></script>
+<script src="assets/blooming.js?v=202612031445"></script>
+<script src="assets/menu.js?v=202612031445"></script>
+<script src="assets/ink.js?v=202612031445"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -249,10 +247,11 @@ function confere(valor, gab){
   const info = document.getElementById("info");
 
   // mapa dos campos + respostas + gabarito (só equipe)
+  let pagSalva = null; const campoConta = {};
   let lay = null, gab = {}, resp = {}, marks = {}, tinta = {}, tintaAluno = {};
   if(w.kit_id){
     const { data: kit } = await B.sb.from("workbook_kits").select("layout").eq("id", w.kit_id).maybeSingle();
-    if(kit && kit.layout && kit.layout.src) lay = await fetch(kit.layout.src + "?v=5").then(r => r.ok ? r.json() : null).catch(() => null);
+    if(kit && kit.layout && kit.layout.src) lay = await fetch(kit.layout.src + "?v=7").then(r => r.ok ? r.json() : null).catch(() => null);
     if(adm){ const { data: k } = await B.sb.from("workbook_kit_keys").select("key").eq("kit_id", w.kit_id).maybeSingle(); gab = (k && k.key) || {};
       // gabarito grande: fica cifrado no site; a chave (curta) só a teacher lê no banco
       if(gab.enc && gab.src){ try{
@@ -263,7 +262,7 @@ function confere(valor, gab){
       }catch(e){ gab = {}; } } }
   }
   { const { data: a } = await B.sb.from("workbook_answers").select("*").eq("workbook_id", id).maybeSingle();
-    if(a){ resp = a.answers || {}; marks = a.marks || {}; tinta = a.ink || {}; tintaAluno = a.ink_aluno || {}; } }
+    if(a){ resp = a.answers || {}; marks = a.marks || {}; tinta = a.ink || {}; tintaAluno = a.ink_aluno || {}; pagSalva = adm ? a.pag_t : a.pag_s; } }
 
   const { data: url } = await B.sb.storage.from("workbooks").createSignedUrl(w.path, 3600);
   if(!url){ info.textContent = "Couldn't open the file. Please reload."; return; }
@@ -298,23 +297,37 @@ function confere(valor, gab){
   }
   /* ===== modo livro: uma página por vez, setinhas e efeito de virar ===== */
   let pos = {}; try{ pos = JSON.parse(localStorage.getItem(KEY) || "{}"); }catch(e){}
-  let atual = Math.min(Math.max((pos[id] || 1) - 1, 0), folhas.length - 1), virando = false;
+  // abre sempre de onde parou (salvo na conta, então vale em qualquer aparelho)
+  let atual = Math.min(Math.max((pagSalva || pos[id] || 1) - 1, 0), folhas.length - 1), virando = false;
+  let tPag = null;
+  function salvaPag(){ if(comoAluno) return; clearTimeout(tPag); tPag = setTimeout(() => {
+    B.sb.from("workbook_answers").upsert(adm ? {workbook_id: id, pag_t: atual + 1} : {workbook_id: id, pag_s: atual + 1}, {onConflict: "workbook_id"}).then(() => {}); }, 800); }
+  // unidades: primeira página de cada unit (ou part), pra pular direto
+  const secoes = (() => { if(!lay) return [];
+    if(lay.secoes) return lay.secoes;
+    const m = {}; (lay.it || []).forEach(r => { const p = r[0], pg = r[3]; if(p && (m[p] === undefined || pg < m[p])) m[p] = pg; });
+    (lay.f || []).forEach(r => { const p = r[7], pg = r[1]; if(p && (m[p] === undefined || pg < m[p])) m[p] = pg; });
+    return Object.keys(m).map(Number).sort((a, b) => a - b).map(p => [(lay.secLabel || "Unit") + " " + p, m[p]]); })();
   box.classList.add("livro");
   const nav = document.createElement("div"); nav.className = "pagnav";
   nav.innerHTML = `<button type="button" class="seta-p" data-d="-1" aria-label="Previous page"></button>
+    ${secoes.length ? `<select class="unitsel" aria-label="Go to unit"><option value="">${esc(lay.secLabel || "Unit")}s</option>${secoes.map(([t, pg]) => `<option value="${pg}">${esc(t)}</option>`).join("")}</select>` : ""}
     <span class="pagnum"><select aria-label="Page">${folhas.map((_, k) => `<option value="${k}">${k + 1}</option>`).join("")}</select> of ${folhas.length}</span>
     <button type="button" class="seta-p prox" data-d="1" aria-label="Next page"></button>`;
   box.before(nav);
   const lados = document.createElement("div"); lados.className = "lados";
   lados.innerHTML = `<button type="button" class="lado esq" data-d="-1" aria-label="Previous page"></button><button type="button" class="lado dir" data-d="1" aria-label="Next page"></button>`;
   document.body.appendChild(lados);
-  const sel_ = nav.querySelector("select");
+  const sel_ = nav.querySelector(".pagnum select");
   function prepara(k){ [k - 1, k, k + 1].forEach(q => { if(folhas[q]) desenha(folhas[q]); }); }
   function marcaNav(){
     sel_.value = atual;
     document.querySelectorAll("[data-d='-1']").forEach(b => b.disabled = atual === 0);
     document.querySelectorAll("[data-d='1']").forEach(b => b.disabled = atual === folhas.length - 1);
     pos[id] = atual + 1; try{ localStorage.setItem(KEY, JSON.stringify(pos)); }catch(e){}
+    salvaPag();
+    const us = nav.querySelector(".unitsel");
+    if(us){ let v = ""; secoes.forEach(([t, pg]) => { if(atual >= pg) v = String(pg); }); us.value = v; }
   }
   // página virando de verdade: a folha vira uma "foto" cortada em tiras que se curvam como papel
   function foto(folha, W, H, dpr){
@@ -392,6 +405,7 @@ function confere(valor, gab){
   folhas[atual].classList.add("atual"); prepara(atual); marcaNav();
   document.querySelectorAll("[data-d]").forEach(b => b.onclick = () => vai(atual + +b.dataset.d));
   sel_.onchange = () => vai(+sel_.value);
+  const uSel = nav.querySelector(".unitsel"); if(uSel) uSel.onchange = () => { if(uSel.value !== "") vai(+uSel.value); };
   document.addEventListener("keydown", e => {
     if(e.target.matches && e.target.matches("input,textarea,select")) return;
     if(e.key === "ArrowRight") vai(atual + 1); if(e.key === "ArrowLeft") vai(atual - 1);
@@ -433,8 +447,13 @@ function confere(valor, gab){
       el = document.createElement("textarea"); el.className = "f t"; el.spellcheck = false;
       el.style.left = pct(x0); el.style.width = pct(x1 - x0); el.style.top = pct(y0); el.style.height = pct(y1 - y0);
       el.value = resp[i] || "";
+      const cont = document.createElement("span"); cont.className = "wcount";
+      cont.style.left = pct(x0); cont.style.width = pct(x1 - x0); cont.style.top = pct(y1 + 0.003);
+      const conta = () => { const n = (el.value.match(/[A-Za-zÀ-ÿ0-9'’-]+/g) || []).length; cont.textContent = n + (n === 1 ? " word" : " words"); };
+      conta(); campoConta[i] = conta;
+      setTimeout(() => el.parentNode && el.parentNode.appendChild(cont), 0);
       if(adm) el.readOnly = true;
-      else el.oninput = () => { if(el.value.trim()) resp[i] = el.value; else delete resp[i]; salva(); };
+      else el.oninput = () => { if(el.value.trim()) resp[i] = el.value; else delete resp[i]; conta(); salva(); };
     } else {
       el = document.createElement("input"); el.type = "text"; el.className = "f" + (t === "x" ? " x" : "");
       el.autocomplete = "off"; el.spellcheck = false; el.setAttribute("autocapitalize", "off");
@@ -594,8 +613,8 @@ function confere(valor, gab){
     const cls = r.ok === true ? "ok" : r.ok === false ? "no" : "q";
     // selinho ao lado da letra (abre / fecha o cartão)
     const sel = document.createElement("button"); sel.type = "button"; sel.className = "sel s-" + cls; sel.dataset.k = k;
-    sel.textContent = r.ok === true ? "✓" : r.ok === false ? "✗" : "?";
-    sel.style.left = pct(pos.x0); sel.style.top = pct(pos.y0);
+    if(r.ok === true) sel.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>'; else if(r.ok === false) sel.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>'; else sel.textContent = "?";
+    sel.style.left = pct(pos.x0); sel.style.top = pct((pos.y0 + pos.y1) / 2);
     sel.onclick = ev => { ev.stopPropagation(); fechado[k] = !fechado[k]; mostra(k); };
     ov.appendChild(sel);
     if(fechado[k]) return;
@@ -663,7 +682,7 @@ function confere(valor, gab){
       resp = row.answers;
       Object.values(F).forEach(x => {
         if(x.d.t === "o") x.el.classList.toggle("on", !!resp[x.d.i]);
-        else if(document.activeElement !== x.el) x.el.value = resp[x.d.i] || "";
+        else if(document.activeElement !== x.el){ x.el.value = resp[x.d.i] || ""; if(campoConta[x.d.i]) campoConta[x.d.i](); }
       });
       info.textContent = "Live · updated " + new Date().toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
     }
