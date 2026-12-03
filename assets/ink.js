@@ -19,6 +19,8 @@
     let cores = PADRAO.slice();
     try{ const c = JSON.parse(localStorage.getItem("blooming_ink_cores") || "null"); if(Array.isArray(c) && c.length === 10) cores = c; }catch(e){}
     try{ esp = +localStorage.getItem("blooming_ink_esp") || 1; }catch(e){}
+    if(Array.isArray(cfg.coresConta) && cfg.coresConta.length === 10) cores = cfg.coresConta.slice();
+    else if(adm && cfg.salvaCores) cfg.salvaCores(cores);   // primeira vez: leva as cores deste aparelho pra conta
     const hist = [], futuro = [];
     const uid = () => Math.random().toString(36).slice(2, 10);
     let atual = null, sel = null, arrasto = null;
@@ -67,23 +69,32 @@
 
     /* ---------- laser com rastro ---------- */
     let rodando = false;
+    const VIDA = 1100;
     function animaLaser(){
       const agora = performance.now(); let algum = false;
       P.forEach(p => {
-        const pts = (lasers[p.n] || []).filter(q => agora - q.t < 900); lasers[p.n] = pts;
+        const pts = (lasers[p.n] || []).filter(q => agora - q.t < VIDA); lasers[p.n] = pts;
         const ctx = p.l.getContext("2d"), W = p.l.width, H = p.l.height;
         ctx.clearRect(0, 0, W, H);
         if(!pts.length) return; algum = true;
         ctx.lineCap = "round"; ctx.lineJoin = "round";
-        for(let k = 1; k < pts.length; k++){
-          if(pts[k].t - pts[k - 1].t > 200) continue;
-          const vida = 1 - (agora - pts[k].t) / 900;
-          ctx.strokeStyle = `rgba(229,51,58,${Math.max(0, vida)})`; ctx.lineWidth = Math.max(2, W * 0.004 * vida + 1);
-          ctx.beginPath(); ctx.moveTo(pts[k - 1].x * W, pts[k - 1].y * H); ctx.lineTo(pts[k].x * W, pts[k].y * H); ctx.stroke();
+        // rastro: vários pedaços em curva, cada um mais transparente e fino quanto mais velho
+        for(let k = 1; k < pts.length - 1; k++){
+          const a = pts[k - 1], b = pts[k], c = pts[k + 1];
+          if(c.t - a.t > 600) continue;
+          const vida = Math.max(0, 1 - (agora - b.t) / VIDA), v2 = vida * vida;
+          const m1 = [(a.x + b.x) / 2 * W, (a.y + b.y) / 2 * H], m2 = [(b.x + c.x) / 2 * W, (b.y + c.y) / 2 * H];
+          ctx.strokeStyle = `rgba(255,80,80,${0.85 * v2})`; ctx.lineWidth = W * (0.0012 + 0.0042 * vida);
+          ctx.shadowColor = `rgba(255,40,60,${0.6 * v2})`; ctx.shadowBlur = W * 0.008 * vida;
+          ctx.beginPath(); ctx.moveTo(m1[0], m1[1]); ctx.quadraticCurveTo(b.x * W, b.y * H, m2[0], m2[1]); ctx.stroke();
         }
+        ctx.shadowBlur = 0;
         const u = pts[pts.length - 1];
-        if(agora - u.t < 300){ ctx.fillStyle = "rgba(229,51,58,.95)"; ctx.shadowColor = "rgba(229,51,58,.8)"; ctx.shadowBlur = 12;
-          ctx.beginPath(); ctx.arc(u.x * W, u.y * H, W * 0.006, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; }
+        if(agora - u.t < 350){
+          const g = ctx.createRadialGradient(u.x * W, u.y * H, 0, u.x * W, u.y * H, W * 0.012);
+          g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.25, "rgba(255,70,80,1)"); g.addColorStop(1, "rgba(255,40,60,0)");
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(u.x * W, u.y * H, W * 0.012, 0, Math.PI * 2); ctx.fill();
+        }
       });
       if(algum) requestAnimationFrame(animaLaser); else rodando = false;
     }
@@ -119,11 +130,15 @@
     function pos(p, e){ const r = p.f.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
     function bbox(list){ let a = [1e9, 1e9, -1e9, -1e9]; list.forEach(s => s.p.forEach(([x, y]) => { a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; })); return a; }
     function caixaSel(ctx, W, H){
-      if(!sel.ids.length && !sel.ret) return;
-      const b = sel.ret || sel.b;
+      if(sel.laco){ // desenhando o laço
+        ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "#7a45da"; ctx.lineWidth = 2; ctx.fillStyle = "rgba(122,69,218,.08)";
+        ctx.beginPath(); sel.laco.forEach(([x, y], k) => k ? ctx.lineTo(x * W, y * H) : ctx.moveTo(x * W, y * H)); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); return;
+      }
+      if(!sel.ids.length) return;
+      const b = sel.b;
       ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "#7a45da"; ctx.lineWidth = 2;
       ctx.strokeRect(b[0] * W - 6, b[1] * H - 6, (b[2] - b[0]) * W + 12, (b[3] - b[1]) * H + 12);
-      if(!sel.ret){ ctx.setLineDash([]); ctx.fillStyle = "#fff"; ctx.strokeStyle = "#7a45da";
+      { ctx.setLineDash([]); ctx.fillStyle = "#fff"; ctx.strokeStyle = "#7a45da";
         const hx = b[2] * W + 6, hy = b[3] * H + 6; ctx.beginPath(); ctx.arc(hx, hy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#7a45da"; ctx.font = "bold 13px Poppins"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("⤡", hx, hy + 1); }
       ctx.restore();
@@ -146,6 +161,9 @@
         if(toques.size > 2) return;
         h.setPointerCapture(e.pointerId);
         const [x, y] = pos(p, e);
+        if(e.pointerType === "pen" && (e.buttons & 2 || e.buttons & 32 || e.button === 5 || e.button === 2)){ // botão da S Pen = borracha
+          marca(); arrasto = {apagou: apagaPerto(p.n, x, y), spen: true}; return;
+        }
         if(tool === "pen" || tool === "hl"){
           marca();
           atual = {id: uid(), pg: p.n, t: tool, c: cores[cor], w: tool === "hl" ? ESP.hl : ESP.pen[esp], p: [[x, y]]};
@@ -159,7 +177,7 @@
             if(Math.hypot((x - hx) * W, (y - hy) * H) < 22){ marca(); arrasto = {modo: "esc", x0: x, y0: y, orig: JSON.parse(JSON.stringify(ink[p.n])), b: b.slice()}; return; }
             if(x > b[0] - 0.01 && x < b[2] + 0.01 && y > b[1] - 0.01 && y < b[3] + 0.01){ marca(); arrasto = {modo: "mov", x0: x, y0: y, orig: JSON.parse(JSON.stringify(ink[p.n])), b: b.slice()}; return; }
           }
-          sel = {pg: p.n, ids: [], ret: [x, y, x, y], x0: x, y0: y}; P.forEach(q => desenha(q.n));
+          sel = {pg: p.n, ids: [], laco: [[x, y]]}; P.forEach(q => desenha(q.n));
         }
       });
       h.addEventListener("pointermove", e => {
@@ -175,9 +193,9 @@
           evs.forEach(ev => { const q = pos(p, ev); const u = atual.p[atual.p.length - 1]; if(Math.hypot(q[0] - u[0], q[1] - u[1]) > 0.0008) atual.p.push([+q[0].toFixed(4), +q[1].toFixed(4)]); });
           desenha(p.n);
           const agora = performance.now(); if(!atual.env || agora - atual.env > 60){ atual.env = agora; envia("vivo", atual); }
-        } else if(tool === "eraser" && arrasto){ if(apagaPerto(p.n, x, y)) arrasto.apagou = true; }
+        } else if((tool === "eraser" || (arrasto && arrasto.spen)) && arrasto){ if(apagaPerto(p.n, x, y)) arrasto.apagou = true; }
         else if(tool === "laser" && toques.size === 1){ laserPonto(p.n, x, y); envia("laser", {pg: p.n, x, y}); }
-        else if(tool === "select" && sel && sel.ret){ sel.ret = [Math.min(sel.x0, x), Math.min(sel.y0, y), Math.max(sel.x0, x), Math.max(sel.y0, y)]; desenha(p.n); }
+        else if(tool === "select" && sel && sel.laco){ sel.laco.push([x, y]); desenha(p.n); }
         else if(tool === "select" && arrasto && arrasto.modo){
           const lista = ink[p.n], dx = x - arrasto.x0, dy = y - arrasto.y0, b = arrasto.b;
           lista.forEach((s, k) => {
@@ -193,10 +211,12 @@
       const fim = e => {
         toques.delete(e.pointerId);
         if(atual){ (ink[p.n] = ink[p.n] || []).push({id: atual.id, t: atual.t, c: atual.c, w: atual.w, p: atual.p}); atual = null; desenha(p.n); salva(); }
-        else if(tool === "eraser" && arrasto){ if(arrasto.apagou) salva(); else hist.pop(); arrasto = null; }
-        else if(tool === "select" && sel && sel.ret){
-          const r = sel.ret; sel.ret = null;
-          sel.ids = (ink[p.n] || []).filter(s => s.p.some(([a, c]) => a >= r[0] && a <= r[2] && c >= r[1] && c <= r[3])).map(s => s.id);
+        else if((tool === "eraser" || (arrasto && arrasto.spen)) && arrasto){ if(arrasto.apagou) salva(); else hist.pop(); arrasto = null; }
+        else if(tool === "select" && sel && sel.laco){
+          const L = sel.laco; sel.laco = null;
+          const dentro = (x, y) => { let d = false; for(let i = 0, j = L.length - 1; i < L.length; j = i++){ const [xi, yi] = L[i], [xj, yj] = L[j];
+            if((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-9) + xi) d = !d; } return d; };
+          sel.ids = L.length > 2 ? (ink[p.n] || []).filter(s => s.p.some(([a, c]) => dentro(a, c))).map(s => s.id) : [];
           sel.b = bbox((ink[p.n] || []).filter(s => sel.ids.includes(s.id)));
           if(!sel.ids.length) sel = null;
           desenha(p.n); barraSel();
@@ -212,7 +232,7 @@
       hl:'<path d="M9 15l-4 4h6l1-1"/><path d="M8 14l7-9 5 4-8 8z"/>',
       eraser:'<path d="M7 20h12"/><path d="M5 14l8-8 6 6-6 6H9z"/>',
       laser:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
-      select:'<rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 3"/>',
+      select:'<path d="M7 5c5-3 13-1 12 5-1 5-9 6-12 3-3-3 0-6 3-5" stroke-dasharray="3 3"/><path d="M9 16l-2 5"/>',
       undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
       redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
       trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
@@ -269,7 +289,9 @@
         <div class="sws">${SW.map(c => `<button data-sw="${c}" style="background:${c}"></button>`).join("")}</div>`;
       document.body.appendChild(painel);
       const sv = painel.querySelector(".sv"), hue = painel.querySelector(".hue"), hx = painel.querySelector(".hex");
-      const aplica = hex => { cores[cor] = hex; try{ localStorage.setItem("blooming_ink_cores", JSON.stringify(cores)); }catch(e){} atualiza(); mostraPainel(); };
+      let tCor = null;
+      const aplica = hex => { cores[cor] = hex; try{ localStorage.setItem("blooming_ink_cores", JSON.stringify(cores)); }catch(e){} atualiza(); mostraPainel();
+        clearTimeout(tCor); tCor = setTimeout(() => cfg.salvaCores && cfg.salvaCores(cores), 600); };
       const arr = (cv, fn) => { const go = e => { const r = cv.getBoundingClientRect(); fn(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))); };
         cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); go(e); cv.onpointermove = go; }; cv.onpointerup = () => cv.onpointermove = null; };
       arr(sv, (x, y) => { hsv = [hsv[0], x, 1 - y]; aplica(hsv2hex(...hsv)); });
