@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022222">
+<link rel="stylesheet" href="assets/app.css?v=202612022232">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -31,8 +31,8 @@ details.sub .corpo{padding:14px;display:flex;flex-direction:column;gap:12px}
 select.mini{width:auto;padding:6px 10px;border-radius:10px;font-size:14px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022222"></script>
-<script src="assets/menu.js?v=202612022222"></script>
+<script src="assets/blooming.js?v=202612022232"></script>
+<script src="assets/menu.js?v=202612022232"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Carregando…</p></main>
@@ -82,6 +82,9 @@ function desenhar(){
     <div class="num"><b>${perfis.length}</b><span>cadastros no total</span></div>
     <div class="num"><b>${naoVistos.length}</b><span>testes pra avaliar</span></div>
   </div>
+  <div class="card" style="flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 20px">
+    <div style="flex:1;min-width:220px"><b>Vozes humanizadas</b><br><span class="muted" style="font-size:14px" id="vozinfo">Toque pra gerar as que faltam (o Google libera algumas por dia).</span></div>
+    <button class="btn" id="gerarvoz">Gerar vozes que faltam</button></div>
   <input type="text" class="busca" id="busca" placeholder="Buscar por nome, e-mail ou WhatsApp" value="${esc(busca)}">
 
   <section class="card">
@@ -140,6 +143,20 @@ function desenhar(){
     const box = d.querySelector("[data-spk]"); if(!d.open || !box || box.dataset.ok) return;
     box.dataset.ok = 1; box.innerHTML = await B.speakingHtml(subs.find(y => y.id === box.dataset.spk)) || `<p class="muted">Sem respostas.</p>`;
   }));
+  document.getElementById("gerarvoz").onclick = async ev => {
+    const b = ev.currentTarget, info = document.getElementById("vozinfo");
+    b.setAttribute("disabled", ""); info.textContent = "Gerando… pode levar uns minutos.";
+    let r = {};
+    for(let i = 0; i < 8; i++){
+      try{ r = await fetch("https://ubsrqbxfftdconklgfve.supabase.co/functions/v1/gerar-voz", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({limite:2})}).then(x => x.json()); }catch(e){ break; }
+      info.textContent = `${r.prontos} de ${r.total} vozes prontas.`;
+      if(!r.faltam || r.erro) break;
+      await new Promise(res => setTimeout(res, 35000));
+    }
+    if(r.faltam === 0) info.textContent = `Todas as ${r.total} vozes estão prontas.`;
+    else if(r.erro) info.textContent = `${r.prontos} de ${r.total} prontas. O limite grátis de hoje acabou, tente de novo amanhã.`;
+    b.removeAttribute("disabled");
+  };
   const bx = document.getElementById("busca");
   bx.oninput = () => { busca = bx.value.trim().toLowerCase(); const pos = bx.selectionStart; desenhar(); const n = document.getElementById("busca"); n.focus(); n.setSelectionRange(pos, pos); };
 
