@@ -91,7 +91,13 @@
       const ctx = p.c.getContext("2d"), W = p.c.width, H = p.c.height;
       ctx.clearRect(0, 0, W, H);
       (outro[n] || []).forEach(s => nota(ctx, s, W, H));
-      (ink[n] || []).forEach(s => nota(ctx, s, W, H));
+      const escolhidos = sel && !sel.laco && sel.pg === n ? sel.ids : [];
+      (ink[n] || []).forEach(s => {
+        if(s.t !== "txt" && escolhidos.includes(s.id)){ const d = window.devicePixelRatio || 1;
+          traco(ctx, Object.assign({}, s, {t: "pen", c: "#2f8fd6", w: s.w + 7 * d / W}), W, H);
+          traco(ctx, Object.assign({}, s, {t: "pen", c: "#d4eefc", w: s.w + 3 * d / W}), W, H); }
+        nota(ctx, s, W, H);
+      });
       Object.values(vivos).forEach(s => { if(s.pg === n) traco(ctx, s, W, H); });
       if(atual && atual.pg === n) traco(ctx, atual, W, H);
       if(sel && sel.pg === n) caixaSel(ctx, W, H);
@@ -179,18 +185,20 @@
     function bbox(list){ let a = [1e9, 1e9, -1e9, -1e9];
       list.forEach(s => { const pts = s.t === "txt" ? (caixasTxt[s.id] ? [[caixasTxt[s.id][0], caixasTxt[s.id][1]], [caixasTxt[s.id][2], caixasTxt[s.id][3]]] : [[s.x, s.y]]) : s.p;
         pts.forEach(([x, y]) => { a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; }); }); return a; }
+    const PADS = 8; // folga da caixa em px
+    function cantos(b, W, H){ const px = PADS / W, py = PADS / H; return [[b[0] - px, b[1] - py], [b[2] + px, b[1] - py], [b[2] + px, b[3] + py], [b[0] - px, b[3] + py]]; }
     function caixaSel(ctx, W, H){
-      if(sel.laco){ // desenhando o laço
-        ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "#7a45da"; ctx.lineWidth = 2; ctx.fillStyle = "rgba(122,69,218,.08)";
-        ctx.beginPath(); sel.laco.forEach(([x, y], k) => k ? ctx.lineTo(x * W, y * H) : ctx.moveTo(x * W, y * H)); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); return;
+      const d = window.devicePixelRatio || 1;
+      if(sel.laco){ // laço fininho pontilhado, igual ao Samsung Notes
+        ctx.save(); ctx.setLineDash([2 * d, 4 * d]); ctx.strokeStyle = "#6f6385"; ctx.lineWidth = 1.4 * d;
+        ctx.beginPath(); sel.laco.forEach(([x, y], k) => k ? ctx.lineTo(x * W, y * H) : ctx.moveTo(x * W, y * H)); ctx.stroke(); ctx.restore(); return;
       }
       if(!sel.ids.length) return;
-      const b = sel.b;
-      ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "#7a45da"; ctx.lineWidth = 2;
-      ctx.strokeRect(b[0] * W - 6, b[1] * H - 6, (b[2] - b[0]) * W + 12, (b[3] - b[1]) * H + 12);
-      { ctx.setLineDash([]); ctx.fillStyle = "#fff"; ctx.strokeStyle = "#7a45da";
-        const hx = b[2] * W + 6, hy = b[3] * H + 6; ctx.beginPath(); ctx.arc(hx, hy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#7a45da"; ctx.font = "bold 13px Poppins"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("⤡", hx, hy + 1); }
+      const c = cantos(sel.b, W / d, H / d);
+      ctx.save(); ctx.strokeStyle = "#8a8299"; ctx.lineWidth = 1 * d;
+      ctx.strokeRect(c[0][0] * W, c[0][1] * H, (c[2][0] - c[0][0]) * W, (c[2][1] - c[0][1]) * H);
+      ctx.fillStyle = "#fff";
+      c.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x * W, y * H, 6 * d, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
       ctx.restore();
     }
     function apagaPerto(pg, x, y){
@@ -249,11 +257,12 @@
         else if(tool === "select"){
           if(sel && sel.pg === p.n && sel.ids.length){
             const b = sel.b, W = p.c.width / (window.devicePixelRatio || 1), H = p.c.height / (window.devicePixelRatio || 1);
-            const hx = b[2] + 6 / W, hy = b[3] + 6 / H;
-            if(Math.hypot((x - hx) * W, (y - hy) * H) < 24){ marca(); arrasto = {modo: "esc", x0: x, y0: y, orig: JSON.parse(JSON.stringify(ink[p.n])), b: b.slice()}; return; }
-            if(x > b[0] - 0.01 && x < b[2] + 0.01 && y > b[1] - 0.01 && y < b[3] + 0.01){ marca(); arrasto = {modo: "mov", x0: x, y0: y, orig: JSON.parse(JSON.stringify(ink[p.n])), b: b.slice()}; return; }
+            const c = cantos(b, W, H), k = c.findIndex(([cx, cy]) => Math.hypot((x - cx) * W, (y - cy) * H) < 26);
+            if(k >= 0){ const an = c[(k + 2) % 4]; marca(); escondeMenu();
+              arrasto = {modo: "esc", an, d0: Math.max(8, Math.hypot((x - an[0]) * W, (y - an[1]) * H)), W, H, orig: JSON.parse(JSON.stringify(ink[p.n])), b: b.slice()}; return; }
+            if(x > b[0] - 0.01 && x < b[2] + 0.01 && y > b[1] - 0.01 && y < b[3] + 0.01){ marca(); escondeMenu(); arrasto = {modo: "mov", x0: x, y0: y, orig: JSON.parse(JSON.stringify(ink[p.n])), b: b.slice()}; return; }
           }
-          sel = {pg: p.n, ids: [], laco: [[x, y]]}; P.forEach(q => desenha(q.n));
+          escondeMenu(); sel = {pg: p.n, ids: [], laco: [[x, y]]}; P.forEach(q => desenha(q.n));
         }
       });
       h.addEventListener("pointermove", e => {
@@ -277,18 +286,15 @@
         }
         else if(tool === "select" && sel && sel.laco){ evs.forEach(ev => sel.laco.push(pos(p, ev))); desenha(p.n); }
         else if(tool === "select" && arrasto && arrasto.modo){
-          const lista = ink[p.n], dx = x - arrasto.x0, dy = y - arrasto.y0, b = arrasto.b;
+          const lista = ink[p.n], esc = arrasto.modo === "esc";
+          const dx = esc ? 0 : x - arrasto.x0, dy = esc ? 0 : y - arrasto.y0;
+          const an = arrasto.an, f = esc ? Math.max(0.15, Math.hypot((x - an[0]) * arrasto.W, (y - an[1]) * arrasto.H) / arrasto.d0) : 1;
+          const T = (a, c) => esc ? [+(an[0] + (a - an[0]) * f).toFixed(4), +(an[1] + (c - an[1]) * f).toFixed(4)] : [+(a + dx).toFixed(4), +(c + dy).toFixed(4)];
           lista.forEach((s, k) => {
             if(!sel.ids.includes(s.id)) return;
-            const o = arrasto.orig[k];
-            if(s.t === "txt"){
-              if(arrasto.modo === "mov"){ s.x = +(o.x + dx).toFixed(4); s.y = +(o.y + dy).toFixed(4); }
-              else { const f = Math.max(0.2, ((b[2] - b[0]) + dx) / Math.max(0.01, b[2] - b[0])); s.x = +(b[0] + (o.x - b[0]) * f).toFixed(4); s.y = +(b[1] + (o.y - b[1]) * f).toFixed(4); s.fs = o.fs * f; if(o.w) s.w = o.w * f; if(o.h) s.h = o.h * f; }
-              return;
-            }
-            if(arrasto.modo === "mov") s.p = o.p.map(([a, c]) => [+(a + dx).toFixed(4), +(c + dy).toFixed(4)]);
-            else { const f = Math.max(0.2, ((b[2] - b[0]) + dx) / Math.max(0.01, b[2] - b[0]));
-                   s.p = o.p.map(([a, c]) => [+(b[0] + (a - b[0]) * f).toFixed(4), +(b[1] + (c - b[1]) * f).toFixed(4)]); s.w = o.w * f; }
+            const o = arrasto.orig.find(q => q.id === s.id); if(!o) return;
+            if(s.t === "txt"){ [s.x, s.y] = T(o.x, o.y); if(esc){ s.fs = o.fs * f; if(o.w) s.w = o.w * f; if(o.h) s.h = o.h * f; } return; }
+            s.p = o.p.map(([a, c]) => T(a, c)); if(esc) s.w = o.w * f;
           });
           sel.b = bbox(lista.filter(s => sel.ids.includes(s.id))); desenha(p.n);
         }
@@ -306,8 +312,8 @@
           sel.ids = L.length > 2 ? (ink[p.n] || []).filter(s => s.t === "txt" ? (caixasTxt[s.id] && dentro((caixasTxt[s.id][0] + caixasTxt[s.id][2]) / 2, (caixasTxt[s.id][1] + caixasTxt[s.id][3]) / 2)) : s.p.some(([a, c]) => dentro(a, c))).map(s => s.id) : [];
           sel.b = bbox((ink[p.n] || []).filter(s => sel.ids.includes(s.id)));
           if(!sel.ids.length) sel = null;
-          desenha(p.n); barraSel();
-        } else if(tool === "select" && arrasto && arrasto.modo){ arrasto = null; salva(); }
+          desenha(p.n); mostraMenu();
+        } else if(tool === "select" && arrasto && arrasto.modo){ arrasto = null; salva(); mostraMenu(); }
       };
       h.addEventListener("pointerup", fim); h.addEventListener("pointercancel", fim);
     });
@@ -433,6 +439,38 @@
       L.querySelectorAll("[data-k]").forEach(el => { if(!vistos.has(el.dataset.k)) el.remove(); });
     }
 
+    /* ---------- menuzinho da seleção (como no Samsung Notes) ---------- */
+    let menu = null, clip = null;
+    function escondeMenu(){ if(menu){ menu.remove(); menu = null; } }
+    function mostraMenu(){
+      escondeMenu();
+      if(!(tool === "select" && sel && !sel.laco && sel.ids.length)) return;
+      const p = P[sel.pg], b = sel.b, W = p.f.clientWidth, H = p.f.clientHeight;
+      menu = document.createElement("div"); menu.className = "inksel";
+      menu.innerHTML = `<button data-m="cut">Cut</button><button data-m="copy">Copy</button>${clip ? '<button data-m="paste">Paste</button>' : ""}<button data-m="dup">Duplicate</button><button data-m="cor"><i style="background:${cores[cor]}"></i>Color</button><button data-m="del">Delete</button><button data-m="ok">Done</button>`;
+      p.f.appendChild(menu);
+      const top = b[1] * H - PADS - menu.offsetHeight - 10;
+      menu.style.top = (top < 4 ? b[3] * H + PADS + 10 : top) + "px";
+      menu.style.left = Math.max(4, Math.min(W - menu.offsetWidth - 4, b[0] * W - PADS)) + "px";
+      menu.addEventListener("pointerdown", e => e.stopPropagation());
+      menu.addEventListener("click", e => {
+        const bt = e.target.closest("button"); if(!bt) return; const m = bt.dataset.m, pg = sel.pg, lista = ink[pg] = ink[pg] || [];
+        const escolhidos = lista.filter(q => sel.ids.includes(q.id));
+        const copia = (desloca) => escolhidos.map(q => { const c = JSON.parse(JSON.stringify(q)); c.id = uid();
+          if(c.t === "txt"){ c.x += desloca; c.y += desloca; } else c.p = c.p.map(([a, b_]) => [+(a + desloca).toFixed(4), +(b_ + desloca).toFixed(4)]); return c; });
+        if(m === "copy"){ clip = JSON.parse(JSON.stringify(escolhidos)); mostraMenu(); return; }
+        if(m === "ok"){ sel = null; escondeMenu(); desenha(pg); return; }
+        marca();
+        if(m === "cut" || m === "del"){ if(m === "cut") clip = JSON.parse(JSON.stringify(escolhidos)); ink[pg] = lista.filter(q => !sel.ids.includes(q.id)); sel = null; escondeMenu(); }
+        if(m === "dup"){ const n_ = copia(0.025); lista.push(...n_); sel.ids = n_.map(q => q.id); sel.b = bbox(n_); }
+        if(m === "paste" && clip){ const n_ = clip.map(q => { const c = JSON.parse(JSON.stringify(q)); c.id = uid();
+            if(c.t === "txt"){ c.x += 0.03; c.y += 0.03; } else c.p = c.p.map(([a, b_]) => [+(a + 0.03).toFixed(4), +(b_ + 0.03).toFixed(4)]); return c; });
+          lista.push(...n_); sel.ids = n_.map(q => q.id); sel.b = bbox(n_); }
+        if(m === "cor") escolhidos.forEach(q => { q.c = cores[cor]; });
+        desenha(pg); salva(); if(sel) mostraMenu();
+      });
+    }
+
     /* ---------- barra de ferramentas ---------- */
     const I = {
       none:'<path d="M5 3l14 8-6 1.5L10 19z"/>',
@@ -455,12 +493,12 @@
       <span class="cores">${cores.map((c, k) => `<button data-cor="${k}" style="--c:${c}"></button>`).join("")}</span>
       <label class="alfa" title="Highlighter transparency"><span>Opacity</span><input type="range" min="10" max="80" step="5"><b></b></label>
       <button class="edit" data-a="pick" title="Choose this color">Edit color</button></div>
-      <div class="linhasel" hidden><span>Selection</span><button data-a="del">${svg(I.trash)} Delete</button><button data-a="unsel">Done</button></div>`;
+`;
     document.body.appendChild(bar);
 
     bar.querySelector(".alfa input").addEventListener("input", e => { alfa = +e.target.value / 100; try{ localStorage.setItem("blooming_ink_alfa", alfa); }catch(_){} atualiza(); });
-    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v8</span>');
-    function barraSel(){ bar.querySelector(".linhasel").hidden = !(tool === "select" && sel && sel.ids.length); }
+    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v9</span>');
+    function barraSel(){ if(!(tool === "select" && sel && sel.ids.length)) escondeMenu(); }
     function atualiza(){
       bar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === tool));
       bar.querySelector(".linha2").hidden = !(tool === "pen" || tool === "hl" || tool === "txt");
