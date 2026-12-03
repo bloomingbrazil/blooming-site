@@ -12,63 +12,111 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022037">
+<link rel="stylesheet" href="assets/app.css?v=202612022213">
+<style>
+.boasvindas{background:linear-gradient(135deg,#450FB0 0%,#7A45DA 100%);color:#fff;border-radius:26px;padding:clamp(22px,3.5vw,40px);display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.boasvindas::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+.boasvindas h1{color:#fff;font-size:clamp(26px,4vw,38px)}
+.boasvindas p{color:rgba(255,255,255,.88);max-width:60ch}
+.pilula{align-self:flex-start;background:rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:99px}
+.boasvindas .btn{border-color:#fff;color:#fff}
+.boasvindas .btn.cheio{background:#fff;color:#450FB0}
+.boasvindas .btn[disabled]{opacity:.6}
+.secao{display:flex;flex-direction:column;gap:14px}
+.secao-topo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.secao-topo h2{font-size:clamp(20px,2.6vw,26px)}
+.secao-topo .acao{margin-left:auto;font-size:14px;font-weight:600;color:var(--mute);background:none;border:0;cursor:pointer;font-family:inherit;text-decoration:underline}
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.passo{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.passo:hover{border-color:var(--roxo);transform:translateY(-2px)}
+.passo .num{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--soft);color:var(--roxo)}
+.passo.ok .num{background:var(--ok);color:#fff}
+.passo b{display:block;color:var(--roxo);font-size:16px;margin-bottom:2px}
+.passo span{font-size:14px;color:var(--mute)}
+.barrinha{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.barrinha i{display:block;height:100%;background:var(--roxo);border-radius:99px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.mod{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px;color:var(--ink);min-height:150px}
+.mod .ic{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--roxo);display:grid;place-items:center}
+.mod b{color:var(--ink);font-size:16px}
+.mod span{font-size:13.5px;color:var(--mute);line-height:1.45}
+.mod .breve{margin-top:auto;align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:var(--bg);padding:3px 10px;border-radius:99px}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022037"></script>
-<script src="assets/menu.js?v=202612022037"></script>
+<script src="assets/blooming.js?v=202612022213"></script>
+<script src="assets/menu.js?v=202612022213"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Carregando…</p></main>
 <script>
+const S_ = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC = {
+  workbook:S_('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6M9 11h6"/>'),
+  conteudo:S_('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.5 8z"/>'),
+  trilha:S_('<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>'),
+  vocab:S_('<path d="M3 19l5-14 5 14"/><path d="M5 14h6"/><path d="M15 13a3 3 0 1 1 6 0v6"/><path d="M21 16h-3a3 3 0 1 0 0 3"/>'),
+  flash:S_('<rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/>'),
+  jogo:S_('<rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18" cy="13.5" r=".8"/>'),
+  video:S_('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>'),
+  conversa:S_('<path d="M4 5h16v11H9l-5 4z"/>')
+};
 (async () => {
   B.header({here:"area"});
   const s = await B.requireLogin(); if(!s) return;
   const tela = document.getElementById("tela");
   const p = await B.profile();
-  if(!p){ tela.innerHTML = `<div class="card"><h2>Ops!</h2><p>Não achamos o seu cadastro. Saia e entre de novo, ou chame a gente no <a href="${B.zap("Oi! Tive um problema pra entrar na minha área da Blooming.")}">WhatsApp</a>.</p></div>`; return; }
+  if(!p){ tela.innerHTML = `<div class="card"><h2>Não achamos o seu cadastro.</h2><p>Saia e entre de novo, ou fale com a gente no <a href="${B.zap("Oi! Tive um problema pra entrar na minha área da Blooming.")}">WhatsApp</a>.</p></div>`; return; }
   const a = B.access(p);
   const nome = B.esc((p.full_name || "").split(" ")[0] || "");
-
-  const { data: subs } = await B.sb.from("intake_submissions").select("kind, created_at").eq("profile_id", p.id);
+  const { data: subs } = await B.sb.from("intake_submissions").select("kind").eq("profile_id", p.id);
   const fez = k => (subs || []).some(x => x.kind === k);
 
-  let status = "";
-  if(a.kind === "admin") status = `<div class="card"><span class="tag ok">Conta da equipe</span><h2>Oi, ${nome}!</h2><p>Você tem acesso a tudo. Os cadastros e testes dos alunos estão no painel.</p><div class="nav"><a class="btn cheio" href="painel.html">Abrir o painel</a></div></div>`;
-  else if(a.kind === "student") status = `<div class="card"><span class="tag ok">Aluno(a) Blooming</span><h2>Oi, ${nome}! Bora estudar?</h2><p class="muted">Aqui ficam as suas aulas, o seu workbook e as atividades que o seu professor separou pra você.</p><div class="nav"><button class="btn cheio" disabled>Entrar na aula · em breve</button></div></div>`;
-  else if(a.kind === "trial") status = `<div class="card"><span class="tag">Teste grátis</span><h2>Oi, ${nome}! Faltam ${a.days} ${a.days === 1 ? "dia" : "dias"} do seu acesso grátis.</h2><p class="muted">Aproveita pra explorar. Se quiser ter aulas com a gente e acesso sem prazo, é só pedir.</p><div class="nav"><button class="btn cheio" id="virar">Quero ser aluno(a)</button><a class="btn" href="${B.zap()}" target="_blank" rel="noopener">Falar no WhatsApp</a></div><p class="msg" id="msg" role="status"></p></div>`;
-  else if(a.kind === "pending") status = `<div class="card"><span class="tag alerta">Esperando aprovação</span><h2>Oi, ${nome}! Recebemos o seu cadastro.</h2><p>Assim que a equipe aprovar, o seu acesso fica completo e sem prazo. Enquanto isso, faça o teste de nível e o Getting to know you aqui embaixo: eles são o primeiro passo pra montar o seu material.</p></div>`;
-  else if(a.kind === "blocked") status = `<div class="card"><span class="tag erro">Acesso pausado</span><h2>Oi, ${nome}.</h2><p>O seu acesso está pausado. Fala com a gente no <a href="${B.zap("Oi! Meu acesso à Blooming está pausado, pode me ajudar?")}">WhatsApp</a> que a gente resolve.</p></div>`;
-  else status = `<div class="card"><span class="tag erro">Acesso grátis encerrado</span><h2>Oi, ${nome}! Os seus 3 dias grátis acabaram.</h2><p>Gostou? Com as aulas da Blooming você tem acesso a tudo, sem prazo, e um material feito só pra você. Chama a gente pra conversar.</p><div class="nav"><a class="btn cheio" href="${B.zap("Oi! Fiz o teste grátis da plataforma Blooming e quero saber das aulas")}" target="_blank" rel="noopener">Quero ter aulas</a></div></div>`;
+  let pil = "", txt = "", botoes = "";
+  if(a.kind === "admin"){ pil = "Equipe Blooming"; txt = "Você tem acesso a tudo. Os cadastros, testes e o uso dos alunos estão no painel."; botoes = `<a class="btn cheio" href="painel.html">Abrir o painel</a>`; }
+  else if(a.kind === "student"){ pil = "Aluno(a) Blooming" + (p.level ? " · " + p.level : ""); txt = "Aqui ficam as suas aulas, o seu workbook e as atividades que o seu professor separou pra você."; botoes = `<button class="btn cheio" disabled>Entrar na aula · em breve</button>`; }
+  else if(a.kind === "trial"){ pil = `Teste grátis · ${a.days} ${a.days === 1 ? "dia" : "dias"}`; txt = "Aproveite pra explorar. Se quiser ter aulas com a gente e acesso sem prazo, é só pedir."; botoes = `<button class="btn cheio" id="virar">Quero ser aluno(a)</button><a class="btn" href="${B.zap()}" target="_blank" rel="noopener">Falar no WhatsApp</a>`; }
+  else if(a.kind === "pending"){ pil = "Esperando aprovação"; txt = "Recebemos o seu cadastro. Assim que a equipe aprovar, o seu acesso fica completo e sem prazo."; }
+  else if(a.kind === "blocked"){ pil = "Acesso pausado"; txt = "O seu acesso está pausado. Fale com a gente que a gente resolve."; botoes = `<a class="btn cheio" href="${B.zap("Oi! Meu acesso à Blooming está pausado, pode me ajudar?")}" target="_blank" rel="noopener">Falar no WhatsApp</a>`; }
+  else { pil = "Acesso grátis encerrado"; txt = "Gostou? Com as aulas da Blooming você tem acesso a tudo, sem prazo, e um material feito só pra você."; botoes = `<a class="btn cheio" href="${B.zap("Oi! Fiz o teste grátis da plataforma Blooming e quero saber das aulas")}" target="_blank" rel="noopener">Quero ter aulas</a>`; }
+  const topo = `<section class="boasvindas"><span class="pilula">${pil}</span><h1>Oi, ${nome}!</h1><p>${txt}</p>${botoes ? `<div class="nav">${botoes}</div>` : ""}<p class="msg" id="msg" role="status"></p></section>`;
 
-  const ok = t => `<span class="tag ok">${t}</span>`;
-  const breve = `<span class="tag">Em breve</span>`;
-  const primeiros = `
-    <h2 style="margin-top:8px">Primeiros passos</h2>
-    <div class="grade">
-      <a class="tile" href="teste.html">${fez("level_test") ? ok("Feito") : `<span class="tag">20 a 35 min</span>`}<b>Teste de nível</b><span class="muted">Gramática, leitura, listening e escrita. Fica mais difícil conforme você acerta.</span></a>
-      <a class="tile" href="conhecer.html">${fez("getting_to_know_you") ? ok("Feito") : `<span class="tag">5 min</span>`}<b>Getting to know you</b><span class="muted">Conta um pouco de você pra gente deixar as aulas com a sua cara.</span></a>
-      <a class="tile" href="speaking.html">${fez("speaking_test") ? ok("Feito") : `<span class="tag">15 min</span>`}<b>Speaking test</b><span class="muted">Você ouve as perguntas e responde falando.</span></a>
-    </div>`;
-  const conteudos = a.full ? `
-    <h2 style="margin-top:8px">Pra praticar</h2>
-    <div class="grade">
-      ${a.kind === "student" || a.kind === "admin" ? `<div class="tile off">${breve}<b>Meu workbook</b><span class="muted">O seu material personalizado.</span></div>` : ""}
-      <div class="tile off">${breve}<b>Conteúdos por nível</b><span class="muted">Explicação completa de cada tema, do A1 ao C1.</span></div>
-      <div class="tile off">${breve}<b>Trilhas de lições</b><span class="muted">Passo a passo com exercícios.</span></div>
-      <div class="tile off">${breve}<b>Flashcards</b><span class="muted">Revisão inteligente de vocabulário.</span></div>
-      <div class="tile off">${breve}<b>Jogos</b><span class="muted">Pra treinar brincando.</span></div>
-      <div class="tile off">${breve}<b>Vídeos com perguntas</b><span class="muted">Listening com cenas do dia a dia.</span></div>
-      <div class="tile off">${breve}<b>Conversação com IA</b><span class="muted">Pratique falando, quando quiser.</span></div>
-    </div>` : "";
+  const passos = [
+    {k:"level_test", href:"teste.html", t:"Teste de nível", d:"Gramática, leitura, listening e escrita."},
+    {k:"speaking_test", href:"speaking.html", t:"Speaking test", d:"Você ouve as perguntas e responde falando."},
+    {k:"getting_to_know_you", href:"conhecer.html", t:"Getting to know you", d:"Conta um pouco de você pra gente."}];
+  const feitos = passos.filter(x => fez(x.k)).length;
+  const mostrar = a.kind !== "admin" && !p.primeiros_passos_ok && feitos < passos.length;
+  const prim = mostrar ? `<section class="secao">
+    <div class="secao-topo"><h2>Primeiros passos</h2><span class="muted" style="font-size:14px">${feitos} de ${passos.length}</span><button class="acao" id="jafiz">Já fiz esses testes antes</button></div>
+    <div class="barrinha"><i style="width:${feitos / passos.length * 100}%"></i></div>
+    <div class="passos">${passos.map((x, k) => `<a class="passo ${fez(x.k) ? "ok" : ""}" href="${x.href}"><span class="num">${fez(x.k) ? "✓" : k + 1}</span><div><b>${x.t}</b><span>${fez(x.k) ? "Feito. Toque pra ver de novo." : x.d}</span></div></a>`).join("")}</div>
+  </section>` : "";
 
-  tela.innerHTML = status + primeiros + conteudos;
+  const mods = [
+    a.kind === "student" || a.kind === "admin" ? ["workbook","Meu workbook","O seu material personalizado, com as anotações do professor."] : null,
+    ["conteudo","Conteúdos","Explicação completa de cada tema, do A1 ao C1."],
+    ["trilha","Trilhas de lições","Passo a passo com exercícios."],
+    ["vocab","Vocabulary","Palavras por tema e por nível."],
+    ["flash","Flashcards","Revisão inteligente de vocabulário."],
+    ["jogo","Jogos","Pra treinar brincando."],
+    ["video","Vídeos com perguntas","Listening com cenas do dia a dia."],
+    ["conversa","Conversação com IA","Pratique falando, quando quiser."]].filter(Boolean);
+  const plataforma = a.full ? `<section class="secao"><div class="secao-topo"><h2>Pra praticar</h2></div>
+    <div class="mods">${mods.map(m => `<div class="mod"><span class="ic">${IC[m[0]]}</span><b>${m[1]}</b><span>${m[2]}</span><span class="breve">Em breve</span></div>`).join("")}</div></section>` : "";
 
+  tela.innerHTML = topo + prim + plataforma;
+
+  const jf = document.getElementById("jafiz");
+  if(jf) jf.onclick = async () => {
+    if(!confirm("Marcar os primeiros passos como feitos? Eles saem da sua área, mas continuam no menu › Testes.")) return;
+    const { error } = await B.sb.from("profiles").update({ primeiros_passos_ok: true }).eq("id", p.id);
+    if(!error) location.reload();
+  };
   const virar = document.getElementById("virar");
   if(virar) virar.onclick = async () => {
     virar.setAttribute("disabled", "");
     const { error } = await B.sb.from("profiles").update({ wants_to_be_student: true }).eq("id", p.id);
-    const m = document.getElementById("msg");
-    if(error){ virar.removeAttribute("disabled"); m.className = "msg erro"; m.textContent = "Não deu certo agora. Tente de novo."; return; }
+    if(error){ virar.removeAttribute("disabled"); document.getElementById("msg").textContent = "Não deu certo agora. Tente de novo."; return; }
     location.reload();
   };
 })();
