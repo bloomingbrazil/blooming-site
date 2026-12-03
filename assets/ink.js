@@ -130,25 +130,25 @@
           }
           sm.push(tr[tr.length - 1]);
           // brilho por baixo
-          ctx.save(); ctx.shadowColor = "rgba(181,123,240,.85)"; ctx.shadowBlur = W * 0.012;
+          ctx.save(); ctx.shadowColor = "rgba(236,150,230,.8)"; ctx.shadowBlur = W * 0.005;
           for(let k = 1; k < sm.length; k++){
             const vida = Math.max(0, 1 - (agora - sm[k].t) / VIDA);
-            ctx.strokeStyle = "rgb(181,123,240)"; ctx.lineWidth = Math.max(0.5, W * 0.0055 * vida);
+            ctx.strokeStyle = "rgb(230,150,236)"; ctx.lineWidth = Math.max(0.4, W * 0.0024 * vida);
             ctx.beginPath(); ctx.moveTo(sm[k - 1].x * W, sm[k - 1].y * H); ctx.lineTo(sm[k].x * W, sm[k].y * H); ctx.stroke();
           }
           ctx.restore();
           // miolo claro
           for(let k = 1; k < sm.length; k++){
             const vida = Math.max(0, 1 - (agora - sm[k].t) / VIDA);
-            ctx.strokeStyle = "rgb(244,238,252)"; ctx.lineWidth = Math.max(0.3, W * 0.0018 * vida);
+            ctx.strokeStyle = "rgb(255,240,252)"; ctx.lineWidth = Math.max(0.25, W * 0.0008 * vida);
             ctx.beginPath(); ctx.moveTo(sm[k - 1].x * W, sm[k - 1].y * H); ctx.lineTo(sm[k].x * W, sm[k].y * H); ctx.stroke();
           }
         });
         const u = pts[pts.length - 1];
         if(agora - u.t < 250){
-          const g = ctx.createRadialGradient(u.x * W, u.y * H, 0, u.x * W, u.y * H, W * 0.011);
-          g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.3, "rgba(181,123,240,1)"); g.addColorStop(1, "rgba(122,69,218,0)");
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(u.x * W, u.y * H, W * 0.011, 0, Math.PI * 2); ctx.fill();
+          const g = ctx.createRadialGradient(u.x * W, u.y * H, 0, u.x * W, u.y * H, W * 0.006);
+          g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.35, "rgba(230,150,236,1)"); g.addColorStop(1, "rgba(230,150,236,0)");
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(u.x * W, u.y * H, W * 0.006, 0, Math.PI * 2); ctx.fill();
         }
       });
       if(algum) requestAnimationFrame(animaLaser); else rodando = false;
@@ -497,7 +497,7 @@
     document.body.appendChild(bar);
 
     bar.querySelector(".alfa input").addEventListener("input", e => { alfa = +e.target.value / 100; try{ localStorage.setItem("blooming_ink_alfa", alfa); }catch(_){} atualiza(); });
-    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v10</span>');
+    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v11</span>');
     function barraSel(){ if(!(tool === "select" && sel && sel.ids.length)) escondeMenu(); }
     function atualiza(){
       bar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === tool));
