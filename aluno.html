@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022356">
+<link rel="stylesheet" href="assets/app.css?v=202612030008">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -41,8 +41,8 @@
 .mod small{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022356"></script>
-<script src="assets/menu.js?v=202612022356"></script>
+<script src="assets/blooming.js?v=202612030008"></script>
+<script src="assets/menu.js?v=202612030008"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -84,7 +84,7 @@ function barras(lista, total){
     ({ data: p } = await B.sb.from("profiles").select("*").eq("id", q.get("id")).maybeSingle());
     if(p){ const r = await B.sb.from("turma").select("*").eq("profile_id", p.id).maybeSingle(); t = r.data; }
   }
-  if(!t && !p){ tela.innerHTML = `<div class="card"><h2>We couldn't find this student.</h2><div class="nav"><a class="btn" href="painel.html">← Back to dashboard</a></div></div>`; return; }
+  if(!t && !p){ tela.innerHTML = `<div class="card"><h2>We couldn't find this student.</h2><div class="nav"><a class="voltar" href="painel.html">Dashboard</a></div></div>`; return; }
 
   let v = [], subs = [];
   if(p){
@@ -130,9 +130,10 @@ function barras(lista, total){
     ${t ? `<div class="field"><label for="tnome">Name on the button</label><input type="text" id="tnome" value="${esc(t.nome)}"></div>
       <div class="field"><label for="tnivel">Level</label><select id="tnivel"><option value="">No level yet</option>${["A1","A2","B1","B2","C1"].map(n => `<option ${nivel === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>
       <label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="tkids" style="width:auto" ${t.kids ? "checked" : ""}> Kids</label>` : ""}
-    <div class="field"><label for="meet">Student's Meet link</label>
-      <input type="text" id="meet" placeholder="https://meet.google.com/..." value="${esc(meet)}">
-      <span class="muted" style="font-size:13px">Shows up for the student as the "Join class" button.</span></div>
+    <div class="field"><label>Meet links</label>
+      <div id="meets" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button type="button" class="btn ghost" id="maismeet" style="align-self:flex-start;padding:6px 10px">+ Add another link</button>
+      <span class="muted" style="font-size:13px">One link per class time. Each one shows up for the student as a "Join class" button, with the label you write (e.g. Mon 5 pm).</span></div>
     <div class="nav"><button class="btn cheio" id="salva">Save</button><span class="muted" style="font-size:13px" id="salvamsg"></span></div>
   </div>`;
 
@@ -145,17 +146,9 @@ function barras(lista, total){
   const espaco = t ? `<section class="card"><h2>${esc(nome.split(" ")[0])}'s space</h2>
     <p class="muted" style="font-size:14px">Open any area as this student. In class, the workbook will be live: your pen marks show up for the student, everything is saved for them, and you see their answers as they type.</p>
     <div class="mods">${ESPACOS.map(([n, c, d]) => n === "Workbook"
-      ? `<button class="mod" type="button" id="abrewb"><span class="ic" style="--c:${c}">${SVG(d)}</span><b>${n}</b></button>`
+      ? `<a class="mod" href="workbooks.html?t=${t.id}"><span class="ic" style="--c:${c}">${SVG(d)}</span><b>${n}</b></a>`
       : `<button class="mod" type="button" data-soon="${n}"><span class="ic" style="--c:${c}">${SVG(d)}</span><b>${n}</b><small>Soon</small></button>`).join("")}</div>
     <p class="muted" style="font-size:13px" id="soonmsg"></p>
-    <div id="wbbox" hidden style="border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:12px">
-      <h3 style="margin:0">Workbooks</h3>
-      <div id="wblista" class="lista"><p class="muted">Loading…</p></div>
-      <div class="field"><label for="wbtit">Add a workbook (PDF)</label>
-        <input type="text" id="wbtit" placeholder="Title, e.g. Workbook 1 · Units 1 to 10">
-        <input type="file" id="wbfile" accept="application/pdf">
-        <div class="nav"><button class="btn cheio" id="wbsobe">Upload</button><span class="muted" style="font-size:13px" id="wbmsg"></span></div></div>
-    </div>
   </section>` : (p ? `<section class="card"><h2>No student button yet</h2><p class="muted">Approve this person as a student on the dashboard to create their button.</p></section>` : "");
 
   const uso = p ? `
@@ -180,19 +173,36 @@ function barras(lista, total){
     <tbody>${v.slice(0,100).map(x => `<tr><td>${data(x.started_at)}</td><td>${esc(x.area)}</td><td>${esc(x.item || "—")}</td><td>${horas(x.seconds)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nothing yet.</td></tr>`}</tbody></table></div>
   </section>` : "";
 
-  tela.innerHTML = `<div class="nav"><a class="btn ghost" href="painel.html">← Dashboard</a></div>` + cab + ligar + espaco + uso
+  tela.innerHTML = `<a class="voltar" href="painel.html">Dashboard</a>` + cab + ligar + espaco + uso
     + (t ? `<div class="nav"><button class="btn ghost" id="apagat" style="color:#b3261e">Delete this student button</button></div>` : "");
+
+  // links do Meet: um por horário de aula
+  let meets = (t && Array.isArray(t.meets) && t.meets.length) ? t.meets : (meet ? [{label:"", url:meet}] : []);
+  if(!meets.length) meets = [{label:"", url:""}];
+  const boxM = document.getElementById("meets");
+  function desenhaMeets(){
+    boxM.innerHTML = meets.map((m, k) => `<div class="nav" style="flex-wrap:nowrap;gap:8px">
+      <input type="text" data-ml="${k}" placeholder="Label (Mon 5 pm)" value="${esc(m.label || "")}" style="flex:0 0 32%">
+      <input type="text" data-mu="${k}" placeholder="https://meet.google.com/..." value="${esc(m.url || "")}">
+      ${meets.length > 1 ? `<button type="button" class="btn ghost" data-mx="${k}" aria-label="Remove link" style="padding:6px 10px">✕</button>` : ""}</div>`).join("");
+    boxM.querySelectorAll("[data-ml]").forEach(e => e.oninput = () => meets[+e.dataset.ml].label = e.value);
+    boxM.querySelectorAll("[data-mu]").forEach(e => e.oninput = () => meets[+e.dataset.mu].url = e.value.trim());
+    boxM.querySelectorAll("[data-mx]").forEach(e => e.onclick = () => { meets.splice(+e.dataset.mx, 1); desenhaMeets(); });
+  }
+  desenhaMeets();
+  document.getElementById("maismeet").onclick = () => { meets.push({label:"", url:""}); desenhaMeets(); };
 
   const msg = document.getElementById("salvamsg");
   document.getElementById("salva").onclick = async () => {
-    const m = document.getElementById("meet").value.trim();
-    if(m && !/^https:\/\//.test(m)){ msg.textContent = "The Meet link must start with https://"; return; }
+    const lista = meets.filter(x => x.url).map(x => ({label: (x.label || "").trim(), url: x.url}));
+    if(lista.some(x => !/^https:\/\//.test(x.url))){ msg.textContent = "Every Meet link must start with https://"; return; }
+    const m = lista.length ? lista[0].url : "";
     const nv = t ? document.getElementById("tnivel").value || null : (p && p.level) || null;
     let err = null;
     if(t){
       const nm = document.getElementById("tnome").value.trim();
       if(!nm){ msg.textContent = "Write a name for the button."; return; }
-      ({ error: err } = await B.sb.from("turma").update({nome: nm, nivel: nv, meet_url: m || null, kids: document.getElementById("tkids").checked}).eq("id", t.id));
+      ({ error: err } = await B.sb.from("turma").update({nome: nm, nivel: nv, meet_url: m || null, meets: lista, kids: document.getElementById("tkids").checked}).eq("id", t.id));
     }
     if(!err && p) ({ error: err } = await B.sb.from("profiles").update({meet_url: m || null, level: nv}).eq("id", p.id));
     msg.textContent = err ? "Not saved. Please try again." : "Saved!";
@@ -218,43 +228,6 @@ function barras(lista, total){
   };
 
   if(t){
-    const wbbox = document.getElementById("wbbox"), wbmsg = document.getElementById("wbmsg");
-    async function listaWb(){
-      const { data: wbs } = await B.sb.from("workbooks").select("*").eq("turma_id", t.id).order("created_at", {ascending:false});
-      document.getElementById("wblista").innerHTML = (wbs || []).length ? wbs.map(w => `<div class="linha" style="border-bottom:1px solid var(--line);padding-bottom:10px">
-        <div style="flex:1;min-width:180px"><b>${esc(w.title)}</b><br><span class="muted" style="font-size:13px">added ${data(w.created_at)}</span></div>
-        <a class="btn cheio" href="workbook.html?id=${w.id}">Open</a><button class="btn ghost" data-apaga="${w.id}" data-path="${esc(w.path)}">Remove</button></div>`).join("")
-        : `<p class="muted">No workbook yet. Upload the first one below.</p>`;
-      document.querySelectorAll("[data-apaga]").forEach(b => b.onclick = async () => {
-        if(!confirm("Remove this workbook? The student won't see it anymore.")) return;
-        await B.sb.storage.from("workbooks").remove([b.dataset.path]);
-        await B.sb.from("workbooks").delete().eq("id", b.dataset.apaga);
-        listaWb();
-      });
-    }
-    document.getElementById("abrewb").onclick = () => { wbbox.hidden = !wbbox.hidden; if(!wbbox.hidden) listaWb(); };
-    document.getElementById("wbsobe").onclick = async ev => {
-      const bt = ev.currentTarget, f = document.getElementById("wbfile").files[0], tt = document.getElementById("wbtit").value.trim();
-      if(!f){ wbmsg.textContent = "Choose the PDF first."; return; }
-      if(f.type !== "application/pdf"){ wbmsg.textContent = "It needs to be a PDF."; return; }
-      if(f.size > 50 * 1024 * 1024){ wbmsg.textContent = "Max size is 50 MB."; return; }
-      bt.setAttribute("disabled", ""); wbmsg.textContent = "Uploading…";
-      const path = `${t.id}/${Date.now()}.pdf`;
-      const up = await B.sb.storage.from("workbooks").upload(path, f, {contentType:"application/pdf", upsert:false});
-      // se o PDF for um dos workbooks interativos que o Claudinho preparou, liga as caixinhas de resposta
-      let kit = null;
-      try{
-        const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", await f.arrayBuffer()))).map(x => x.toString(16).padStart(2, "0")).join("");
-        const { data: k } = await B.sb.from("workbook_kits").select("id").eq("sha256", hash).maybeSingle();
-        kit = k ? k.id : null;
-      }catch(e){}
-      const ins = up.error ? up : await B.sb.from("workbooks").insert({turma_id: t.id, title: tt || f.name.replace(/\.pdf$/i, ""), path, kit_id: kit});
-      bt.removeAttribute("disabled");
-      if(ins.error){ wbmsg.textContent = "Upload failed. Please try again."; return; }
-      wbmsg.textContent = (p ? "Uploaded! The student can see it now." : "Uploaded! The student will see it once linked.") + (kit ? " Answer boxes are on." : "");
-      document.getElementById("wbfile").value = ""; document.getElementById("wbtit").value = "";
-      listaWb();
-    };
     tela.querySelectorAll("[data-soon]").forEach(b => b.onclick = () => { document.getElementById("soonmsg").textContent = b.dataset.soon + " is coming soon."; });
   }
   tela.querySelectorAll("details").forEach(d => d.addEventListener("toggle", async () => {

@@ -109,3 +109,6 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
 pre.resp{white-space:pre-wrap;font:13px/1.55 Poppins,system-ui,sans-serif;background:var(--soft);border-radius:12px;padding:12px;margin:0;max-height:420px;overflow:auto}
 input[type=file]{font:inherit;font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:14px;padding:10px;background:#fff;width:100%}
 input[type=file]::file-selector-button{font:inherit;font-weight:600;color:var(--roxo);background:var(--soft);border:0;border-radius:99px;padding:8px 16px;margin-right:12px;cursor:pointer}
+.voltar{display:inline-flex;align-items:center;gap:6px;color:var(--roxo);font-weight:600;font-size:15px;text-decoration:none;padding:6px 10px 6px 4px;margin:0 0 -6px -4px;border-radius:99px;width:max-content}
+.voltar:before{content:"";width:9px;height:9px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin:0 2px 0 6px}
+.voltar:hover{background:var(--soft)}

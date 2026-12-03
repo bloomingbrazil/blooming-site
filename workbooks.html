@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#450FB0">
+<meta name="color-scheme" content="only light">
+<title>Workbooks · Blooming Dashboard</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=202612030008">
+<style>
+.resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.num b{display:block;font-size:26px;color:var(--roxo);line-height:1.15}
+.num span{font-size:14px;color:var(--mute)}
+.barras{display:flex;flex-direction:column;gap:10px}
+.barra{display:grid;grid-template-columns:minmax(120px,200px) 1fr auto;gap:12px;align-items:center;font-size:14px}
+.barra .trilho{height:12px;background:var(--soft);border-radius:99px;overflow:hidden}
+.barra .trilho i{display:block;height:100%;background:var(--roxo);border-radius:99px}
+.barra small{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.barra{grid-template-columns:1fr auto}.barra .trilho{grid-column:1/-1;order:3}}
+.dias{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:120px}
+.dia{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.dia i{display:block;width:100%;background:var(--lilas);border-radius:6px 6px 2px 2px;min-height:2px}
+.dia span{font-size:10px;color:var(--mute)}
+.lista{display:flex;flex-direction:column;gap:10px}
+.linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.linha .btn{padding:8px 14px;font-size:14px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 8px}
+.mod{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-decoration:none;color:inherit;background:none;border:0;font:inherit;cursor:pointer;padding:0}
+.mod .ic{--c:#450FB0;width:64px;height:64px;border-radius:50%;color:#fff;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.38),rgba(255,255,255,0) 46%),linear-gradient(160deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000));
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 2px 3px rgba(255,255,255,.35),0 12px 20px -10px var(--c)}
+.mod b{font-size:14px;font-weight:600}
+.mod small{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/blooming.js?v=202612030008"></script>
+<script src="assets/menu.js?v=202612030008"></script>
+</head>
+<body>
+<main class="app largo" id="tela"><p class="muted">Loading…</p></main>
+<script>
+const esc = B.esc, tela = document.getElementById("tela");
+const data = d => new Date(d).toLocaleString("en-GB", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"});
+(async () => {
+  B.header({here:"painel"});
+  const s = await B.requireLogin(); if(!s) return;
+  const me = await B.profile();
+  if(!me || !(me.role === "admin" || me.role === "teacher")){ tela.innerHTML = `<div class="card"><h2>This page is for the Blooming team only.</h2></div>`; return; }
+  const tid = new URLSearchParams(location.search).get("t");
+  const { data: t } = await B.sb.from("turma").select("*").eq("id", tid).maybeSingle();
+  if(!t){ tela.innerHTML = `<a class="voltar" href="painel.html">Dashboard</a><div class="card"><h2>We couldn't find this student.</h2></div>`; return; }
+  const nome1 = esc(t.nome.split(" ")[0]);
+  tela.innerHTML = `<a class="voltar" href="aluno.html?t=${t.id}">${nome1}</a>
+  <h1>${nome1}'s workbooks</h1>
+  <section class="card"><div id="wblista" class="lista"><p class="muted">Loading…</p></div></section>
+  <section class="card"><h2>Add a workbook</h2>
+    <div class="field"><label for="wbtit">Title</label><input type="text" id="wbtit" placeholder="e.g. Workbook 1 · Units 1 to 10"></div>
+    <div class="field"><label for="wbfile">PDF file</label><input type="file" id="wbfile" accept="application/pdf"></div>
+    <div class="nav"><button class="btn cheio" id="wbsobe">Upload</button><span class="muted" style="font-size:13px" id="wbmsg"></span></div>
+  </section>`;
+  const wbmsg = document.getElementById("wbmsg");
+  async function listaWb(){
+    const { data: wbs } = await B.sb.from("workbooks").select("*").eq("turma_id", t.id).order("created_at", {ascending:false});
+    document.getElementById("wblista").innerHTML = (wbs || []).length ? wbs.map(w => `<div class="linha" style="border-bottom:1px solid var(--line);padding-bottom:10px">
+      <div style="flex:1;min-width:180px"><b>${esc(w.title)}</b><br><span class="muted" style="font-size:13px">added ${data(w.created_at)}${w.kit_id ? " · answer boxes on" : ""}</span></div>
+      <a class="btn cheio" href="workbook.html?id=${w.id}">Open</a><button class="btn ghost" data-apaga="${w.id}" data-path="${esc(w.path)}">Remove</button></div>`).join("")
+      : `<p class="muted">No workbook yet. Upload the first one below.</p>`;
+    document.querySelectorAll("[data-apaga]").forEach(b => b.onclick = async () => {
+      if(!confirm("Remove this workbook? The student won't see it anymore, and the answers will be deleted.")) return;
+      await B.sb.storage.from("workbooks").remove([b.dataset.path]);
+      await B.sb.from("workbooks").delete().eq("id", b.dataset.apaga);
+      listaWb();
+    });
+  }
+  listaWb();
+  document.getElementById("wbsobe").onclick = async ev => {
+    const bt = ev.currentTarget, f = document.getElementById("wbfile").files[0], tt = document.getElementById("wbtit").value.trim();
+    if(!f){ wbmsg.textContent = "Choose the PDF first."; return; }
+    if(f.type !== "application/pdf"){ wbmsg.textContent = "It needs to be a PDF."; return; }
+    if(f.size > 50 * 1024 * 1024){ wbmsg.textContent = "Max size is 50 MB."; return; }
+    bt.setAttribute("disabled", ""); wbmsg.textContent = "Uploading…";
+    const path = `${t.id}/${Date.now()}.pdf`;
+    const up = await B.sb.storage.from("workbooks").upload(path, f, {contentType:"application/pdf", upsert:false});
+    // se o PDF for um dos workbooks interativos preparados, liga as caixinhas de resposta
+    let kit = null;
+    try{
+      const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", await f.arrayBuffer()))).map(x => x.toString(16).padStart(2, "0")).join("");
+      const { data: k } = await B.sb.from("workbook_kits").select("id").eq("sha256", hash).maybeSingle();
+      kit = k ? k.id : null;
+    }catch(e){}
+    const ins = up.error ? up : await B.sb.from("workbooks").insert({turma_id: t.id, title: tt || f.name.replace(/\.pdf$/i, ""), path, kit_id: kit});
+    bt.removeAttribute("disabled");
+    if(ins.error){ wbmsg.textContent = "Upload failed. Please try again."; return; }
+    wbmsg.textContent = (t.profile_id ? "Uploaded! The student can see it now." : "Uploaded! The student will see it once linked.") + (kit ? " Answer boxes are on." : "");
+    document.getElementById("wbfile").value = ""; document.getElementById("wbtit").value = "";
+    listaWb();
+  };
+})();
+</script>
+</body>
+</html>
