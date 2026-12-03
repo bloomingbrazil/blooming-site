@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612031105">
+<link rel="stylesheet" href="assets/app.css?v=202612031113">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -28,6 +28,16 @@
 .ov .f:focus{background:rgba(181,123,240,.22);box-shadow:0 0 0 1.5px #b57bf0}
 .ov .f[readonly]{cursor:default}
 .ov .f.x{text-align:center;text-transform:uppercase;padding:0}
+.ov textarea.f.t{resize:none;line-height:var(--lh,24px);padding:calc(var(--lh,24px)*.18) .3em 0;overflow:hidden;background:rgba(181,123,240,.05)}
+.ov .aud{position:absolute;z-index:7;border:0;border-radius:99px;background:transparent;cursor:pointer;padding:0}
+.ov .aud:hover{background:rgba(255,255,255,.18)}
+.ov .aud.tocando{box-shadow:0 0 0 3px rgba(122,69,218,.45);animation:pulsa 1.2s ease-in-out infinite}
+.ov .aud .barra{position:absolute;left:8%;right:8%;bottom:-5px;height:3px;border-radius:3px;background:#e4d9f5;overflow:hidden;display:none}
+.ov .aud.tocando .barra{display:block}
+.ov .aud .barra i{display:block;height:100%;width:0;background:#7a45da}
+@keyframes pulsa{50%{box-shadow:0 0 0 6px rgba(122,69,218,.15)}}
+.ov .hintb{position:absolute;z-index:7;border:0;background:transparent;cursor:pointer;padding:0;border-radius:6px}
+.ov .hintpop{position:absolute;z-index:8;background:#fff;border:1px solid #e4d9f5;border-left:4px solid #b57bf0;border-radius:10px;padding:.5em .8em;font:italic 500 calc(var(--fs)*.9) Poppins,sans-serif;color:#4c1d95;box-shadow:0 12px 24px -12px rgba(69,15,176,.5);max-width:70%}
 .ov .o{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:999px;padding:0}
 .ov .o.on{box-shadow:0 0 0 2px #2f6fd6;background:rgba(47,111,214,.06)}
 .ov .ok{background:rgba(35,120,74,.14)!important}
@@ -183,9 +193,9 @@ main.app{padding-bottom:150px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612031105"></script>
-<script src="assets/menu.js?v=202612031105"></script>
-<script src="assets/ink.js?v=202612031105"></script>
+<script src="assets/blooming.js?v=202612031113"></script>
+<script src="assets/menu.js?v=202612031113"></script>
+<script src="assets/ink.js?v=202612031113"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -243,7 +253,14 @@ function confere(valor, gab){
   if(w.kit_id){
     const { data: kit } = await B.sb.from("workbook_kits").select("layout").eq("id", w.kit_id).maybeSingle();
     if(kit && kit.layout && kit.layout.src) lay = await fetch(kit.layout.src + "?v=5").then(r => r.ok ? r.json() : null).catch(() => null);
-    if(adm){ const { data: k } = await B.sb.from("workbook_kit_keys").select("key").eq("kit_id", w.kit_id).maybeSingle(); gab = (k && k.key) || {}; }
+    if(adm){ const { data: k } = await B.sb.from("workbook_kit_keys").select("key").eq("kit_id", w.kit_id).maybeSingle(); gab = (k && k.key) || {};
+      // gabarito grande: fica cifrado no site; a chave (curta) só a teacher lê no banco
+      if(gab.enc && gab.src){ try{
+        const buf = new Uint8Array(await fetch(gab.src + "?v=1").then(r => r.arrayBuffer()));
+        const chave = await crypto.subtle.importKey("raw", Uint8Array.from(atob(gab.enc), c => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
+        const txt = await crypto.subtle.decrypt({name: "AES-GCM", iv: buf.slice(0, 12)}, chave, buf.slice(12));
+        gab = JSON.parse(new TextDecoder().decode(txt));
+      }catch(e){ gab = {}; } } }
   }
   { const { data: a } = await B.sb.from("workbook_answers").select("*").eq("workbook_id", id).maybeSingle();
     if(a){ resp = a.answers || {}; marks = a.marks || {}; tinta = a.ink || {}; tintaAluno = a.ink_aluno || {}; } }
@@ -265,7 +282,7 @@ function confere(valor, gab){
     box.appendChild(f); folhas.push(f);
   }
   // tamanho da letra acompanha a largura da folha
-  const ro = new ResizeObserver(es => es.forEach(e => e.target.style.setProperty("--fs", (e.contentRect.width * 0.0158) + "px")));
+  const ro = new ResizeObserver(es => es.forEach(e => { e.target.style.setProperty("--fs", (e.contentRect.width * 0.0158) + "px"); e.target.style.setProperty("--lh", (e.contentRect.width * 7.6 / 210) + "px"); }));
   folhas.forEach(f => ro.observe(f));
 
   // desenha só as páginas perto da tela (PDF grande não trava o tablet)
@@ -412,6 +429,12 @@ function confere(valor, gab){
       if(resp[i]) el.classList.add("on");
       if(!adm) el.onclick = () => { itens[k].forEach(j => { if(j !== i){ F[j].el.classList.remove("on"); delete resp[j]; } });
         const on = !el.classList.contains("on"); el.classList.toggle("on", on); if(on) resp[i] = 1; else delete resp[i]; salva(); };
+    } else if(t === "t"){
+      el = document.createElement("textarea"); el.className = "f t"; el.spellcheck = false;
+      el.style.left = pct(x0); el.style.width = pct(x1 - x0); el.style.top = pct(y0); el.style.height = pct(y1 - y0);
+      el.value = resp[i] || "";
+      if(adm) el.readOnly = true;
+      else el.oninput = () => { if(el.value.trim()) resp[i] = el.value; else delete resp[i]; salva(); };
     } else {
       el = document.createElement("input"); el.type = "text"; el.className = "f" + (t === "x" ? " x" : "");
       el.autocomplete = "off"; el.spellcheck = false; el.setAttribute("autocapitalize", "off");
@@ -425,6 +448,36 @@ function confere(valor, gab){
     }
     el.dataset.i = i; ov.appendChild(el);
     F[i] = {d, el, ov};
+  });
+
+  // botão do áudio: toca no AUDIO x.x e o áudio sai (um de cada vez)
+  let somAtual = null;
+  (lay.au || []).forEach(([part, ex, pg, x0, y0, x1, y1, src]) => {
+    const ov = folhas[pg] && folhas[pg].querySelector(".ov"); if(!ov) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "aud"; b.setAttribute("aria-label", "Play audio");
+    b.style.left = pct(x0 - 0.003); b.style.top = pct(y0 - 0.002); b.style.width = pct(x1 - x0 + 0.006); b.style.height = pct(y1 - y0 + 0.004);
+    b.innerHTML = '<span class="barra"><i></i></span>';
+    const a = new Audio(); a.preload = "none"; a.src = src;
+    a.ontimeupdate = () => { b.querySelector(".barra i").style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + "%"; };
+    a.onended = a.onpause = () => b.classList.remove("tocando");
+    a.onplay = () => b.classList.add("tocando");
+    b.onclick = ev => { ev.stopPropagation();
+      if(somAtual && somAtual !== a){ somAtual.pause(); }
+      somAtual = a;
+      if(a.paused){ if(a.ended) a.currentTime = 0; a.play().catch(() => {}); } else a.pause(); };
+    ov.appendChild(b);
+  });
+  // dica: toca no Hint e abre o texto
+  (lay.h || []).forEach(([part, ex, pg, x0, y0, x1, y1, txt]) => {
+    const ov = folhas[pg] && folhas[pg].querySelector(".ov"); if(!ov) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "hintb"; b.setAttribute("aria-label", "Show hint");
+    b.style.left = pct(x0 - 0.004); b.style.top = pct(y0 - 0.003); b.style.width = pct(x1 - x0 + 0.008); b.style.height = pct(y1 - y0 + 0.006);
+    let pop = null;
+    b.onclick = ev => { ev.stopPropagation(); if(pop){ pop.remove(); pop = null; return; }
+      pop = document.createElement("div"); pop.className = "hintpop"; pop.textContent = txt;
+      pop.style.left = pct(x0); pop.style.top = pct(y1 + 0.004); pop.onclick = e2 => { e2.stopPropagation(); pop.remove(); pop = null; };
+      ov.appendChild(pop); };
+    ov.appendChild(b);
   });
 
   // caixinha de letra: toca e escolhe (T/F, R/W, a–e, 1–5…)
