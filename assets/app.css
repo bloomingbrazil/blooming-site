@@ -16,7 +16,14 @@ p{margin:0}a{color:var(--roxo)}
 .topo nav a,.topo nav button{all:unset;cursor:pointer;color:#fff;font-weight:600;font-size:14px;padding:8px 14px;border:2px solid #fff;border-radius:999px;white-space:nowrap}
 .topo nav a:hover,.topo nav button:hover{background:#fff;color:var(--roxo)}
 .topo nav .sem{border-color:transparent}
-@media(max-width:420px){.topo img{height:24px}.topo nav a,.topo nav button{padding:6px 10px;font-size:13px}}
+@media(max-width:640px){
+  .topo .in{gap:8px}
+  .topo .in>a{flex-shrink:1;min-width:0}
+  .topo img{height:24px;max-width:100%}
+  .topo nav{flex-shrink:0}
+  .topo nav .sem{display:none}
+  .topo nav a,.topo nav button{padding:6px 12px;font-size:13px}
+}
 
 .app{max-width:1000px;margin:0 auto;padding:clamp(20px,3vw,40px) clamp(14px,3vw,32px) 56px;display:flex;flex-direction:column;gap:18px}
 .card{padding:clamp(20px,3vw,36px)}

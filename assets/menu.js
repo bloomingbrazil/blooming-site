@@ -39,6 +39,7 @@
   .maberto .mfundo{opacity:1;pointer-events:auto}.maberto .mgaveta{transform:none;visibility:visible}
   .mtopo{background:#450FB0;padding:14px 16px;display:flex;align-items:center;gap:10px}
   .mtopo img{height:26px;width:auto}
+  .msair{all:unset;cursor:pointer;display:block;padding:12px 18px;font-weight:600;color:#450FB0}
   .mfechar{all:unset;cursor:pointer;margin-left:auto;color:#fff;font-size:26px;line-height:1;width:36px;height:36px;display:grid;place-items:center;border-radius:10px}
   .mfechar:hover{background:rgba(255,255,255,.15)}
   .mlista{overflow-y:auto;padding:10px 10px 30px;display:flex;flex-direction:column;gap:2px}
@@ -105,8 +106,13 @@
     // itens só da equipe
     if(window.B && B.profile){
       B.profile().then(p => {
+        const eq = document.getElementById("mequipe");
         if(p && (p.role === "admin" || p.role === "teacher"))
-          document.getElementById("mequipe").innerHTML = `<div class="msep"></div><div class="mrotulo">Equipe</div>${SO_EQUIPE.map(secao).join("")}`;
+          eq.innerHTML = `<div class="msep"></div><div class="mrotulo">Equipe</div>${SO_EQUIPE.map(secao).join("")}`;
+        if(p){
+          eq.insertAdjacentHTML("beforeend", `<div class="msep"></div><button type="button" class="msair">Log out</button>`);
+          eq.querySelector(".msair").onclick = async () => { await B.sb.auth.signOut(); location.href = "index.html"; };
+        }
       }).catch(() => {});
     }
   }

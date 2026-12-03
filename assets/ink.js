@@ -1,6 +1,6 @@
-/* Canetas da teacher em cima do workbook: caneta, marca-texto, borracha de traço,
-   laser com rastro, seleção (mover / aumentar / diminuir só os traços) e 10 cores.
-   Tudo aparece ao vivo pro aluno e fica salvo. */
+/* Canetas em cima do workbook (teacher e aluno): caneta, marca-texto, texto (notinha),
+   borracha de traço, laser com rastro, seleção em forma livre (mover / aumentar / diminuir)
+   e 10 cores. Cada um tem a sua camada; tudo aparece ao vivo pro outro e fica salvo. */
 (function(){
   const PADRAO = ["#2e2a38","#450FB0","#B57BF0","#D6457A","#E5333A","#E58A1F","#F2B705","#1F9D74","#2F6FD6","#ffffff"];
   const ESP = {pen:[0.0016, 0.003, 0.0055], hl:0.02};
@@ -12,7 +12,11 @@
 
   window.Ink = function(cfg){
     const {folhas, adm, id, sb} = cfg;
-    let ink = cfg.ink || {};               // página -> [traços]
+    const eu = adm ? "t" : "s";
+    let ink = cfg.meu || {};               // minha camada: página -> [itens]
+    let outro = cfg.outro || {};           // camada do outro (teacher ↔ aluno)
+    // Com caneta (S Pen) o dedo só rola e dá zoom. Sem caneta (celular), o dedo desenha.
+    let modoCaneta = false; try{ modoCaneta = localStorage.getItem("blooming_tem_caneta") === "1"; }catch(e){}
     const vivos = {};                       // traços chegando ao vivo (aluno)
     const lasers = {};                      // página -> [{x,y,t}]
     let tool = "none", cor = 0, esp = 1, alfa = 0.35;
@@ -21,7 +25,8 @@
     try{ const c = JSON.parse(localStorage.getItem("blooming_ink_cores") || "null"); if(Array.isArray(c) && c.length === 10) cores = c; }catch(e){}
     try{ esp = +localStorage.getItem("blooming_ink_esp") || 1; }catch(e){}
     if(Array.isArray(cfg.coresConta) && cfg.coresConta.length === 10) cores = cfg.coresConta.slice();
-    else if(adm && cfg.salvaCores) cfg.salvaCores(cores);   // primeira vez: leva as cores deste aparelho pra conta
+    else if(adm && cfg.salvaCores) cfg.salvaCores(cores);
+    const caixasTxt = {};                    // id -> [x0,y0,x1,y1] das notinhas (pra tocar / apagar / selecionar)   // primeira vez: leva as cores deste aparelho pra conta
     const hist = [], futuro = [];
     const uid = () => Math.random().toString(36).slice(2, 10);
     let atual = null, sel = null, arrasto = null;
@@ -58,11 +63,35 @@
       if(s.p.length > 1){ const z = s.p[s.p.length - 1]; ctx.lineTo(z[0] * W, z[1] * H); }
       ctx.stroke(); ctx.restore();
     }
+    function linhasTxt(ctx, s, W){
+      const fs = s.fs * W; ctx.font = `500 ${fs}px Poppins, sans-serif`;
+      const max = W * 0.42, out = [];
+      String(s.s || "").split("\n").forEach(par => {
+        let l = ""; par.split(" ").forEach(w => { const t = l ? l + " " + w : w; if(ctx.measureText(t).width > max && l){ out.push(l); l = w; } else l = t; }); out.push(l);
+      });
+      return out;
+    }
+    function nota(ctx, s, W, H){
+      if(s.t !== "txt") return traco(ctx, s, W, H);
+      if(editando && editando.id === s.id) return;
+      const fs = s.fs * W, pad = fs * 0.45, ls = linhasTxt(ctx, s, W);
+      const w = Math.max(...ls.map(l => ctx.measureText(l).width), fs * 2) + pad * 2, h = ls.length * fs * 1.3 + pad * 1.4;
+      const x = s.x * W, y = s.y * H;
+      ctx.save();
+      ctx.fillStyle = "rgba(255,248,196,.96)"; ctx.strokeStyle = "rgba(229,138,31,.55)"; ctx.lineWidth = Math.max(1, W * 0.0012);
+      ctx.shadowColor = "rgba(69,15,176,.18)"; ctx.shadowBlur = fs * 0.6; ctx.shadowOffsetY = fs * 0.15;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, fs * 0.3) : ctx.rect(x, y, w, h); ctx.fill(); ctx.shadowColor = "transparent"; ctx.stroke();
+      ctx.fillStyle = s.c === "#ffffff" ? "#2e2a38" : s.c; ctx.textBaseline = "top";
+      ls.forEach((l, k) => ctx.fillText(l, x + pad, y + pad * 0.8 + k * fs * 1.3));
+      ctx.restore();
+      caixasTxt[s.id] = [s.x, s.y, s.x + w / W, s.y + h / H];
+    }
     function desenha(n){
       const p = P[n]; if(!p) return;
       const ctx = p.c.getContext("2d"), W = p.c.width, H = p.c.height;
       ctx.clearRect(0, 0, W, H);
-      (ink[n] || []).forEach(s => traco(ctx, s, W, H));
+      (outro[n] || []).forEach(s => nota(ctx, s, W, H));
+      (ink[n] || []).forEach(s => nota(ctx, s, W, H));
       Object.values(vivos).forEach(s => { if(s.pg === n) traco(ctx, s, W, H); });
       if(atual && atual.pg === n) traco(ctx, atual, W, H);
       if(sel && sel.pg === n) caixaSel(ctx, W, H);
@@ -119,35 +148,36 @@
     }
     function laserPonto(pg, x, y){ (lasers[pg] = lasers[pg] || []).push({x, y, t: performance.now()}); if(!rodando){ rodando = true; requestAnimationFrame(animaLaser); } }
 
-    /* ---------- ao vivo ---------- */
+    /* ---------- ao vivo (teacher ↔ aluno) ---------- */
     const ch = sb.channel("ink-" + id, {config: {broadcast: {self: false}}});
-    ch.on("broadcast", {event: "laser"}, ({payload}) => { if(adm) return; (payload.pts || [[payload.x, payload.y]]).forEach(q => laserPonto(payload.pg, q[0], q[1])); });
-    ch.on("broadcast", {event: "vivo"}, ({payload}) => { if(adm) return; vivos[payload.id] = payload; desenha(payload.pg); });
+    ch.on("broadcast", {event: "laser"}, ({payload}) => { if(payload.de === eu) return; (payload.pts || []).forEach(q => laserPonto(payload.pg, q[0], q[1])); });
+    ch.on("broadcast", {event: "vivo"}, ({payload}) => { if(payload.de === eu) return; vivos[payload.id] = payload; desenha(payload.pg); });
     ch.on("broadcast", {event: "fim"}, ({payload}) => {
-      if(adm) return; delete vivos[payload.id];
-      if(payload.ink){ ink = payload.ink; P.forEach(p => desenha(p.n)); }
+      if(payload.de === eu) return;
+      Object.keys(vivos).forEach(k => { if(vivos[k].de === payload.de) delete vivos[k]; });
+      if(payload.ink){ outro = payload.ink; P.forEach(p => desenha(p.n)); }
     });
-    ch.subscribe();
     ch.on("broadcast", {event: "pagina"}, ({payload}) => { if(!adm && cfg.onPagina) cfg.onPagina(payload.n); });
-    const envia = (event, payload) => { try{ ch.send({type: "broadcast", event, payload}); }catch(e){} };
+    ch.subscribe();
+    const envia = (event, payload) => { try{ ch.send({type: "broadcast", event, payload: Object.assign({de: eu}, payload)}); }catch(e){} };
 
-    // quando o banco muda (ex.: aluno abriu depois), redesenha
-    function recebe(novo){ if(adm) return; ink = novo || {}; P.forEach(p => desenha(p.n)); }
-
-    if(!adm) return {recebe, envia};
+    // quando o banco muda (ex.: o outro abriu depois), redesenha a camada dele
+    function recebe(row){ if(!row) return; const n_ = adm ? row.ink_aluno : row.ink; if(n_){ outro = n_; P.forEach(p => desenha(p.n)); } }
 
     /* ---------- salvar ---------- */
     let tSalva = null;
     function salva(){
       clearTimeout(tSalva);
-      tSalva = setTimeout(async () => { await sb.from("workbook_answers").upsert({workbook_id: id, ink}, {onConflict: "workbook_id"}); }, 400);
-      envia("fim", {id: "", ink});
+      tSalva = setTimeout(() => { if(cfg.salvar) cfg.salvar(ink); }, 400);
+      envia("fim", {ink});
     }
     function marca(){ hist.push(JSON.stringify(ink)); if(hist.length > 60) hist.shift(); futuro.length = 0; }
 
     /* ---------- desenhar / apagar / laser / selecionar ---------- */
     function pos(p, e){ const r = p.f.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
-    function bbox(list){ let a = [1e9, 1e9, -1e9, -1e9]; list.forEach(s => s.p.forEach(([x, y]) => { a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; })); return a; }
+    function bbox(list){ let a = [1e9, 1e9, -1e9, -1e9];
+      list.forEach(s => { const pts = s.t === "txt" ? (caixasTxt[s.id] ? [[caixasTxt[s.id][0], caixasTxt[s.id][1]], [caixasTxt[s.id][2], caixasTxt[s.id][3]]] : [[s.x, s.y]]) : s.p;
+        pts.forEach(([x, y]) => { a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; }); }); return a; }
     function caixaSel(ctx, W, H){
       if(sel.laco){ // desenhando o laço
         ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "#7a45da"; ctx.lineWidth = 2; ctx.fillStyle = "rgba(122,69,218,.08)";
@@ -164,14 +194,22 @@
     }
     function apagaPerto(pg, x, y){
       const r = 0.012, antes = (ink[pg] || []).length;
-      ink[pg] = (ink[pg] || []).filter(s => !s.p.some(([a, b]) => Math.hypot(a - x, (b - y) * 1.414) < r + s.w / 2));
+      ink[pg] = (ink[pg] || []).filter(s => s.t === "txt" || !s.p.some(([a, b]) => Math.hypot(a - x, (b - y) * 1.414) < r + s.w / 2));
+      ink[pg] = ink[pg].filter(s => { const b = s.t === "txt" && caixasTxt[s.id]; return !(b && x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]); });
       if(ink[pg].length !== antes){ desenha(pg); return true; }
       return false;
     }
 
     // Só a caneta (S Pen) ou o mouse desenham. O dedo continua rolando e dando zoom normalmente,
     // e um toque rápido com o dedo passa pro que está embaixo (letras, campos…).
-    const desenhaCom = e => e.pointerType !== "touch";
+    const desenhaCom = e => e.pointerType !== "touch" || !modoCaneta;
+    let editando = null;
+    function aplicaModo(){ P.forEach(p => p.hit.style.touchAction = modoCaneta ? "pan-x pan-y pinch-zoom" : "none"); }
+    aplicaModo();
+    // primeira vez que uma caneta encosta: liga o modo caneta neste aparelho
+    document.addEventListener("pointerdown", e => { if(e.pointerType === "pen" && !modoCaneta){ modoCaneta = true; try{ localStorage.setItem("blooming_tem_caneta", "1"); }catch(_){} aplicaModo(); } }, true);
+    // dois dedos (sem caneta): rola a página
+    const dedos = new Map();
     let canetaNaTela = false;
     const borrachaSPen = e => e.pointerType === "pen" && ((e.buttons & 2) || (e.buttons & 32) || e.button === 2 || e.button === 5);
     P.forEach(p => {
@@ -181,9 +219,9 @@
       h.addEventListener("touchmove", e => { if(canetaNaTela) e.preventDefault(); }, {passive: false});
       // toque rápido com o dedo: repassa o clique
       let dedo = null;
-      h.addEventListener("pointerdown", e => { if(e.pointerType === "touch") dedo = {x: e.clientX, y: e.clientY, t: performance.now()}; });
+      h.addEventListener("pointerdown", e => { if(e.pointerType === "touch" && modoCaneta) dedo = {x: e.clientX, y: e.clientY, t: performance.now()}; });
       h.addEventListener("pointerup", e => {
-        if(e.pointerType !== "touch" || !dedo) return;
+        if(e.pointerType !== "touch" || !dedo || !modoCaneta) return;
         const ok = Math.hypot(e.clientX - dedo.x, e.clientY - dedo.y) < 10 && performance.now() - dedo.t < 400; dedo = null;
         if(!ok) return;
         document.body.classList.add("inkpassa");
@@ -194,9 +232,15 @@
 
       h.addEventListener("pointerdown", e => {
         if(!desenhaCom(e)) return;
+        if(e.pointerType === "touch"){ dedos.set(e.pointerId, e.clientY);
+          if(dedos.size > 1){ if(atual){ atual = null; hist.pop(); desenha(p.n); } if(sel && sel.laco){ sel = null; desenha(p.n); } arrasto = null; return; } }
         canetaNaTela = true;
         h.setPointerCapture(e.pointerId);
         const [x, y] = pos(p, e);
+        if(tool === "txt"){ // toca na notinha pra editar, ou num lugar vazio pra criar
+          const minha = (ink[p.n] || []).find(s => { const b = s.t === "txt" && caixasTxt[s.id]; return b && x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]; });
+          setTimeout(() => editaTexto(p, minha || null, x, y), 0); canetaNaTela = false; return;
+        }
         if(borrachaSPen(e)){ marca(); arrasto = {apagou: apagaPerto(p.n, x, y), spen: true}; return; }
         if(tool === "pen" || tool === "hl"){
           marca();
@@ -215,6 +259,7 @@
         }
       });
       h.addEventListener("pointermove", e => {
+        if(e.pointerType === "touch" && dedos.size > 1 && dedos.has(e.pointerId)){ const y0 = dedos.get(e.pointerId); window.scrollBy(0, (y0 - e.clientY)); dedos.set(e.pointerId, e.clientY); return; }
         if(!desenhaCom(e) || !canetaNaTela) return;
         const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
         const [x, y] = pos(p, e);
@@ -238,6 +283,11 @@
           lista.forEach((s, k) => {
             if(!sel.ids.includes(s.id)) return;
             const o = arrasto.orig[k];
+            if(s.t === "txt"){
+              if(arrasto.modo === "mov"){ s.x = +(o.x + dx).toFixed(4); s.y = +(o.y + dy).toFixed(4); }
+              else { const f = Math.max(0.2, ((b[2] - b[0]) + dx) / Math.max(0.01, b[2] - b[0])); s.x = +(b[0] + (o.x - b[0]) * f).toFixed(4); s.y = +(b[1] + (o.y - b[1]) * f).toFixed(4); s.fs = o.fs * f; }
+              return;
+            }
             if(arrasto.modo === "mov") s.p = o.p.map(([a, c]) => [+(a + dx).toFixed(4), +(c + dy).toFixed(4)]);
             else { const f = Math.max(0.2, ((b[2] - b[0]) + dx) / Math.max(0.01, b[2] - b[0]));
                    s.p = o.p.map(([a, c]) => [+(b[0] + (a - b[0]) * f).toFixed(4), +(b[1] + (c - b[1]) * f).toFixed(4)]); s.w = o.w * f; }
@@ -246,6 +296,7 @@
         }
       });
       const fim = e => {
+        dedos.delete(e.pointerId);
         if(!desenhaCom(e)) return;
         canetaNaTela = false;
         if(atual){ const s_ = {id: atual.id, t: atual.t, c: atual.c, w: atual.w, p: atual.p}; if(atual.a) s_.a = atual.a; (ink[p.n] = ink[p.n] || []).push(s_); atual = null; desenha(p.n); salva(); }
@@ -254,7 +305,7 @@
           const L = sel.laco; sel.laco = null;
           const dentro = (x, y) => { let d = false; for(let i = 0, j = L.length - 1; i < L.length; j = i++){ const [xi, yi] = L[i], [xj, yj] = L[j];
             if((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-9) + xi) d = !d; } return d; };
-          sel.ids = L.length > 2 ? (ink[p.n] || []).filter(s => s.p.some(([a, c]) => dentro(a, c))).map(s => s.id) : [];
+          sel.ids = L.length > 2 ? (ink[p.n] || []).filter(s => s.t === "txt" ? (caixasTxt[s.id] && dentro((caixasTxt[s.id][0] + caixasTxt[s.id][2]) / 2, (caixasTxt[s.id][1] + caixasTxt[s.id][3]) / 2)) : s.p.some(([a, c]) => dentro(a, c))).map(s => s.id) : [];
           sel.b = bbox((ink[p.n] || []).filter(s => sel.ids.includes(s.id)));
           if(!sel.ids.length) sel = null;
           desenha(p.n); barraSel();
@@ -263,6 +314,31 @@
       h.addEventListener("pointerup", fim); h.addEventListener("pointercancel", fim);
     });
 
+    /* ---------- notinha de texto ---------- */
+    function editaTexto(p, item, x, y){
+      if(editando) return;
+      const W = p.f.clientWidth;
+      const s = item || {id: uid(), t: "txt", x: +x.toFixed(4), y: +y.toFixed(4), s: "", c: cores[cor], fs: 0.022};
+      editando = s; desenha(p.n);
+      const ta = document.createElement("textarea"); ta.className = "inknota"; ta.value = s.s || "";
+      ta.style.left = (s.x * 100) + "%"; ta.style.top = (s.y * 100) + "%"; ta.style.fontSize = (s.fs * W) + "px";
+      ta.style.color = s.c === "#ffffff" ? "#2e2a38" : s.c; ta.placeholder = "Type your note…";
+      p.f.appendChild(ta); setTimeout(() => ta.focus(), 30);
+      const ajustaTa = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; };
+      ta.addEventListener("input", ajustaTa); ajustaTa();
+      ta.addEventListener("keydown", e => { if(e.key === "Escape") ta.blur(); });
+      ta.addEventListener("blur", () => {
+        const txt = ta.value.replace(/\s+$/, ""); ta.remove(); editando = null;
+        const lista = ink[p.n] = ink[p.n] || [];
+        const k = lista.findIndex(q => q.id === s.id);
+        if(txt === (s.s || "") && k >= 0){ desenha(p.n); return; }
+        marca();
+        if(!txt){ if(k >= 0) lista.splice(k, 1); }
+        else { s.s = txt; if(k < 0) lista.push(s); }
+        desenha(p.n); salva();
+      });
+    }
+
     /* ---------- barra de ferramentas ---------- */
     const I = {
       none:'<path d="M5 3l14 8-6 1.5L10 19z"/>',
@@ -270,6 +346,7 @@
       hl:'<path d="M9 15l-4 4h6l1-1"/><path d="M8 14l7-9 5 4-8 8z"/>',
       eraser:'<path d="M7 20h12"/><path d="M5 14l8-8 6 6-6 6H9z"/>',
       laser:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+      txt:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
       select:'<path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20z" stroke-dasharray="2.6 2.6"/>',
       undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
       redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
@@ -278,7 +355,7 @@
     const svg = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const bar = document.createElement("div"); bar.className = "inkbar";
     bar.innerHTML = `<div class="linha1">
-      ${[["none","Normal"],["pen","Pen"],["hl","Highlighter"],["eraser","Eraser"],["laser","Laser"],["select","Select"]].map(([k, n]) => `<button data-tool="${k}" title="${n}">${svg(I[k])}</button>`).join("")}
+      ${[["none","Normal"],["pen","Pen"],["hl","Highlighter"],["txt","Text note"],["eraser","Eraser"],["laser","Laser"],["select","Select"]].map(([k, n]) => `<button data-tool="${k}" title="${n}">${svg(I[k])}</button>`).join("")}
       <span class="sep"></span><button data-a="undo" title="Undo">${svg(I.undo)}</button><button data-a="redo" title="Redo">${svg(I.redo)}</button></div>
       <div class="linha2"><span class="esps">${[0, 1, 2].map(k => `<button data-esp="${k}" title="Thickness"><i style="width:${[5, 9, 14][k]}px;height:${[5, 9, 14][k]}px"></i></button>`).join("")}</span>
       <span class="cores">${cores.map((c, k) => `<button data-cor="${k}" style="--c:${c}"></button>`).join("")}</span>
@@ -288,11 +365,11 @@
     document.body.appendChild(bar);
 
     bar.querySelector(".alfa input").addEventListener("input", e => { alfa = +e.target.value / 100; try{ localStorage.setItem("blooming_ink_alfa", alfa); }catch(_){} atualiza(); });
-    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v5</span>');
+    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v6</span>');
     function barraSel(){ bar.querySelector(".linhasel").hidden = !(tool === "select" && sel && sel.ids.length); }
     function atualiza(){
       bar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === tool));
-      bar.querySelector(".linha2").hidden = !(tool === "pen" || tool === "hl");
+      bar.querySelector(".linha2").hidden = !(tool === "pen" || tool === "hl" || tool === "txt");
       bar.querySelector(".esps").hidden = tool !== "pen";
       bar.querySelector(".alfa").hidden = tool !== "hl";
       bar.querySelector(".alfa input").value = Math.round(alfa * 100); bar.querySelector(".alfa b").textContent = Math.round(alfa * 100) + "%";
@@ -360,6 +437,6 @@
     function fechaPainel(){ if(painel){ painel.remove(); painel = null; } }
 
     atualiza();
-    return {recebe: () => {}, envia};
+    return {recebe, envia};
   };
 })();

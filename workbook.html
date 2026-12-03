@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if(location.protocol==="http:"&&/bloomingbrazil\.com\.br$/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
@@ -13,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612030924">
+<link rel="stylesheet" href="assets/app.css?v=202612030935">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -82,6 +83,7 @@ body.inkativo .folha .inkhit{display:block}
 .inkbar .alfa{display:flex;align-items:center;gap:8px;font:600 12px Poppins,sans-serif;color:#4c1d95;margin:0 6px;padding-left:8px;border-left:1px solid #e4d9f5}
 .inkbar .alfa input{width:110px;accent-color:#7a45da}
 .inkbar .alfa b{font-weight:600;min-width:34px}
+.folha textarea.inknota{position:absolute;z-index:12;min-width:9em;max-width:42%;border:1.5px solid #e58a1f;border-radius:6px;background:#fff8c4;font-family:Poppins,sans-serif;font-weight:500;line-height:1.3;padding:.35em .45em;resize:none;overflow:hidden;box-shadow:0 8px 18px -8px rgba(69,15,176,.4);outline:none}
 .inkbar .ver{position:absolute;right:10px;top:-18px;font:500 10px Poppins,sans-serif;color:#9a90ad}
 .inkbar .linhasel{font:600 13px Poppins,sans-serif;color:#4c1d95;gap:8px}
 .inkbar .linhasel button{display:flex;gap:4px;align-items:center;background:#ede6f8;padding:0 12px}
@@ -95,6 +97,18 @@ body.inkativo .folha .inkhit{display:block}
 .inkpainel .sws{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .inkpainel .sws button{height:30px;border-radius:8px;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);cursor:pointer}
 main.app{padding-bottom:150px}
+@media (max-width:640px){
+  .inkbar{left:6px;right:6px;transform:none;bottom:8px;padding:4px;border-radius:14px}
+  .inkbar button{min-width:36px;height:36px;padding:0 4px}
+  .inkbar [data-cor]{min-width:24px;width:24px;height:24px}
+  .inkbar .cores{gap:4px;flex-wrap:wrap;justify-content:center}
+  .inkbar .alfa input{width:80px}
+  .lados .lado{width:38px;height:38px;top:auto;bottom:130px}
+  .pagnav{gap:8px}
+  .wbcab{gap:6px}
+  .wbcab h1{font-size:20px}
+  .estado{font-size:12px}
+}
 .livro{position:relative;perspective:2600px;display:block!important}
 .livro .folha{display:none;margin:0 auto}
 .livro .folha.atual{display:block}
@@ -121,9 +135,9 @@ main.app{padding-bottom:150px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612030924"></script>
-<script src="assets/menu.js?v=202612030924"></script>
-<script src="assets/ink.js?v=202612030924"></script>
+<script src="assets/blooming.js?v=202612030935"></script>
+<script src="assets/menu.js?v=202612030935"></script>
+<script src="assets/ink.js?v=202612030935"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -177,14 +191,14 @@ function confere(valor, gab){
   const info = document.getElementById("info");
 
   // mapa dos campos + respostas + gabarito (só equipe)
-  let lay = null, gab = {}, resp = {}, marks = {}, tinta = {};
+  let lay = null, gab = {}, resp = {}, marks = {}, tinta = {}, tintaAluno = {};
   if(w.kit_id){
     const { data: kit } = await B.sb.from("workbook_kits").select("layout").eq("id", w.kit_id).maybeSingle();
     if(kit && kit.layout && kit.layout.src) lay = await fetch(kit.layout.src + "?v=5").then(r => r.ok ? r.json() : null).catch(() => null);
     if(adm){ const { data: k } = await B.sb.from("workbook_kit_keys").select("key").eq("kit_id", w.kit_id).maybeSingle(); gab = (k && k.key) || {}; }
   }
   { const { data: a } = await B.sb.from("workbook_answers").select("*").eq("workbook_id", id).maybeSingle();
-    if(a){ resp = a.answers || {}; marks = a.marks || {}; tinta = a.ink || {}; } }
+    if(a){ resp = a.answers || {}; marks = a.marks || {}; tinta = a.ink || {}; tintaAluno = a.ink_aluno || {}; } }
 
   const { data: url } = await B.sb.storage.from("workbooks").createSignedUrl(w.path, 3600);
   if(!url){ info.textContent = "Couldn't open the file. Please reload."; return; }
@@ -270,7 +284,10 @@ function confere(valor, gab){
   }, true);
 
   // canetas da teacher (aparecem pro aluno ao vivo)
-  var tintaApi = Ink({folhas, adm, id, sb: B.sb, ink: tinta, onPagina: n => vai(n, false), coresConta: me.ink_cores, salvaCores: c => B.sb.from("profiles").update({ink_cores: c}).eq("id", me.id).then(() => { me.ink_cores = c; })});
+  var tintaApi = Ink({folhas, adm, id, sb: B.sb, onPagina: n => vai(n, false),
+    meu: adm ? tinta : tintaAluno, outro: adm ? tintaAluno : tinta,
+    salvar: camada => { if(comoAluno) return; B.sb.from("workbook_answers").upsert(adm ? {workbook_id: id, ink: camada} : {workbook_id: id, ink_aluno: camada}, {onConflict:"workbook_id"}).then(() => {}); },
+    coresConta: adm ? me.ink_cores : null, salvaCores: adm ? (c => B.sb.from("profiles").update({ink_cores: c}).eq("id", me.id).then(() => { me.ink_cores = c; })) : null});
 
   if(!lay) return;
 
@@ -491,7 +508,7 @@ function confere(valor, gab){
       });
       info.textContent = "Live · updated " + new Date().toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
     }
-    if(!adm && row.ink) tintaApi.recebe(row.ink);
+    tintaApi.recebe(row);
     if(!adm && row.marks){
       const antes = marks; marks = row.marks || {};
       Object.keys(antes).forEach(k => { if(!marks[k]) limpa(k); });
