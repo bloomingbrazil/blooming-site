@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#450FB0">
+<meta name="color-scheme" content="only light">
+<title>Workbook · Blooming</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=202612022300">
+<style>
+.wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
+.folhas{display:flex;flex-direction:column;gap:18px;align-items:center}
+.folha{width:100%;max-width:900px;background:#fff;border-radius:10px;box-shadow:0 10px 30px -18px rgba(69,15,176,.45);overflow:hidden;position:relative}
+.folha canvas{display:block;width:100%;height:auto}
+.folha .pg{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--mute);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:99px}
+.lista{display:flex;flex-direction:column;gap:10px}
+.linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="assets/blooming.js?v=202612022300"></script>
+<script src="assets/menu.js?v=202612022300"></script>
+</head>
+<body>
+<main class="app largo" id="tela"><p class="muted">Loading…</p></main>
+<script>
+const esc = B.esc, tela = document.getElementById("tela");
+const KEY = "blooming_wb_pos";
+
+(async () => {
+  B.header({});
+  const s = await B.requireLogin(); if(!s) return;
+  const me = await B.profile();
+  const adm = me && (me.role === "admin" || me.role === "teacher");
+  const id = new URLSearchParams(location.search).get("id");
+
+  if(!id){
+    if(adm){ tela.innerHTML = `<div class="card"><h2>Pick a student</h2><p>Each student's workbook lives on their page in the dashboard.</p><div class="nav"><a class="btn cheio" href="painel.html">Open dashboard</a></div></div>`; return; }
+    const { data: wbs } = await B.sb.from("workbooks").select("*").eq("profile_id", me.id).order("created_at", {ascending:false});
+    if((wbs || []).length === 1){ location.replace("workbook.html?id=" + wbs[0].id); return; }
+    tela.innerHTML = `<div class="nav"><a class="btn ghost" href="area.html">← My area</a></div>
+      <div class="card"><h1>My workbooks</h1>${(wbs || []).length ? `<div class="lista">${wbs.map(w => `<div class="linha"><b style="flex:1">${esc(w.title)}</b><a class="btn cheio" href="workbook.html?id=${w.id}">Open</a></div>`).join("")}</div>`
+        : `<p class="muted">Your workbook will show up here as soon as your teacher adds it.</p>`}</div>`;
+    return;
+  }
+
+  const { data: w } = await B.sb.from("workbooks").select("*").eq("id", id).maybeSingle();
+  if(!w){ tela.innerHTML = `<div class="card"><h2>We couldn't find this workbook.</h2><div class="nav"><a class="btn" href="${adm ? "painel.html" : "area.html"}">← Back</a></div></div>`; return; }
+  if(!adm) B.track("Workbook", w.title);
+
+  tela.innerHTML = `<div class="nav"><a class="btn ghost" href="${adm ? "aluno.html?id=" + w.profile_id : "area.html"}">← ${adm ? "Student" : "My area"}</a></div>
+    <div class="wbcab"><h1>${esc(w.title)}</h1><span class="muted" id="info">Opening…</span></div>
+    <div class="folhas" id="folhas"></div>`;
+
+  const { data: url } = await B.sb.storage.from("workbooks").createSignedUrl(w.path, 3600);
+  if(!url){ document.getElementById("info").textContent = "Couldn't open the file. Please reload."; return; }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  let pdf;
+  try{ pdf = await pdfjsLib.getDocument(url.signedUrl).promise; }
+  catch(e){ document.getElementById("info").textContent = "Couldn't open the file. Please reload."; return; }
+  document.getElementById("info").textContent = `${pdf.numPages} ${pdf.numPages === 1 ? "page" : "pages"}`;
+
+  const box = document.getElementById("folhas");
+  const folhas = [];
+  for(let n = 1; n <= pdf.numPages; n++){
+    const f = document.createElement("div"); f.className = "folha"; f.dataset.n = n;
+    f.innerHTML = `<canvas></canvas><span class="pg">${n}</span>`;
+    box.appendChild(f); folhas.push(f);
+  }
+  // desenha só as páginas que estão perto da tela (PDF grande não trava o tablet)
+  const feitas = new Set();
+  async function desenha(f){
+    const n = +f.dataset.n; if(feitas.has(n)) return; feitas.add(n);
+    const page = await pdf.getPage(n);
+    const base = page.getViewport({scale:1});
+    const scale = Math.min(2.5, (f.clientWidth * (window.devicePixelRatio || 1)) / base.width);
+    const vp = page.getViewport({scale});
+    const c = f.querySelector("canvas"); c.width = vp.width; c.height = vp.height;
+    await page.render({canvasContext: c.getContext("2d"), viewport: vp}).promise;
+  }
+  // reserva a altura certa antes de desenhar, pra rolagem não pular
+  const p1 = await pdf.getPage(1), v1 = p1.getViewport({scale:1});
+  folhas.forEach(f => f.querySelector("canvas").style.aspectRatio = `${v1.width} / ${v1.height}`);
+  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) desenha(e.target); }), {rootMargin:"800px 0px"});
+  folhas.forEach(f => io.observe(f));
+
+  // volta pra página onde parou
+  let pos = {}; try{ pos = JSON.parse(localStorage.getItem(KEY) || "{}"); }catch(e){}
+  if(pos[id] > 1 && folhas[pos[id] - 1]) setTimeout(() => folhas[pos[id] - 1].scrollIntoView(), 150);
+  const vis = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting){ pos[id] = +e.target.dataset.n; try{ localStorage.setItem(KEY, JSON.stringify(pos)); }catch(err){} }
+  }), {threshold:.5});
+  folhas.forEach(f => vis.observe(f));
+})();
+</script>
+</body>
+</html>

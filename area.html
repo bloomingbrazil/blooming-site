@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022257">
+<link rel="stylesheet" href="assets/app.css?v=202612022300">
 <style>
 .boasvindas{background:#fff;border:1px solid var(--line);border-radius:26px;padding:clamp(22px,3.5vw,40px);display:flex;flex-direction:column;gap:12px}
 .boasvindas h1{font-size:clamp(28px,4vw,40px)}
@@ -47,8 +47,8 @@
 .mod small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:-6px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022257"></script>
-<script src="assets/menu.js?v=202612022257"></script>
+<script src="assets/blooming.js?v=202612022300"></script>
+<script src="assets/menu.js?v=202612022300"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Carregando…</p></main>
@@ -101,7 +101,7 @@ const IC = {
     a.kind === "student" || a.kind === "admin" ? ["workbook","Workbook"] : null,
     ["conteudo","Content"], ["trilha","Trails"], ["vocab","Vocabulary"], ["flash","Flashcards"],
     ["jogo","Games"], ["video","Videos"], ["conversa","AI Talk"]].filter(Boolean);
-  const plataforma = a.full ? `<section class="secao"><div class="mods">${mods.map(m => `<div class="mod breve"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b><small>Soon</small></div>`).join("")}</div></section>` : "";
+  const plataforma = a.full ? `<section class="secao"><div class="mods">${mods.map(m => (m[0] === "workbook" ? `<a class="mod" href="workbook.html"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b></a>` : `<div class="mod breve"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b><small>Soon</small></div>`)).join("")}</div></section>` : "";
 
   tela.innerHTML = topo + prim + plataforma;
 
