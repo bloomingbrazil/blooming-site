@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612030121">
+<link rel="stylesheet" href="assets/app.css?v=202612030924">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -79,6 +79,10 @@ body.inkativo .folha .inkhit{display:block}
 .inkbar [data-cor]{min-width:30px;width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .inkbar [data-cor].on{background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 4px #7a45da}
 .inkbar .edit{font-size:12px;color:#7a45da;margin-left:4px}
+.inkbar .alfa{display:flex;align-items:center;gap:8px;font:600 12px Poppins,sans-serif;color:#4c1d95;margin:0 6px;padding-left:8px;border-left:1px solid #e4d9f5}
+.inkbar .alfa input{width:110px;accent-color:#7a45da}
+.inkbar .alfa b{font-weight:600;min-width:34px}
+.inkbar .ver{position:absolute;right:10px;top:-18px;font:500 10px Poppins,sans-serif;color:#9a90ad}
 .inkbar .linhasel{font:600 13px Poppins,sans-serif;color:#4c1d95;gap:8px}
 .inkbar .linhasel button{display:flex;gap:4px;align-items:center;background:#ede6f8;padding:0 12px}
 .inkpainel{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);z-index:51;background:#fff;border:1px solid #e4d9f5;border-radius:16px;box-shadow:0 18px 40px -16px rgba(69,15,176,.6);padding:12px;width:286px}
@@ -91,14 +95,35 @@ body.inkativo .folha .inkhit{display:block}
 .inkpainel .sws{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .inkpainel .sws button{height:30px;border-radius:8px;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);cursor:pointer}
 main.app{padding-bottom:150px}
+.livro{position:relative;perspective:2600px;display:block!important}
+.livro .folha{display:none;margin:0 auto}
+.livro .folha.atual{display:block}
+.livro .folha.vira{position:absolute;top:0;left:0;right:0;z-index:20;transform-origin:left center;animation:vira .62s cubic-bezier(.55,.05,.6,.95) forwards;backface-visibility:hidden}
+.livro .folha.volta{position:absolute;top:0;left:0;right:0;z-index:20;transform-origin:left center;animation:volta .62s cubic-bezier(.4,.05,.45,.95) forwards;backface-visibility:hidden}
+.livro .folha.vira:after,.livro .folha.volta:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(46,42,56,0) 30%,rgba(46,42,56,.35));animation:sombra .62s forwards}
+@keyframes vira{0%{transform:rotateY(0)}100%{transform:rotateY(-105deg);opacity:.15}}
+@keyframes volta{0%{transform:rotateY(-105deg);opacity:.15}100%{transform:rotateY(0);opacity:1}}
+@keyframes sombra{0%{opacity:0}60%{opacity:1}100%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.livro .folha.vira,.livro .folha.volta{animation-duration:.01s}}
+.pagnav{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 14px}
+.pagnum{font:600 15px Poppins,sans-serif;color:var(--roxo)}
+.pagnum select{font:600 15px Poppins,sans-serif;color:var(--roxo);border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:#fff;width:auto}
+.seta-p,.lado{border:0;cursor:pointer;display:grid;place-items:center}
+.seta-p{width:42px;height:42px;border-radius:50%;background:#ede6f8}
+.seta-p:before,.lado:before{content:"";width:11px;height:11px;border-left:3px solid #450FB0;border-bottom:3px solid #450FB0;transform:translateX(2px) rotate(45deg)}
+.seta-p.prox:before,.lado.dir:before{transform:translateX(-2px) rotate(-135deg)}
+.seta-p:disabled,.lado:disabled{opacity:.3;cursor:default}
+.lados .lado{position:fixed;top:50%;z-index:40;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 8px 20px -8px rgba(69,15,176,.5)}
+.lados .lado.esq{left:10px}.lados .lado.dir{right:10px}
+.lados .lado:before{border-color:#450FB0}
 .lista{display:flex;flex-direction:column;gap:10px}
 .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612030121"></script>
-<script src="assets/menu.js?v=202612030121"></script>
-<script src="assets/ink.js?v=202612030121"></script>
+<script src="assets/blooming.js?v=202612030924"></script>
+<script src="assets/menu.js?v=202612030924"></script>
+<script src="assets/ink.js?v=202612030924"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -187,24 +212,65 @@ function confere(valor, gab){
     const n = +f.dataset.n; if(feitas.has(n)) return; feitas.add(n);
     const page = await pdf.getPage(n);
     const base = page.getViewport({scale:1});
-    const scale = Math.min(2.5, (f.clientWidth * (window.devicePixelRatio || 1)) / base.width);
+    const scale = Math.min(2.5, ((f.clientWidth || box.clientWidth) * (window.devicePixelRatio || 1)) / base.width);
     const vp = page.getViewport({scale});
     const c = f.querySelector("canvas"); c.width = vp.width; c.height = vp.height;
     await page.render({canvasContext: c.getContext("2d"), viewport: vp}).promise;
   }
-  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) desenha(e.target); }), {rootMargin:"800px 0px"});
-  folhas.forEach(f => io.observe(f));
-
-  // volta pra página onde parou
+  /* ===== modo livro: uma página por vez, setinhas e efeito de virar ===== */
   let pos = {}; try{ pos = JSON.parse(localStorage.getItem(KEY) || "{}"); }catch(e){}
-  if(pos[id] > 1 && folhas[pos[id] - 1]) setTimeout(() => folhas[pos[id] - 1].scrollIntoView(), 150);
-  const vis = new IntersectionObserver(es => es.forEach(e => {
-    if(e.isIntersecting){ pos[id] = +e.target.dataset.n; try{ localStorage.setItem(KEY, JSON.stringify(pos)); }catch(err){} }
-  }), {threshold:.5});
-  folhas.forEach(f => vis.observe(f));
+  let atual = Math.min(Math.max((pos[id] || 1) - 1, 0), folhas.length - 1), virando = false;
+  box.classList.add("livro");
+  const nav = document.createElement("div"); nav.className = "pagnav";
+  nav.innerHTML = `<button type="button" class="seta-p" data-d="-1" aria-label="Previous page"></button>
+    <span class="pagnum"><select aria-label="Page">${folhas.map((_, k) => `<option value="${k}">${k + 1}</option>`).join("")}</select> of ${folhas.length}</span>
+    <button type="button" class="seta-p prox" data-d="1" aria-label="Next page"></button>`;
+  box.before(nav);
+  const lados = document.createElement("div"); lados.className = "lados";
+  lados.innerHTML = `<button type="button" class="lado esq" data-d="-1" aria-label="Previous page"></button><button type="button" class="lado dir" data-d="1" aria-label="Next page"></button>`;
+  document.body.appendChild(lados);
+  const sel_ = nav.querySelector("select");
+  function prepara(k){ [k - 1, k, k + 1].forEach(q => { if(folhas[q]) desenha(folhas[q]); }); }
+  function marcaNav(){
+    sel_.value = atual;
+    document.querySelectorAll("[data-d='-1']").forEach(b => b.disabled = atual === 0);
+    document.querySelectorAll("[data-d='1']").forEach(b => b.disabled = atual === folhas.length - 1);
+    pos[id] = atual + 1; try{ localStorage.setItem(KEY, JSON.stringify(pos)); }catch(e){}
+  }
+  function vai(n, avisa = true){
+    if(n < 0 || n >= folhas.length || n === atual || virando) return;
+    const sai = folhas[atual], entra = folhas[n], frente = n > atual;
+    virando = true; prepara(n);
+    if(box.getBoundingClientRect().top < 0) window.scrollTo({top: window.scrollY + box.getBoundingClientRect().top - 90, behavior: "smooth"});
+    if(frente){ entra.classList.add("atual"); sai.classList.add("vira"); }
+    else { entra.classList.add("atual", "volta"); }
+    setTimeout(() => {
+      sai.classList.remove("atual", "vira"); entra.classList.remove("volta");
+      atual = n; virando = false; marcaNav();
+    }, 620);
+    if(avisa && adm && tintaApi) tintaApi.envia("pagina", {n});
+    atualTemp = n;
+  }
+  let atualTemp = atual;
+  folhas[atual].classList.add("atual"); prepara(atual); marcaNav();
+  document.querySelectorAll("[data-d]").forEach(b => b.onclick = () => vai(atual + +b.dataset.d));
+  sel_.onchange = () => vai(+sel_.value);
+  document.addEventListener("keydown", e => {
+    if(e.target.matches && e.target.matches("input,textarea,select")) return;
+    if(e.key === "ArrowRight") vai(atual + 1); if(e.key === "ArrowLeft") vai(atual - 1);
+  });
+  // deslizar o dedo pro lado também vira (só sem zoom)
+  let dz = null;
+  box.addEventListener("pointerdown", e => { if(e.pointerType === "touch") dz = {x: e.clientX, y: e.clientY, t: performance.now()}; }, true);
+  box.addEventListener("pointerup", e => {
+    if(e.pointerType !== "touch" || !dz) return;
+    const dx = e.clientX - dz.x, dy = e.clientY - dz.y, rapido = performance.now() - dz.t < 600; dz = null;
+    if((window.visualViewport ? window.visualViewport.scale : 1) > 1.05) return;
+    if(rapido && Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) vai(atual + (dx < 0 ? 1 : -1));
+  }, true);
 
   // canetas da teacher (aparecem pro aluno ao vivo)
-  const tintaApi = Ink({folhas, adm, id, sb: B.sb, ink: tinta, coresConta: me.ink_cores, salvaCores: c => B.sb.from("profiles").update({ink_cores: c}).eq("id", me.id).then(() => { me.ink_cores = c; })});
+  var tintaApi = Ink({folhas, adm, id, sb: B.sb, ink: tinta, onPagina: n => vai(n, false), coresConta: me.ink_cores, salvaCores: c => B.sb.from("profiles").update({ink_cores: c}).eq("id", me.id).then(() => { me.ink_cores = c; })});
 
   if(!lay) return;
 

@@ -15,7 +15,8 @@
     let ink = cfg.ink || {};               // página -> [traços]
     const vivos = {};                       // traços chegando ao vivo (aluno)
     const lasers = {};                      // página -> [{x,y,t}]
-    let tool = "none", cor = 0, esp = 1;
+    let tool = "none", cor = 0, esp = 1, alfa = 0.35;
+    try{ alfa = +localStorage.getItem("blooming_ink_alfa") || 0.35; }catch(e){}
     let cores = PADRAO.slice();
     try{ const c = JSON.parse(localStorage.getItem("blooming_ink_cores") || "null"); if(Array.isArray(c) && c.length === 10) cores = c; }catch(e){}
     try{ esp = +localStorage.getItem("blooming_ink_esp") || 1; }catch(e){}
@@ -46,7 +47,7 @@
       ctx.save();
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       ctx.strokeStyle = s.c; ctx.lineWidth = Math.max(1, s.w * W);
-      ctx.globalAlpha = s.t === "hl" ? 0.35 : 1;
+      ctx.globalAlpha = s.t === "hl" ? (s.a || 0.35) : 1;
       ctx.beginPath();
       ctx.moveTo(s.p[0][0] * W, s.p[0][1] * H);
       if(s.p.length === 1) ctx.lineTo(s.p[0][0] * W + 0.1, s.p[0][1] * H);
@@ -127,12 +128,13 @@
       if(payload.ink){ ink = payload.ink; P.forEach(p => desenha(p.n)); }
     });
     ch.subscribe();
+    ch.on("broadcast", {event: "pagina"}, ({payload}) => { if(!adm && cfg.onPagina) cfg.onPagina(payload.n); });
     const envia = (event, payload) => { try{ ch.send({type: "broadcast", event, payload}); }catch(e){} };
 
     // quando o banco muda (ex.: aluno abriu depois), redesenha
     function recebe(novo){ if(adm) return; ink = novo || {}; P.forEach(p => desenha(p.n)); }
 
-    if(!adm) return {recebe};
+    if(!adm) return {recebe, envia};
 
     /* ---------- salvar ---------- */
     let tSalva = null;
@@ -198,7 +200,7 @@
         if(borrachaSPen(e)){ marca(); arrasto = {apagou: apagaPerto(p.n, x, y), spen: true}; return; }
         if(tool === "pen" || tool === "hl"){
           marca();
-          atual = {id: uid(), pg: p.n, t: tool, c: cores[cor], w: tool === "hl" ? ESP.hl : ESP.pen[esp], p: [[+x.toFixed(4), +y.toFixed(4)]]};
+          atual = {id: uid(), pg: p.n, t: tool, c: cores[cor], w: tool === "hl" ? ESP.hl : ESP.pen[esp], p: [[+x.toFixed(4), +y.toFixed(4)]]}; if(tool === "hl") atual.a = alfa;
           desenha(p.n);
         } else if(tool === "eraser"){ marca(); arrasto = {apagou: apagaPerto(p.n, x, y)}; }
         else if(tool === "laser"){ laserPonto(p.n, x, y); envia("laser", {pg: p.n, pts: [[x, y]]}); }
@@ -246,7 +248,7 @@
       const fim = e => {
         if(!desenhaCom(e)) return;
         canetaNaTela = false;
-        if(atual){ (ink[p.n] = ink[p.n] || []).push({id: atual.id, t: atual.t, c: atual.c, w: atual.w, p: atual.p}); atual = null; desenha(p.n); salva(); }
+        if(atual){ const s_ = {id: atual.id, t: atual.t, c: atual.c, w: atual.w, p: atual.p}; if(atual.a) s_.a = atual.a; (ink[p.n] = ink[p.n] || []).push(s_); atual = null; desenha(p.n); salva(); }
         else if(arrasto && (arrasto.spen || tool === "eraser") && !arrasto.modo){ if(arrasto.apagou) salva(); else hist.pop(); arrasto = null; }
         else if(tool === "select" && sel && sel.laco){
           const L = sel.laco; sel.laco = null;
@@ -280,15 +282,20 @@
       <span class="sep"></span><button data-a="undo" title="Undo">${svg(I.undo)}</button><button data-a="redo" title="Redo">${svg(I.redo)}</button></div>
       <div class="linha2"><span class="esps">${[0, 1, 2].map(k => `<button data-esp="${k}" title="Thickness"><i style="width:${[5, 9, 14][k]}px;height:${[5, 9, 14][k]}px"></i></button>`).join("")}</span>
       <span class="cores">${cores.map((c, k) => `<button data-cor="${k}" style="--c:${c}"></button>`).join("")}</span>
+      <label class="alfa" title="Highlighter transparency"><span>Opacity</span><input type="range" min="10" max="80" step="5"><b></b></label>
       <button class="edit" data-a="pick" title="Choose this color">Edit color</button></div>
       <div class="linhasel" hidden><span>Selection</span><button data-a="del">${svg(I.trash)} Delete</button><button data-a="unsel">Done</button></div>`;
     document.body.appendChild(bar);
 
+    bar.querySelector(".alfa input").addEventListener("input", e => { alfa = +e.target.value / 100; try{ localStorage.setItem("blooming_ink_alfa", alfa); }catch(_){} atualiza(); });
+    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v5</span>');
     function barraSel(){ bar.querySelector(".linhasel").hidden = !(tool === "select" && sel && sel.ids.length); }
     function atualiza(){
       bar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === tool));
       bar.querySelector(".linha2").hidden = !(tool === "pen" || tool === "hl");
       bar.querySelector(".esps").hidden = tool !== "pen";
+      bar.querySelector(".alfa").hidden = tool !== "hl";
+      bar.querySelector(".alfa input").value = Math.round(alfa * 100); bar.querySelector(".alfa b").textContent = Math.round(alfa * 100) + "%";
       bar.querySelectorAll("[data-esp]").forEach(b => b.classList.toggle("on", +b.dataset.esp === esp));
       bar.querySelectorAll("[data-cor]").forEach(b => { b.classList.toggle("on", +b.dataset.cor === cor); b.style.setProperty("--c", cores[+b.dataset.cor]); });
       document.body.classList.toggle("inkativo", tool !== "none");
@@ -353,6 +360,6 @@
     function fechaPainel(){ if(painel){ painel.remove(); painel = null; } }
 
     atualiza();
-    return {recebe: () => {}};
+    return {recebe: () => {}, envia};
   };
 })();
