@@ -8,20 +8,20 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#450FB0">
 <meta name="color-scheme" content="only light">
-<title>Minha área · Blooming</title>
+<title>My area · Blooming</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022232">
+<link rel="stylesheet" href="assets/app.css?v=202612022237">
 <style>
-.boasvindas{background:linear-gradient(135deg,#450FB0 0%,#7A45DA 100%);color:#fff;border-radius:26px;padding:clamp(22px,3.5vw,40px);display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
-.boasvindas::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
-.boasvindas h1{color:#fff;font-size:clamp(26px,4vw,38px)}
-.boasvindas p{color:rgba(255,255,255,.88);max-width:60ch}
-.pilula{align-self:flex-start;background:rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:99px}
-.boasvindas .btn{border-color:#fff;color:#fff}
-.boasvindas .btn.cheio{background:#fff;color:#450FB0}
-.boasvindas .btn[disabled]{opacity:.6}
+.boasvindas{background:#fff;border:1px solid var(--line);border-radius:26px;padding:clamp(22px,3.5vw,40px);display:flex;flex-direction:column;gap:12px}
+.boasvindas h1{font-size:clamp(28px,4vw,40px)}
+.boasvindas p{color:var(--mute);max-width:62ch}
+.pilula{align-self:flex-start;background:var(--soft);color:var(--roxo);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:99px}
+.trad{font-size:13.5px;color:var(--mute)}
+.trad summary{cursor:pointer;font-weight:600;color:var(--roxo);font-size:13px;list-style:none}
+.trad summary::-webkit-details-marker{display:none}
+.trad p{margin-top:6px;font-size:13.5px}
 .secao{display:flex;flex-direction:column;gap:14px}
 .secao-topo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .secao-topo h2{font-size:clamp(20px,2.6vw,26px)}
@@ -35,16 +35,17 @@
 .passo span{font-size:14px;color:var(--mute)}
 .barrinha{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
 .barrinha i{display:block;height:100%;background:var(--roxo);border-radius:99px}
-.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-.mod{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px;color:var(--ink);min-height:150px}
-.mod .ic{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--roxo);display:grid;place-items:center}
-.mod b{color:var(--ink);font-size:16px}
-.mod span{font-size:13.5px;color:var(--mute);line-height:1.45}
-.mod .breve{margin-top:auto;align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:var(--bg);padding:3px 10px;border-radius:99px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:22px 12px;padding:8px 0}
+.mod{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:var(--ink);text-decoration:none}
+.mod .ic{width:clamp(66px,8vw,84px);height:clamp(66px,8vw,84px);border-radius:50%;background:var(--roxo);color:#fff;display:grid;place-items:center;box-shadow:0 10px 22px -12px rgba(69,15,176,.8);transition:transform .15s}
+.mod .ic svg{width:44%;height:44%}
+.mod:hover .ic{transform:translateY(-3px)}
+.mod b{font-size:15px;font-weight:600}
+.mod small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:-6px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022232"></script>
-<script src="assets/menu.js?v=202612022232"></script>
+<script src="assets/blooming.js?v=202612022237"></script>
+<script src="assets/menu.js?v=202612022237"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Carregando…</p></main>
@@ -72,43 +73,37 @@ const IC = {
   const fez = k => (subs || []).some(x => x.kind === k);
 
   let pil = "", txt = "", botoes = "";
-  if(a.kind === "admin"){ pil = "Equipe Blooming"; txt = "Você tem acesso a tudo. Os cadastros, testes e o uso dos alunos estão no painel."; botoes = `<a class="btn cheio" href="painel.html">Abrir o painel</a>`; }
-  else if(a.kind === "student"){ pil = "Aluno(a) Blooming" + (p.level ? " · " + p.level : ""); txt = "Aqui ficam as suas aulas, o seu workbook e as atividades que o seu professor separou pra você."; botoes = `<button class="btn cheio" disabled>Entrar na aula · em breve</button>`; }
-  else if(a.kind === "trial"){ pil = `Teste grátis · ${a.days} ${a.days === 1 ? "dia" : "dias"}`; txt = "Aproveite pra explorar. Se quiser ter aulas com a gente e acesso sem prazo, é só pedir."; botoes = `<button class="btn cheio" id="virar">Quero ser aluno(a)</button><a class="btn" href="${B.zap()}" target="_blank" rel="noopener">Falar no WhatsApp</a>`; }
-  else if(a.kind === "pending"){ pil = "Esperando aprovação"; txt = "Recebemos o seu cadastro. Assim que a equipe aprovar, o seu acesso fica completo e sem prazo."; }
-  else if(a.kind === "blocked"){ pil = "Acesso pausado"; txt = "O seu acesso está pausado. Fale com a gente que a gente resolve."; botoes = `<a class="btn cheio" href="${B.zap("Oi! Meu acesso à Blooming está pausado, pode me ajudar?")}" target="_blank" rel="noopener">Falar no WhatsApp</a>`; }
-  else { pil = "Acesso grátis encerrado"; txt = "Gostou? Com as aulas da Blooming você tem acesso a tudo, sem prazo, e um material feito só pra você."; botoes = `<a class="btn cheio" href="${B.zap("Oi! Fiz o teste grátis da plataforma Blooming e quero saber das aulas")}" target="_blank" rel="noopener">Quero ter aulas</a>`; }
-  const topo = `<section class="boasvindas"><span class="pilula">${pil}</span><h1>Oi, ${nome}!</h1><p>${txt}</p>${botoes ? `<div class="nav">${botoes}</div>` : ""}<p class="msg" id="msg" role="status"></p></section>`;
+  if(a.kind === "admin"){ pil = "Blooming team"; txt = ["You have access to everything. Registrations, tests and students' activity are on the dashboard.","Você tem acesso a tudo. Os cadastros, testes e o uso dos alunos estão no painel."]; botoes = `<a class="btn cheio" href="painel.html">Open dashboard</a>`; }
+  else if(a.kind === "student"){ pil = "Blooming student" + (p.level ? " · " + p.level : ""); txt = ["Here you'll find your classes, your workbook and the activities your teacher chose for you.","Aqui ficam as suas aulas, o seu workbook e as atividades que o seu professor separou pra você."]; botoes = p.meet_url ? `<a class="btn cheio" href="${B.esc(p.meet_url)}" target="_blank" rel="noopener">Join class</a>` : ""; }
+  else if(a.kind === "trial"){ pil = `Free trial · ${a.days} ${a.days === 1 ? "day" : "days"} left`; txt = ["Enjoy exploring! If you'd like classes with us and unlimited access, just ask.","Aproveite pra explorar. Se quiser ter aulas com a gente e acesso sem prazo, é só pedir."]; botoes = `<button class="btn cheio" id="virar">I want to be a student</button><a class="btn" href="${B.zap()}" target="_blank" rel="noopener">Talk on WhatsApp</a>`; }
+  else if(a.kind === "pending"){ pil = "Waiting for approval"; txt = ["We got your registration. As soon as our team approves it, you'll have full, unlimited access.","Recebemos o seu cadastro. Assim que a equipe aprovar, o seu acesso fica completo e sem prazo."]; }
+  else if(a.kind === "blocked"){ pil = "Access paused"; txt = ["Your access is paused. Talk to us and we'll sort it out.","O seu acesso está pausado. Fale com a gente que a gente resolve."]; botoes = `<a class="btn cheio" href="${B.zap("Oi! Meu acesso à Blooming está pausado, pode me ajudar?")}" target="_blank" rel="noopener">Talk on WhatsApp</a>`; }
+  else { pil = "Free trial ended"; txt = ["Did you like it? With Blooming classes you get unlimited access to everything and material made just for you.","Gostou? Com as aulas da Blooming você tem acesso a tudo, sem prazo, e um material feito só pra você."]; botoes = `<a class="btn cheio" href="${B.zap("Oi! Fiz o teste grátis da plataforma Blooming e quero saber das aulas")}" target="_blank" rel="noopener">I want classes</a>`; }
+  const topo = `<section class="boasvindas"><span class="pilula">${pil}</span><h1>Welcome, ${nome}!</h1><p>${txt[0]}</p><details class="trad"><summary>See in Portuguese</summary><p>Bem-vindo(a), ${nome}! ${txt[1]}</p></details>${botoes ? `<div class="nav">${botoes}</div>` : ""}<p class="msg" id="msg" role="status"></p></section>`;
 
   const passos = [
-    {k:"level_test", href:"teste.html", t:"Teste de nível", d:"Gramática, leitura, listening e escrita."},
-    {k:"speaking_test", href:"speaking.html", t:"Speaking test", d:"Você ouve as perguntas e responde falando."},
-    {k:"getting_to_know_you", href:"conhecer.html", t:"Getting to know you", d:"Conta um pouco de você pra gente."}];
+    {k:"level_test", href:"teste.html", t:"Placement test", d:"Grammar, reading, listening and writing."},
+    {k:"speaking_test", href:"speaking.html", t:"Speaking test", d:"Listen to the questions and answer out loud."},
+    {k:"getting_to_know_you", href:"conhecer.html", t:"Getting to know you", d:"Tell us a little about yourself."}];
   const feitos = passos.filter(x => fez(x.k)).length;
   const mostrar = a.kind !== "admin" && !p.primeiros_passos_ok && feitos < passos.length;
   const prim = mostrar ? `<section class="secao">
-    <div class="secao-topo"><h2>Primeiros passos</h2><span class="muted" style="font-size:14px">${feitos} de ${passos.length}</span><button class="acao" id="jafiz">Já fiz esses testes antes</button></div>
+    <div class="secao-topo"><h2>First steps</h2><span class="muted" style="font-size:14px">${feitos} of ${passos.length}</span><button class="acao" id="jafiz">I've already done these</button></div>
     <div class="barrinha"><i style="width:${feitos / passos.length * 100}%"></i></div>
-    <div class="passos">${passos.map((x, k) => `<a class="passo ${fez(x.k) ? "ok" : ""}" href="${x.href}"><span class="num">${fez(x.k) ? "✓" : k + 1}</span><div><b>${x.t}</b><span>${fez(x.k) ? "Feito. Toque pra ver de novo." : x.d}</span></div></a>`).join("")}</div>
+    <div class="passos">${passos.map((x, k) => `<a class="passo ${fez(x.k) ? "ok" : ""}" href="${x.href}"><span class="num">${fez(x.k) ? "✓" : k + 1}</span><div><b>${x.t}</b><span>${fez(x.k) ? "Done. Tap to see it again." : x.d}</span></div></a>`).join("")}</div>
   </section>` : "";
 
   const mods = [
-    a.kind === "student" || a.kind === "admin" ? ["workbook","Meu workbook","O seu material personalizado, com as anotações do professor."] : null,
-    ["conteudo","Conteúdos","Explicação completa de cada tema, do A1 ao C1."],
-    ["trilha","Trilhas de lições","Passo a passo com exercícios."],
-    ["vocab","Vocabulary","Palavras por tema e por nível."],
-    ["flash","Flashcards","Revisão inteligente de vocabulário."],
-    ["jogo","Jogos","Pra treinar brincando."],
-    ["video","Vídeos com perguntas","Listening com cenas do dia a dia."],
-    ["conversa","Conversação com IA","Pratique falando, quando quiser."]].filter(Boolean);
-  const plataforma = a.full ? `<section class="secao"><div class="secao-topo"><h2>Pra praticar</h2></div>
-    <div class="mods">${mods.map(m => `<div class="mod"><span class="ic">${IC[m[0]]}</span><b>${m[1]}</b><span>${m[2]}</span><span class="breve">Em breve</span></div>`).join("")}</div></section>` : "";
+    a.kind === "student" || a.kind === "admin" ? ["workbook","Workbook"] : null,
+    ["conteudo","Content"], ["trilha","Trails"], ["vocab","Vocabulary"], ["flash","Flashcards"],
+    ["jogo","Games"], ["video","Videos"], ["conversa","AI Talk"]].filter(Boolean);
+  const plataforma = a.full ? `<section class="secao"><div class="mods">${mods.map(m => `<div class="mod breve"><span class="ic">${IC[m[0]]}</span><b>${m[1]}</b><small>Soon</small></div>`).join("")}</div></section>` : "";
 
   tela.innerHTML = topo + prim + plataforma;
 
   const jf = document.getElementById("jafiz");
   if(jf) jf.onclick = async () => {
-    if(!confirm("Marcar os primeiros passos como feitos? Eles saem da sua área, mas continuam no menu › Testes.")) return;
+    if(!confirm("Mark the first steps as done? They'll leave your area but stay in the menu › Tests.")) return;
     const { error } = await B.sb.from("profiles").update({ primeiros_passos_ok: true }).eq("id", p.id);
     if(!error) location.reload();
   };
@@ -116,7 +111,7 @@ const IC = {
   if(virar) virar.onclick = async () => {
     virar.setAttribute("disabled", "");
     const { error } = await B.sb.from("profiles").update({ wants_to_be_student: true }).eq("id", p.id);
-    if(error){ virar.removeAttribute("disabled"); document.getElementById("msg").textContent = "Não deu certo agora. Tente de novo."; return; }
+    if(error){ virar.removeAttribute("disabled"); document.getElementById("msg").textContent = "Something went wrong. Please try again."; return; }
     location.reload();
   };
 })();

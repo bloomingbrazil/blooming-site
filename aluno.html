@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022232">
+<link rel="stylesheet" href="assets/app.css?v=202612022237">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -31,8 +31,8 @@
 .dia span{font-size:10px;color:var(--mute)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022232"></script>
-<script src="assets/menu.js?v=202612022232"></script>
+<script src="assets/blooming.js?v=202612022237"></script>
+<script src="assets/menu.js?v=202612022237"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Carregando…</p></main>
@@ -88,6 +88,9 @@ function barras(lista, total){
     <h1>${esc(p.full_name || "(sem nome)")}</h1>
     <p class="muted">${esc(p.email)} · ${esc(p.phone || "")} · cadastro em ${new Date(p.created_at).toLocaleDateString("pt-BR")}</p>
     <div class="nav">${p.phone ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${String(p.phone).replace(/\D/g,"")}">WhatsApp</a>` : ""}</div>
+    <div class="field"><label for="meet">Link do Meet do aluno</label>
+      <div class="nav" style="flex-wrap:nowrap"><input type="text" id="meet" placeholder="https://meet.google.com/..." value="${esc(p.meet_url || "")}"><button class="btn cheio" id="salvameet">Salvar</button></div>
+      <span class="muted" style="font-size:13px" id="meetmsg">Aparece pro aluno como o botão "Join class" na área dele.</span></div>
   </div>
 
   <div class="resumo-num">
@@ -119,6 +122,12 @@ function barras(lista, total){
     <div class="rolar"><table><thead><tr><th>Quando</th><th>Parte</th><th>O quê</th><th>Tempo</th></tr></thead>
     <tbody>${v.slice(0,100).map(x => `<tr><td>${data(x.started_at)}</td><td>${esc(x.area)}</td><td>${esc(x.item || "—")}</td><td>${horas(x.seconds)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nada ainda.</td></tr>`}</tbody></table></div>
   </section>`;
+  document.getElementById("salvameet").onclick = async () => {
+    const v = document.getElementById("meet").value.trim(), m = document.getElementById("meetmsg");
+    if(v && !/^https:\/\//.test(v)){ m.textContent = "O link precisa começar com https://"; return; }
+    const { error } = await B.sb.from("profiles").update({ meet_url: v || null }).eq("id", p.id);
+    m.textContent = error ? "Não salvou. Tente de novo." : (v ? "Salvo! O aluno já vê o botão Join class." : "Link removido.");
+  };
   tela.querySelectorAll("details").forEach(d => d.addEventListener("toggle", async () => {
     const box = d.querySelector("[data-spk]"); if(!d.open || !box || box.dataset.ok) return;
     box.dataset.ok = 1; box.innerHTML = await B.speakingHtml((subs || []).find(y => y.id === box.dataset.spk)) || `<p class="muted">Sem respostas.</p>`;
