@@ -148,7 +148,7 @@ function desenhar(){
     b.setAttribute("disabled", ""); info.textContent = "Gerando… pode levar uns minutos.";
     let r = {};
     for(let i = 0; i < 8; i++){
-      try{ r = await fetch("https://ubsrqbxfftdconklgfve.supabase.co/functions/v1/gerar-voz", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({limite:2})}).then(x => x.json()); }catch(e){ break; }
+      try{ r = await fetch("https://ubsrqbxfftdconklgfve.supabase.co/functions/v1/gerar-voz", {method:"POST", headers:{"Content-Type":"application/json", apikey:"sb_publishable_v9yuZiW4Vf0xFC3G5WDmHA_igk074T6"}, body:JSON.stringify({limite:2})}).then(x => x.json()); }catch(e){ break; }
       info.textContent = `${r.prontos} de ${r.total} vozes prontas.`;
       if(!r.faltam || r.erro) break;
       await new Promise(res => setTimeout(res, 35000));
