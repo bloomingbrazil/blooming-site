@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612031005">
+<link rel="stylesheet" href="assets/app.css?v=202612031105">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -47,8 +47,8 @@ details.mais .maisin{display:flex;flex-direction:column;gap:14px;padding-top:12p
 .mod small{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612031005"></script>
-<script src="assets/menu.js?v=202612031005"></script>
+<script src="assets/blooming.js?v=202612031105"></script>
+<script src="assets/menu.js?v=202612031105"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -104,10 +104,13 @@ function barras(lista, total){
   if(t && !p){
     const [{ data: perfis }, { data: tur }] = await Promise.all([
       B.sb.from("profiles").select("id,full_name,email,role,status").order("created_at", {ascending:false}),
-      B.sb.from("turma").select("profile_id")
+      B.sb.from("turma").select("id,nome,profile_id,meets,meet_url")
     ]);
-    const usados = new Set((tur || []).map(x => x.profile_id).filter(Boolean));
-    livres = (perfis || []).filter(x => x.role !== "admin" && x.role !== "teacher" && !usados.has(x.id));
+    // contas sem botão primeiro; contas que já estão num botão aparecem também (o link é movido pra cá)
+    const dono = {}; (tur || []).forEach(x => { if(x.profile_id) dono[x.profile_id] = x; });
+    livres = (perfis || []).filter(x => x.role !== "admin" && x.role !== "teacher" && x.id !== (t && t.profile_id))
+      .map(x => Object.assign(x, {slot: dono[x.id] || null}))
+      .sort((a, b) => (a.slot ? 1 : 0) - (b.slot ? 1 : 0));
   }
 
   const nome = (t && t.nome) || (p && p.full_name) || "(no name)";
@@ -147,7 +150,7 @@ function barras(lista, total){
 
   const ligar = t && !p ? `<section class="card"><h2>Link to an account</h2>
     <p class="muted" style="font-size:14px">When ${esc(nome.split(" ")[0])} creates an account on the site, pick it here. Everything on this button (workbooks, notes) becomes theirs.</p>
-    ${livres.length ? `<div class="nav" style="flex-wrap:nowrap"><select id="conta"><option value="">Choose an account</option>${livres.map(x => `<option value="${x.id}">${esc(x.full_name || "(no name)")} · ${esc(x.email)}</option>`).join("")}</select><button class="btn cheio" id="liga">Link</button></div>`
+    ${livres.length ? `<div class="nav" style="flex-wrap:nowrap"><select id="conta"><option value="">Choose an account</option>${livres.map(x => `<option value="${x.id}">${esc(x.full_name || "(no name)")} · ${esc(x.email)}${x.slot ? " · now on: " + esc(x.slot.nome) : ""}</option>`).join("")}</select><button class="btn cheio" id="liga">Link</button></div>`
       : `<p class="muted">No free accounts right now. Once the student signs up, it will show up here.</p>`}
   </section>` : "";
 
@@ -221,7 +224,13 @@ function barras(lista, total){
   if(liga) liga.onclick = async () => {
     const pid = document.getElementById("conta").value; if(!pid) return;
     const c = livres.find(x => x.id === pid);
-    if(!confirm(`Link "${t.nome}" to ${c.full_name || c.email}? They'll become an active student.`)) return;
+    if(!confirm(`Link "${t.nome}" to ${c.full_name || c.email}? They'll become an active student.` + (c.slot ? `\n\nThis account is now on the button "${c.slot.nome}". It will move here.` : ""))) return;
+    if(c.slot){ // tira do botão antigo; se ele estiver vazio (sem workbook nem Meet), apaga
+      const { data: wbs } = await B.sb.from("workbooks").select("id").eq("turma_id", c.slot.id);
+      const vazio = !(wbs || []).length && !(c.slot.meets || []).length && !c.slot.meet_url;
+      const r = vazio ? await B.sb.from("turma").delete().eq("id", c.slot.id) : await B.sb.from("turma").update({profile_id: null}).eq("id", c.slot.id);
+      if(r.error){ alert("Couldn't link right now. Please try again."); return; }
+    }
     const a = await B.sb.from("turma").update({profile_id: pid}).eq("id", t.id);
     const b = a.error ? a : await B.sb.from("profiles").update({role:"student", status:"active", approved_at:new Date().toISOString(), level:t.nivel, meet_url:t.meet_url}).eq("id", pid);
     if(b.error){ alert("Couldn't link right now. Please try again."); return; }

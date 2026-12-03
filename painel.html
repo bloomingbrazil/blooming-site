@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612031005">
+<link rel="stylesheet" href="assets/app.css?v=202612031105">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -63,8 +63,8 @@ details.nivel .turma{padding:6px 0 16px}
 .est small{font-size:12px;color:var(--mute)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612031005"></script>
-<script src="assets/menu.js?v=202612031005"></script>
+<script src="assets/blooming.js?v=202612031105"></script>
+<script src="assets/menu.js?v=202612031105"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -147,7 +147,7 @@ function desenhar(){
     ${pend.filter(casa).length ? `<div class="lista">${pend.filter(casa).map(x => `
       <div class="linha" style="border-bottom:1px solid var(--line);padding-bottom:10px">
         <div style="flex:1;min-width:200px"><b>${esc(x.full_name || "(no name)")}</b><br><span class="muted" style="font-size:14px">${esc(x.email)} · ${esc(x.phone || "")} · ${data(x.created_at)}</span></div>
-        <select class="mini" id="lig-${x.id}" aria-label="Student button"><option value="">New student button</option>${livresT.map(t => `<option value="${t.id}">Link to ${esc(t.nome)}</option>`).join("")}</select>
+        <select class="mini" id="lig-${x.id}" aria-label="Student button"><option value="">New student button</option>${livresT.map(t => `<option value="${t.id}"${parecido(t.nome, x.full_name) ? " selected" : ""}>Link to ${esc(t.nome)}</option>`).join("")}</select>
         <button class="btn cheio" data-aprovar="${x.id}">Approve as student</button>
         <button class="btn ghost" data-recusar="${x.id}">Not a student</button>
       </div>`).join("")}</div>` : `<p class="muted">No one waiting right now.</p>`}
@@ -248,6 +248,12 @@ function desenhar(){
   });
 }
 
+// o botão com nome parecido já vem escolhido (evita criar um botão novo repetido)
+function parecido(a, b){
+  const n = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/\s+/).filter(w => w.length > 2);
+  const A = n(a), Bn = n(b); if(!A.length || !Bn.length) return false;
+  return A[0] === Bn[0] && (A.length === 1 || A.slice(1).some(w => Bn.includes(w)));
+}
 async function aprovar(id){
   const x = perfis.find(y => y.id === id), sel = document.getElementById("lig-" + id);
   const slot = sel && sel.value ? turma.find(t => t.id === sel.value) : turma.find(t => t.profile_id === id);
