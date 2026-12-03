@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612030037">
+<link rel="stylesheet" href="assets/app.css?v=202612030043">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -32,6 +32,11 @@
 .lista{display:flex;flex-direction:column;gap:10px}
 .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .linha .btn{padding:8px 14px;font-size:14px}
+details.mais>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;color:var(--roxo);font-weight:600;font-size:15px;padding:4px 0}
+details.mais>summary::-webkit-details-marker{display:none}
+details.mais .seta{width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);transition:transform .2s;margin-top:-4px}
+details.mais[open] .seta{transform:rotate(-135deg);margin-top:4px}
+details.mais .maisin{display:flex;flex-direction:column;gap:14px;padding-top:12px}
 .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 8px}
 .mod{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-decoration:none;color:inherit;background:none;border:0;font:inherit;cursor:pointer;padding:0}
 .mod .ic{--c:#450FB0;width:64px;height:64px;border-radius:50%;color:#fff;display:grid;place-items:center;
@@ -41,8 +46,8 @@
 .mod small{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612030037"></script>
-<script src="assets/menu.js?v=202612030037"></script>
+<script src="assets/blooming.js?v=202612030043"></script>
+<script src="assets/menu.js?v=202612030043"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -124,7 +129,8 @@ function barras(lista, total){
 
   const cab = `<div class="card">
     <div class="tags">${p ? `<span class="tag">${STATUS[p.status] || p.status}</span>` : `<span class="tag alerta">Not linked yet</span>`}${nivel ? `<span class="tag ok">${nivel}</span>` : ""}</div>
-    <h1>${esc(nome)}</h1>
+    <h1 style="margin:0">${esc(nome)}</h1>
+    <details class="mais"><summary>More info<span class="seta" aria-hidden="true"></span></summary><div class="maisin">
     ${p ? `<p class="muted">${esc(p.email)} · ${esc(p.phone || "")} · joined ${new Date(p.created_at).toLocaleDateString("en-GB")}</p>
       <div class="nav">${p.phone ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${String(p.phone).replace(/\D/g,"")}">WhatsApp</a>` : ""}</div>` : ""}
     ${t ? `<div class="field"><label for="tnome">Name on the button</label><input type="text" id="tnome" value="${esc(t.nome)}"></div>
@@ -135,6 +141,7 @@ function barras(lista, total){
       <button type="button" class="btn ghost" id="maismeet" style="align-self:flex-start;padding:6px 10px">+ Add another link</button>
       <span class="muted" style="font-size:13px">One link per class time. Each one shows up for the student as a "Join class" button, with the label you write (e.g. Mon 5 pm).</span></div>
     <div class="nav"><button class="btn cheio" id="salva">Save</button><span class="muted" style="font-size:13px" id="salvamsg"></span></div>
+    </div></details>
   </div>`;
 
   const ligar = t && !p ? `<section class="card"><h2>Link to an account</h2>
@@ -196,6 +203,8 @@ function barras(lista, total){
   document.getElementById("salva").onclick = async () => {
     const lista = meets.filter(x => x.url).map(x => ({label: (x.label || "").trim(), url: x.url}));
     if(lista.some(x => !/^https:\/\//.test(x.url))){ msg.textContent = "Every Meet link must start with https://"; return; }
+    lista.forEach(x => { const m_ = x.url.match(/^https:\/\/tel\.meet\/([a-z]{3}-[a-z]{4}-[a-z]{3})/i); if(m_) x.url = "https://meet.google.com/" + m_[1]; });
+    meets = lista.length ? lista.map(x => ({...x})) : [{label:"", url:""}]; desenhaMeets();
     const m = lista.length ? lista[0].url : "";
     const nv = t ? document.getElementById("tnivel").value || null : (p && p.level) || null;
     let err = null;
