@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022237">
+<link rel="stylesheet" href="assets/app.css?v=202612022239">
 <style>
 .boasvindas{background:#fff;border:1px solid var(--line);border-radius:26px;padding:clamp(22px,3.5vw,40px);display:flex;flex-direction:column;gap:12px}
 .boasvindas h1{font-size:clamp(28px,4vw,40px)}
@@ -44,8 +44,8 @@
 .mod small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:-6px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022237"></script>
-<script src="assets/menu.js?v=202612022237"></script>
+<script src="assets/blooming.js?v=202612022239"></script>
+<script src="assets/menu.js?v=202612022239"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Carregando…</p></main>
@@ -79,7 +79,7 @@ const IC = {
   else if(a.kind === "pending"){ pil = "Waiting for approval"; txt = ["We got your registration. As soon as our team approves it, you'll have full, unlimited access.","Recebemos o seu cadastro. Assim que a equipe aprovar, o seu acesso fica completo e sem prazo."]; }
   else if(a.kind === "blocked"){ pil = "Access paused"; txt = ["Your access is paused. Talk to us and we'll sort it out.","O seu acesso está pausado. Fale com a gente que a gente resolve."]; botoes = `<a class="btn cheio" href="${B.zap("Oi! Meu acesso à Blooming está pausado, pode me ajudar?")}" target="_blank" rel="noopener">Talk on WhatsApp</a>`; }
   else { pil = "Free trial ended"; txt = ["Did you like it? With Blooming classes you get unlimited access to everything and material made just for you.","Gostou? Com as aulas da Blooming você tem acesso a tudo, sem prazo, e um material feito só pra você."]; botoes = `<a class="btn cheio" href="${B.zap("Oi! Fiz o teste grátis da plataforma Blooming e quero saber das aulas")}" target="_blank" rel="noopener">I want classes</a>`; }
-  const topo = `<section class="boasvindas"><span class="pilula">${pil}</span><h1>Welcome, ${nome}!</h1><p>${txt[0]}</p><details class="trad"><summary>See in Portuguese</summary><p>Bem-vindo(a), ${nome}! ${txt[1]}</p></details>${botoes ? `<div class="nav">${botoes}</div>` : ""}<p class="msg" id="msg" role="status"></p></section>`;
+  const topo = `<section class="boasvindas"><span class="pilula">${pil}</span><h1>Welcome, ${nome}!</h1><p>${txt[0]}</p><details class="trad"><summary>Traduzir</summary><p>Bem-vindo(a), ${nome}! ${txt[1]}</p></details>${botoes ? `<div class="nav">${botoes}</div>` : ""}<p class="msg" id="msg" role="status"></p></section>`;
 
   const passos = [
     {k:"level_test", href:"teste.html", t:"Placement test", d:"Grammar, reading, listening and writing."},
