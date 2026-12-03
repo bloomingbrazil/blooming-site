@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022303">
+<link rel="stylesheet" href="assets/app.css?v=202612022304">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -39,8 +39,8 @@ select.mini{width:auto;padding:6px 10px;border-radius:10px;font-size:14px}
 .est small{font-size:12px;color:var(--mute)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022303"></script>
-<script src="assets/menu.js?v=202612022303"></script>
+<script src="assets/blooming.js?v=202612022304"></script>
+<script src="assets/menu.js?v=202612022304"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -124,7 +124,7 @@ function desenhar(){
   </section>
 
   <section class="card">
-    <h2>Tests and forms received</h2>
+    <h2>Tests and forms</h2>
     <div class="lista">${subs.filter(casa).map(x => `
       <details class="sub" data-id="${x.id}">
         <summary>${x.reviewed_at ? `<span class="tag ok">Reviewed</span>` : `<span class="tag alerta">New</span>`}
