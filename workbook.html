@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612030043">
+<link rel="stylesheet" href="assets/app.css?v=202612030048">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -40,16 +40,17 @@
 .ov .o.on.no{box-shadow:0 0 0 2px #b3264f}
 .ov .o.certa{box-shadow:0 0 0 2px #23784a!important;border:1.5px dashed #23784a}
 .ov .f.x{cursor:pointer;color:#2f6fd6;font-weight:700}
-.ov .f.x.alvo{box-shadow:0 0 0 2px #7a45da;background:rgba(122,69,218,.2)}
+.ov .alvo{box-shadow:0 0 0 2px #7a45da;background:rgba(122,69,218,.2)}
 .ov .pick{position:absolute;z-index:8;display:flex;flex-wrap:nowrap;width:max-content;gap:4px;background:#fff;border:1px solid #e4d9f5;border-radius:99px;padding:4px;box-shadow:0 10px 22px -10px rgba(69,15,176,.5)}
 .ov .pick button{width:34px;height:34px;border-radius:50%;border:0;background:#ede6f8;color:#4c1d95;font:700 15px Poppins,sans-serif;cursor:pointer}
 .ov .pick button:active{background:#b57bf0;color:#fff}
 .ov .pick .lp{background:#fff;color:#8a7fa0}
-.ov .drag{position:absolute;z-index:4;border-radius:6px;cursor:grab;touch-action:none;color:transparent;box-shadow:0 0 0 1.5px #b57bf0;background:rgba(181,123,240,.12)}
-.fantasma{position:fixed;z-index:100;transform:translate(-50%,-120%);width:40px;height:40px;border-radius:50%;background:#7a45da;color:#fff;display:grid;place-items:center;font:700 18px Poppins,sans-serif;pointer-events:none;box-shadow:0 10px 20px -8px rgba(69,15,176,.7)}
+.ov .drag{position:absolute;z-index:4;border-radius:6px;cursor:grab;touch-action:none}
+.ov .drag:active{background:rgba(181,123,240,.18)}
+.fantasma{position:fixed;z-index:100;transform:translate(-50%,-120%);min-width:40px;height:40px;padding:0 14px;border-radius:99px;background:#7a45da;color:#fff;display:grid;place-items:center;font:700 18px Poppins,sans-serif;pointer-events:none;box-shadow:0 10px 20px -8px rgba(69,15,176,.7)}
 .ov .lt{position:absolute;border:0;background:transparent;border-radius:6px;cursor:pointer;padding:0;z-index:7}
-.ov .lt.adm{box-shadow:0 0 0 1.5px #b57bf0;background:rgba(181,123,240,.10)}
-.ov .lt.adm:hover{background:rgba(181,123,240,.25)}
+.ov .lt.adm{background:transparent}
+.ov .lt.adm:active{background:rgba(181,123,240,.25)}
 .ov .sel{position:absolute;transform:translate(-115%,-5%);font:700 calc(var(--fs)*.8) Poppins,sans-serif;width:1.5em;height:1.5em;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;z-index:3;border:0;padding:0}
 .ov .sel.s-ok{background:#23784a}.ov .sel.s-no{background:#b3264f}.ov .sel.s-q{background:#e58a1f}
 .ov .card{position:absolute;z-index:6;background:#fff;border:1.5px solid #e4d9f5;border-left:5px solid #b57bf0;border-radius:10px;box-shadow:0 14px 28px -14px rgba(69,15,176,.55);padding:.55em .8em .6em;font:500 calc(var(--fs)*.86) Poppins,sans-serif;color:#2e2a38;line-height:1.35;max-width:78%}
@@ -67,8 +68,8 @@
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612030043"></script>
-<script src="assets/menu.js?v=202612030043"></script>
+<script src="assets/blooming.js?v=202612030048"></script>
+<script src="assets/menu.js?v=202612030048"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -97,7 +98,9 @@ function confere(valor, gab){
   B.header({});
   const s = await B.requireLogin(); if(!s) return;
   const me = await B.profile();
-  const adm = me && (me.role === "admin" || me.role === "teacher");
+  const equipe = me && (me.role === "admin" || me.role === "teacher");
+  const comoAluno = equipe && new URLSearchParams(location.search).get("as") === "student";
+  const adm = equipe && !comoAluno;
   const id = new URLSearchParams(location.search).get("id");
 
   if(!id){
@@ -115,7 +118,7 @@ function confere(valor, gab){
   if(!adm) B.track("Workbook", w.title);
 
   tela.innerHTML = `<a class="voltar" href="${adm ? "workbooks.html?t=" + w.turma_id : "area.html"}">${adm ? "Workbooks" : "My area"}</a>
-    <div class="wbcab"><h1>${esc(w.title)}</h1><span class="estado" id="info">Opening…</span></div>
+    <div class="wbcab"><h1>${esc(w.title)}</h1><span class="estado" id="info">Opening…</span>${equipe ? `<a class="btn ghost" style="padding:6px 12px" href="workbook.html?id=${id}${comoAluno ? "" : "&as=student"}">${comoAluno ? "Back to teacher view" : "Try as student"}</a>` : ""}</div>
     <div class="folhas" id="folhas"></div>`;
   const info = document.getElementById("info");
 
@@ -123,7 +126,7 @@ function confere(valor, gab){
   let lay = null, gab = {}, resp = {}, marks = {};
   if(w.kit_id){
     const { data: kit } = await B.sb.from("workbook_kits").select("layout").eq("id", w.kit_id).maybeSingle();
-    if(kit && kit.layout && kit.layout.src) lay = await fetch(kit.layout.src + "?v=4").then(r => r.ok ? r.json() : null).catch(() => null);
+    if(kit && kit.layout && kit.layout.src) lay = await fetch(kit.layout.src + "?v=5").then(r => r.ok ? r.json() : null).catch(() => null);
     if(adm){ const { data: k } = await B.sb.from("workbook_kit_keys").select("key").eq("kit_id", w.kit_id).maybeSingle(); gab = (k && k.key) || {}; }
     const { data: a } = await B.sb.from("workbook_answers").select("*").eq("workbook_id", id).maybeSingle();
     if(a){ resp = a.answers || {}; marks = a.marks || {}; }
@@ -218,29 +221,49 @@ function confere(valor, gab){
     pick.onclick = ev => ev.stopPropagation();
     x.ov.appendChild(pick);
   }
-  // arrastar a letra da coluna da esquerda até a caixinha
-  if(!adm) (lay.dr || []).forEach(([part, ex, pg, x0, y0, x1, y1, lab]) => {
+  // arrastar: letra da coluna da esquerda → caixinha · palavra do quadro → lacuna
+  let ultimo = {};   // último campo tocado em cada exercício (pra tocar na palavra e ela ir pra lá)
+  Object.values(F).forEach(x => { if(x.d.t === "b" || x.d.t === "w") x.el.addEventListener("focus", () => ultimo[x.d.part + "-" + x.d.ex] = x); });
+  function arrastavel(pg, x0, y0, x1, y1, valor, mostra, alvoSel, exKey){
     const ov = folhas[pg] && folhas[pg].querySelector(".ov"); if(!ov) return;
-    const h = document.createElement("div"); h.className = "drag"; h.textContent = lab;
-    h.style.left = pct(x0 - 0.004); h.style.top = pct(y0 - 0.002); h.style.width = pct(x1 - x0 + 0.008); h.style.height = pct(y1 - y0 + 0.004);
+    const h = document.createElement("div"); h.className = "drag";
+    h.style.left = pct(x0 - 0.003); h.style.top = pct(y0 - 0.002); h.style.width = pct(x1 - x0 + 0.006); h.style.height = pct(y1 - y0 + 0.004);
+    const serve = t => t && t.matches && t.matches(alvoSel) && t.dataset.ex === exKey;
     h.onpointerdown = ev => {
       ev.preventDefault(); fechaPick();
-      const g = document.createElement("div"); g.className = "fantasma"; g.textContent = lab.toUpperCase(); document.body.appendChild(g);
-      const move = e => { g.style.left = e.clientX + "px"; g.style.top = e.clientY + "px";
-        document.querySelectorAll(".ov .f.x.alvo").forEach(a => a.classList.remove("alvo"));
-        const t = document.elementFromPoint(e.clientX, e.clientY); if(t && t.matches && t.matches(".f.x") && t.dataset.ex === part + "-" + ex) t.classList.add("alvo"); };
-      const up = e => { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); g.remove();
-        document.querySelectorAll(".ov .f.x.alvo").forEach(a => a.classList.remove("alvo"));
+      const x_ = ev.clientX, y_ = ev.clientY; let moveu = false;
+      const g = document.createElement("div"); g.className = "fantasma"; g.textContent = mostra;
+      const move = e => {
+        if(!moveu && Math.hypot(e.clientX - x_, e.clientY - y_) < 6) return;
+        if(!moveu){ moveu = true; document.body.appendChild(g); }
+        g.style.left = e.clientX + "px"; g.style.top = e.clientY + "px";
+        document.querySelectorAll(".ov .alvo").forEach(a => a.classList.remove("alvo"));
+        const t = document.elementFromPoint(e.clientX, e.clientY); if(serve(t)) t.classList.add("alvo");
+      };
+      const up = e => {
+        document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); g.remove();
+        document.querySelectorAll(".ov .alvo").forEach(a => a.classList.remove("alvo"));
+        if(!moveu){ // só tocou: palavra vai pro último campo tocado desse exercício
+          const u = ultimo[exKey]; if(u && alvoSel !== ".f.x"){ u.el.value = valor; resp[u.d.i] = valor; salva(); u.el.focus(); }
+          return;
+        }
         const t = document.elementFromPoint(e.clientX, e.clientY);
-        if(t && t.matches && t.matches(".f.x") && t.dataset.ex === part + "-" + ex) poe(t, +t.dataset.i, lab); };
-      move(ev); document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
+        if(serve(t)){ t.value = valor; if(valor) resp[+t.dataset.i] = valor; salva(); }
+      };
+      document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
     };
     ov.appendChild(h);
-  });
+  }
+  if(!adm){
+    (lay.dr || []).forEach(([part, ex, pg, x0, y0, x1, y1, lab]) => arrastavel(pg, x0, y0, x1, y1, lab, lab.toUpperCase(), ".f.x", part + "-" + ex));
+    (lay.bw || []).forEach(([part, ex, pg, x0, y0, x1, y1, w]) => arrastavel(pg, x0, y0, x1, y1, w, w, ".f:not(.x)", part + "-" + ex));
+    Object.values(F).forEach(x => { if(x.d.t !== "o") x.el.dataset.ex = x.d.part + "-" + x.d.ex; });
+  }
 
   // salvar (aluno) com um pequeno atraso
   let tSalva = null;
   function salva(){
+    if(comoAluno){ info.textContent = "Test mode · nothing is saved"; return; }
     info.textContent = "Saving…";
     clearTimeout(tSalva);
     tSalva = setTimeout(async () => {
@@ -329,23 +352,35 @@ function confere(valor, gab){
   // o que já foi revelado aparece só com o selinho
   Object.keys(marks).forEach(k => { if(marks[k] && marks[k].m){ fechado[k] = true; mostra(k); } else delete marks[k]; });
 
-  // letras dos itens viram botão (só pra teacher)
-  if(adm) Object.entries(IT).forEach(([k, pos]) => {
-    const ov = folhas[pos.pg] && folhas[pos.pg].querySelector(".ov"); if(!ov) return;
+  // letras dos itens viram botão (só pra teacher): toca na própria letra
+  function botaoLetra(pg, x0, y0, x1, y1, k){
+    const ov = folhas[pg] && folhas[pg].querySelector(".ov"); if(!ov) return;
     const b = document.createElement("button"); b.type = "button"; b.className = "lt adm"; b.title = "Check this item";
-    const naFrente = camposDo(k).some(x => x.d.x0 < pos.x0 + 0.02);   // caixinha no começo da linha: botão vai pra margem
-    b.style.left = pct(pos.x0 - (naFrente ? 0.045 : 0.006)); b.style.top = pct(pos.y0 + 0.001);
-    if(naFrente){ b.textContent = "✓"; b.style.color = "#7a45da"; b.style.font = "700 calc(var(--fs)*.8) Poppins"; }
-    b.style.width = pct(pos.lab && pos.lab.length > 2 ? 0.036 : 0.03); b.style.height = pct(Math.min(pos.y1 - pos.y0, 0.019));
+    b.style.left = pct(x0); b.style.top = pct(y0); b.style.width = pct(x1 - x0); b.style.height = pct(y1 - y0);
     b.onclick = ev => {
       ev.stopPropagation();
       if(marks[k]){ fechado[k] = !fechado[k]; mostra(k); return; }
-      // fecha o cartão anterior pra não cobrir o próximo item
       Object.keys(marks).forEach(o => { if(!fechado[o]){ fechado[o] = true; mostra(o); } });
       marks[k] = calcula(k); fechado[k] = false; mostra(k); salvaMarcas();
     };
     ov.appendChild(b);
-  });
+  }
+  if(adm){
+    const comLetraEsq = new Set((lay.dr || []).map(r => r[0] + "-" + r[1]));
+    // exercícios de relacionar: a letra da esquerda abre o item da caixinha que deve receber essa letra
+    (lay.dr || []).forEach(([part, ex, pg, x0, y0, x1, y1, lab]) => {
+      const alvo = Object.values(F).find(x => x.d.part === part && x.d.ex === ex && x.d.t === "x" && String(G[x.d.i]).toLowerCase() === lab.toLowerCase());
+      if(alvo) botaoLetra(pg, x0 - 0.004, y0 - 0.002, x1 + 0.004, y1 + 0.002, part + "-" + ex + "-" + alvo.d.item);
+    });
+    Object.entries(IT).forEach(([k, pos]) => {
+      const [p_, e_] = k.split("-").map(Number);
+      if(comLetraEsq.has(p_ + "-" + e_)) return;
+      const cx = camposDo(k).find(x => x.d.t === "x" && x.d.x0 < pos.x0 + 0.02);   // caixinha antes da letra (R / W)
+      const lx = cx ? cx.d.x1 + 0.004 : pos.x0 - 0.002;
+      const w = pos.lab && pos.lab.length > 2 ? 0.032 : 0.026;
+      botaoLetra(pos.pg, lx, pos.y0 + 0.001, lx + w, pos.y0 + Math.min(pos.y1 - pos.y0, 0.018), k);
+    });
+  }
 
   /* ===== ao vivo: a teacher vê as respostas, o aluno vê a correção ===== */
   B.sb.channel("wb-" + id).on("postgres_changes", {event:"*", schema:"public", table:"workbook_answers", filter:"workbook_id=eq." + id}, ev => {
