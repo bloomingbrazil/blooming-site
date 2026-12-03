@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612030008">
+<link rel="stylesheet" href="assets/app.css?v=202612030035">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -23,7 +23,7 @@
 .folha canvas{display:block;width:100%;height:auto}
 .folha .pg{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--mute);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:99px}
 .ov{position:absolute;inset:0}
-.ov .f{position:absolute;margin:0;padding:0 .2em;border:0;background:rgba(181,123,240,.08);border-radius:3px;font:500 var(--fs) Poppins,sans-serif;color:#2f6fd6;outline:none;line-height:1;box-sizing:border-box}
+.ov .f{position:absolute;margin:0;padding:.38em .2em 0;border:0;background:rgba(181,123,240,.08);border-radius:3px;font:500 var(--fs) Poppins,sans-serif;color:#2f6fd6;outline:none;line-height:1;box-sizing:border-box}
 .ov .f:focus{background:rgba(181,123,240,.22);box-shadow:0 0 0 1.5px #b57bf0}
 .ov .f[readonly]{cursor:default}
 .ov .f.x{text-align:center;text-transform:uppercase;padding:0}
@@ -34,25 +34,33 @@
 .ov .o.on.ok{box-shadow:0 0 0 2px #23784a}
 .ov .o.on.no{box-shadow:0 0 0 2px #b3264f}
 .ov .o.certa{box-shadow:0 0 0 2px #23784a;border:1.5px dashed #23784a}
-.ov .bd{position:absolute;font:700 calc(var(--fs)*.8) Poppins,sans-serif;width:1.35em;height:1.35em;border-radius:50%;display:grid;place-items:center;color:#fff;transform:translate(-30%,-55%);pointer-events:none}
-.ov .bd.ok{background:#23784a!important}.ov .bd.no{background:#b3264f!important}.ov .bd.q{background:#e58a1f}
-.ov.adm .bd{pointer-events:auto;cursor:pointer}
-.ov .gab{position:absolute;font:500 calc(var(--fs)*.72) Poppins,sans-serif;color:#23784a;background:#eefaf2;border:1px solid #3fa66a;border-radius:4px;padding:.1em .35em;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis;z-index:2;pointer-events:none}
-.ov .chk{position:absolute;transform:translateY(-15%);font:600 calc(var(--fs)*.78) Poppins,sans-serif;color:#fff;background:#450FB0;border:0;border-radius:99px;padding:.3em .9em;cursor:pointer;box-shadow:0 4px 10px -4px rgba(69,15,176,.6);z-index:3}
-.ov .chk:active{transform:translateY(-10%)}
-.ov .balao{position:absolute;z-index:5;transform:translateX(-80%);background:#fff;border:1px solid #e4d9f5;border-radius:10px;box-shadow:0 10px 24px -10px rgba(69,15,176,.45);padding:8px 10px;font:500 13px Poppins,sans-serif;color:#2e2a38;min-width:150px;max-width:280px}
-.ov .balao small{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#23784a}
-.ov .balao b{display:block;margin:2px 0 8px;font-weight:600}
-.ov .balao div{display:flex;gap:6px}
-.ov .balao button{flex:1;border:0;border-radius:99px;padding:5px 8px;font:600 12px Poppins,sans-serif;color:#fff;background:#23784a;cursor:pointer}
-.ov .balao button[data-v="0"]{background:#b3264f}
+.ov .ok{background:rgba(35,120,74,.13)!important}
+.ov .no{background:rgba(179,38,79,.12)!important}
+.ov .o.on.ok{box-shadow:0 0 0 2px #23784a}
+.ov .o.on.no{box-shadow:0 0 0 2px #b3264f}
+.ov .o.certa{box-shadow:0 0 0 2px #23784a!important;border:1.5px dashed #23784a}
+.ov .lt{position:absolute;border:0;background:transparent;border-radius:6px;cursor:pointer;padding:0;z-index:7}
+.ov .lt.adm{box-shadow:0 0 0 1.5px #b57bf0;background:rgba(181,123,240,.10)}
+.ov .lt.adm:hover{background:rgba(181,123,240,.25)}
+.ov .sel{position:absolute;transform:translate(-115%,-5%);font:700 calc(var(--fs)*.8) Poppins,sans-serif;width:1.5em;height:1.5em;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;z-index:3;border:0;padding:0}
+.ov .sel.s-ok{background:#23784a}.ov .sel.s-no{background:#b3264f}.ov .sel.s-q{background:#e58a1f}
+.ov .card{position:absolute;z-index:6;background:#fff;border:1.5px solid #e4d9f5;border-left:5px solid #b57bf0;border-radius:10px;box-shadow:0 14px 28px -14px rgba(69,15,176,.55);padding:.55em .8em .6em;font:500 calc(var(--fs)*.86) Poppins,sans-serif;color:#2e2a38;line-height:1.35;max-width:78%}
+.ov .card.c-ok{border-left-color:#23784a}.ov .card.c-no{border-left-color:#b3264f}.ov .card.c-q{border-left-color:#e58a1f}
+.ov .card .h{display:flex;align-items:center;gap:.6em;font-weight:700;margin-bottom:.25em}
+.ov .card.c-ok .h{color:#23784a}.ov .card.c-no .h{color:#b3264f}.ov .card.c-q .h{color:#c06d0f}
+.ov .card .x{margin-left:auto;border:0;background:none;color:#8a7fa0;font:700 1.1em Poppins,sans-serif;cursor:pointer;padding:0 .2em}
+.ov .card .ans{color:#23784a;font-weight:600}
+.ov .card .why{color:#4c1d95;margin-top:.2em}
+.ov .card .act{display:flex;gap:.4em;margin-top:.5em;flex-wrap:wrap}
+.ov .card .act button{border:0;border-radius:99px;padding:.3em .8em;font:600 .9em Poppins,sans-serif;color:#fff;background:#23784a;cursor:pointer}
+.ov .card .act .w{background:#b3264f}.ov .card .act .hd{background:#ede6f8;color:#4c1d95}
 .lista{display:flex;flex-direction:column;gap:10px}
 .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612030008"></script>
-<script src="assets/menu.js?v=202612030008"></script>
+<script src="assets/blooming.js?v=202612030035"></script>
+<script src="assets/menu.js?v=202612030035"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -107,7 +115,7 @@ function confere(valor, gab){
   let lay = null, gab = {}, resp = {}, marks = {};
   if(w.kit_id){
     const { data: kit } = await B.sb.from("workbook_kits").select("layout").eq("id", w.kit_id).maybeSingle();
-    if(kit && kit.layout && kit.layout.src) lay = await fetch(kit.layout.src + "?v=1").then(r => r.ok ? r.json() : null).catch(() => null);
+    if(kit && kit.layout && kit.layout.src) lay = await fetch(kit.layout.src + "?v=3").then(r => r.ok ? r.json() : null).catch(() => null);
     if(adm){ const { data: k } = await B.sb.from("workbook_kit_keys").select("key").eq("kit_id", w.kit_id).maybeSingle(); gab = (k && k.key) || {}; }
     const { data: a } = await B.sb.from("workbook_answers").select("*").eq("workbook_id", id).maybeSingle();
     if(a){ resp = a.answers || {}; marks = a.marks || {}; }
@@ -161,9 +169,9 @@ function confere(valor, gab){
   const pct = v => (v * 100) + "%";
   const F = {};             // i -> {d, el, ov}
   const itens = {};         // "part-ex-item" -> [i...] (opções do mesmo item)
-  lay.f.forEach(([i, pg, x0, y0, x1, y1, t, part, ex, item]) => {
+  lay.f.forEach(([i, pg, x0, y0, x1, y1, t, part, ex, item, lab, text]) => {
     const ov = folhas[pg] && folhas[pg].querySelector(".ov"); if(!ov) return;
-    const d = {i, pg, x0, y0, x1, y1, t, part, ex, item};
+    const d = {i, pg, x0, y0, x1, y1, t, part, ex, item, lab, text};
     let el;
     if(t === "o"){
       el = document.createElement("button"); el.type = "button"; el.className = "o";
@@ -197,46 +205,73 @@ function confere(valor, gab){
     }, 700);
   }
 
-  /* ===== marcas de correção ===== */
-  function limpaMarca(i){
-    const x = F[i]; if(!x) return;
-    x.el.classList.remove("ok", "no", "certa");
-    x.ov.querySelectorAll(`[data-de="${i}"]`).forEach(e => e.remove());
-  }
-  function mostraMarca(i){
-    const x = F[i]; if(!x) return; limpaMarca(i);
-    const m = marks[i]; if(m === undefined) return;
-    const d = x.d;
-    let alvo = x.el, ax = d.x1, ay = d.y0;
-    if(d.t === "o"){ // marca do item fica na opção certa; mostra no que ela escolheu
-      itens[d.k].forEach(j => { F[j].el.classList.remove("ok", "no", "certa"); });
-      const esc_ = itens[d.k].find(j => resp[j]);
-      if(m === true && esc_ !== undefined){ alvo = F[esc_].el; alvo.classList.add("ok"); ax = F[esc_].d.x1; ay = F[esc_].d.y0; }
-      else { if(esc_ !== undefined){ F[esc_].el.classList.add("no"); F[esc_].el.dataset.de = i; ax = F[esc_].d.x1; ay = F[esc_].d.y0; }
-             if(adm) x.el.classList.add("certa"); }
-    } else if(m === true || m === false) alvo.classList.add(m ? "ok" : "no");
-    const bd = document.createElement("span"); bd.className = "bd " + (m === true ? "ok" : m === false ? "no" : "q");
-    bd.textContent = m === true ? "✓" : m === false ? "✗" : "?"; bd.dataset.de = i;
-    bd.style.left = pct(ax); bd.style.top = pct(ay);
-    if(adm) bd.onclick = ev => { ev.stopPropagation(); balao(i, bd); };
-    x.ov.appendChild(bd);
-  }
-  Object.keys(marks).forEach(i => mostraMarca(+i));
+  /* ===== correção item por item (só a teacher revela; o aluno vê o que ela revelar) ===== */
+  const G = gab.f || gab, WHY = gab.w || {};
+  const IT = {};   // "p-e-item" -> {pg,x0,y0,x1,y1,lab}
+  (lay.it || []).forEach(([part, ex, item, pg, x0, y0, x1, y1, lab]) => { IT[part + "-" + ex + "-" + item] = {pg, x0, y0, x1, y1, lab}; });
+  const camposDo = k => Object.values(F).filter(x => x.d.part + "-" + x.d.ex + "-" + x.d.item === k);
+  const fechado = {};   // cartões minimizados (só nesta tela)
 
-  // balão da teacher: mostra a resposta certa e deixa marcar certo / errado
-  let aberto = null;
-  function balao(i, bd){
-    if(aberto) aberto.remove();
-    const x = F[i], g = gab[i];
-    const el = document.createElement("div"); el.className = "balao";
-    const txt = typeof g === "string" ? g.replace(/^\*/, "").split("|").join(" · ") : null;
-    el.innerHTML = (txt ? `<small>${String(g).startsWith("*") ? "Model answer" : "Answer"}</small><b>${esc(txt)}</b>` : `<small>Multiple choice</small>`) +
-      `<div><button data-v="1">Right</button><button data-v="0">Wrong</button></div>`;
-    el.style.left = bd.style.left; el.style.top = `calc(${bd.style.top} + 1.2em)`;
-    el.querySelectorAll("button").forEach(b => b.onclick = ev => { ev.stopPropagation(); marks[i] = b.dataset.v === "1"; mostraMarca(i); salvaMarcas(); el.remove(); aberto = null; });
-    x.ov.appendChild(el); aberto = el;
+  function calcula(k){
+    const fs = camposDo(k), m = {}, ans = [];
+    const ops = fs.filter(x => x.d.t === "o");
+    if(ops.length){
+      const certa = ops.find(x => G[x.d.i] === 1);
+      if(certa){ m[certa.d.i] = !!resp[certa.d.i]; ans.push(certa.d.text || ""); }
+    }
+    fs.filter(x => x.d.t !== "o").forEach(x => {
+      const g = G[x.d.i]; if(g === undefined || g === "-") return;
+      const r = confere(resp[x.d.i], g);
+      m[x.d.i] = r === "q" ? (resp[x.d.i] ? null : false) : r;
+      ans.push((x.d.lab ? x.d.lab + ": " : "") + String(g).replace(/^\*/, "").split("|")[0]);
+    });
+    const v = Object.values(m);
+    const ok = v.length && v.every(x => x === true) ? true : v.some(x => x === false) ? false : null;
+    return {m, a: ans.join("  ·  "), w: WHY[k] || "", ok};
   }
-  document.addEventListener("click", () => { if(aberto){ aberto.remove(); aberto = null; } });
+
+  function limpa(k){
+    camposDo(k).forEach(x => x.el.classList.remove("ok", "no", "certa"));
+    folhas.forEach(f => f.querySelectorAll(`[data-k="${k}"].card, [data-k="${k}"].sel`).forEach(e => e.remove()));
+  }
+
+  function mostra(k){
+    limpa(k);
+    const r = marks[k], pos = IT[k]; if(!r || !pos) return;
+    const ov = folhas[pos.pg].querySelector(".ov");
+    camposDo(k).forEach(x => {
+      const i = x.d.i;
+      if(x.d.t === "o"){
+        if(G === undefined) return;
+        if(r.m[i] !== undefined){ // opção certa
+          x.el.classList.add("certa");
+          const esc_ = camposDo(k).find(y => y.d.t === "o" && resp[y.d.i]);
+          if(esc_) esc_.el.classList.add(esc_.d.i === i ? "ok" : "no");
+        }
+      } else if(r.m[i] === true || r.m[i] === false) x.el.classList.add(r.m[i] ? "ok" : "no");
+    });
+    const cls = r.ok === true ? "ok" : r.ok === false ? "no" : "q";
+    // selinho ao lado da letra (abre / fecha o cartão)
+    const sel = document.createElement("button"); sel.type = "button"; sel.className = "sel s-" + cls; sel.dataset.k = k;
+    sel.textContent = r.ok === true ? "✓" : r.ok === false ? "✗" : "?";
+    sel.style.left = pct(pos.x0); sel.style.top = pct(pos.y0);
+    sel.onclick = ev => { ev.stopPropagation(); fechado[k] = !fechado[k]; mostra(k); };
+    ov.appendChild(sel);
+    if(fechado[k]) return;
+    const c = document.createElement("div"); c.className = "card c-" + cls; c.dataset.k = k;
+    c.style.left = pct(pos.x0 + 0.04); c.style.top = pct(pos.y1 + 0.003);
+    c.innerHTML = `<div class="h">${r.ok === true ? "✓ Correct!" : r.ok === false ? "✗ Not quite" : "? Teacher will check"}<button class="x" aria-label="Close">×</button></div>` +
+      (r.a ? `<div class="ans">Answer: ${esc(r.a)}</div>` : "") + (r.w ? `<div class="why">${esc(r.w)}</div>` : "") +
+      (adm ? `<div class="act"><button class="r">Right</button><button class="w">Wrong</button><button class="hd">Hide answer</button></div>` : "");
+    c.querySelector(".x").onclick = ev => { ev.stopPropagation(); fechado[k] = true; mostra(k); };
+    if(adm){
+      c.querySelector(".r").onclick = ev => { ev.stopPropagation(); Object.keys(r.m).forEach(i => r.m[i] = true); r.ok = true; mostra(k); salvaMarcas(); };
+      c.querySelector(".w").onclick = ev => { ev.stopPropagation(); Object.keys(r.m).forEach(i => { if(r.m[i] !== true) r.m[i] = false; }); r.ok = false; mostra(k); salvaMarcas(); };
+      c.querySelector(".hd").onclick = ev => { ev.stopPropagation(); delete marks[k]; limpa(k); salvaMarcas(); };
+    }
+    c.onclick = ev => ev.stopPropagation();
+    ov.appendChild(c);
+  }
 
   let tMarca = null;
   function salvaMarcas(){
@@ -244,33 +279,26 @@ function confere(valor, gab){
     tMarca = setTimeout(async () => {
       const { error } = await B.sb.from("workbook_answers").upsert({workbook_id: id, marks}, {onConflict:"workbook_id"});
       info.textContent = error ? "Correction not saved. Try again." : "Correction saved";
-    }, 300);
+    }, 250);
   }
 
-  // botão de corrigir em cada exercício (só a teacher)
-  if(adm) lay.p.forEach(([part, ex, pg, x0, y0, x1, y1]) => {
-    const ov = folhas[pg] && folhas[pg].querySelector(".ov"); if(!ov) return;
-    const b = document.createElement("button"); b.type = "button"; b.className = "chk"; b.textContent = "Check";
-    b.style.right = "0.6%"; b.style.top = pct(y0);
-    b.onclick = () => {
-      const campos = lay.f.filter(r => r[7] === part && r[8] === ex);
-      const vistos = new Set();
-      campos.forEach(r => {
-        const i = r[0], t = r[6], g = gab[i];
-        if(t === "o"){
-          const k = part + "-" + ex + "-" + r[9]; if(vistos.has(k)) return; vistos.add(k);
-          const certa = itens[k].find(j => gab[j] === 1); if(certa === undefined) return;
-          marks[certa] = !!resp[certa];
-          itens[k].forEach(j => { if(j !== certa) delete marks[j]; });
-          itens[k].forEach(j => mostraMarca(j));
-        } else {
-          if(g === undefined) return;
-          const r_ = confere(resp[i], g);
-          if(r_ === null) delete marks[i]; else if(r_ === "q") marks[i] = resp[i] ? null : false; else marks[i] = r_;
-          mostraMarca(i);
-        }
-      });
-      salvaMarcas();
+  // o que já foi revelado aparece só com o selinho
+  Object.keys(marks).forEach(k => { if(marks[k] && marks[k].m){ fechado[k] = true; mostra(k); } else delete marks[k]; });
+
+  // letras dos itens viram botão (só pra teacher)
+  if(adm) Object.entries(IT).forEach(([k, pos]) => {
+    const ov = folhas[pos.pg] && folhas[pos.pg].querySelector(".ov"); if(!ov) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "lt adm"; b.title = "Check this item";
+    const naFrente = camposDo(k).some(x => x.d.x0 < pos.x0 + 0.02);   // caixinha no começo da linha: botão vai pra margem
+    b.style.left = pct(pos.x0 - (naFrente ? 0.045 : 0.006)); b.style.top = pct(pos.y0 + 0.001);
+    if(naFrente){ b.textContent = "✓"; b.style.color = "#7a45da"; b.style.font = "700 calc(var(--fs)*.8) Poppins"; }
+    b.style.width = pct(pos.lab && pos.lab.length > 2 ? 0.036 : 0.03); b.style.height = pct(Math.min(pos.y1 - pos.y0, 0.019));
+    b.onclick = ev => {
+      ev.stopPropagation();
+      if(marks[k]){ fechado[k] = !fechado[k]; mostra(k); return; }
+      // fecha o cartão anterior pra não cobrir o próximo item
+      Object.keys(marks).forEach(o => { if(!fechado[o]){ fechado[o] = true; mostra(o); } });
+      marks[k] = calcula(k); fechado[k] = false; mostra(k); salvaMarcas();
     };
     ov.appendChild(b);
   });
@@ -287,8 +315,9 @@ function confere(valor, gab){
       info.textContent = "Live · updated " + new Date().toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
     }
     if(!adm && row.marks){
-      Object.keys(marks).forEach(k => limpaMarca(+k));
-      marks = row.marks; Object.keys(marks).forEach(k => mostraMarca(+k));
+      const antes = marks; marks = row.marks || {};
+      Object.keys(antes).forEach(k => { if(!marks[k]) limpa(k); });
+      Object.keys(marks).forEach(k => { if(!antes[k]) fechado[k] = false; mostra(k); });
     }
   }).subscribe();
 })();
