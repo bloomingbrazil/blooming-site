@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,12 +8,12 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#450FB0">
 <meta name="color-scheme" content="only light">
-<title>Aluno · Painel Blooming</title>
+<title>Student · Blooming Dashboard</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022242">
+<link rel="stylesheet" href="assets/app.css?v=202612022257">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -29,19 +29,38 @@
 .dia{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
 .dia i{display:block;width:100%;background:var(--lilas);border-radius:6px 6px 2px 2px;min-height:2px}
 .dia span{font-size:10px;color:var(--mute)}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 8px}
+.mod{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-decoration:none;color:inherit;background:none;border:0;font:inherit;cursor:pointer;padding:0}
+.mod .ic{--c:#450FB0;width:64px;height:64px;border-radius:50%;color:#fff;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.38),rgba(255,255,255,0) 46%),linear-gradient(160deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000));
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 2px 3px rgba(255,255,255,.35),0 12px 20px -10px var(--c)}
+.mod b{font-size:14px;font-weight:600}
+.mod small{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022242"></script>
-<script src="assets/menu.js?v=202612022242"></script>
+<script src="assets/blooming.js?v=202612022257"></script>
+<script src="assets/menu.js?v=202612022257"></script>
 </head>
 <body>
-<main class="app largo" id="tela"><p class="muted">Carregando…</p></main>
+<main class="app largo" id="tela"><p class="muted">Loading…</p></main>
 <script>
 const esc = B.esc, tela = document.getElementById("tela");
 const horas = s => { s = s || 0; const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60; return h ? `${h}h ${String(m).padStart(2,"0")}min` : m ? `${m} min` : `${ss} s`; };
-const data = d => new Date(d).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"});
-const KIND = {level_test:"Teste de nível", getting_to_know_you:"Getting to know you", speaking_test:"Speaking test"};
-const STATUS = {trial:"Teste grátis", pending_approval:"Esperando aprovação", active:"Aluno(a)", expired:"Acesso encerrado", blocked:"Pausado"};
+const data = d => new Date(d).toLocaleString("en-GB", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"});
+const KIND = {level_test:"Placement test", getting_to_know_you:"Getting to know you", speaking_test:"Speaking test"};
+const STATUS = {trial:"Free trial", pending_approval:"Waiting for approval", active:"Student", expired:"Access ended", blocked:"Paused"};
+
+const SVG = d => `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ESPACOS = [
+  ["Workbook","#D6457A",'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'],
+  ["Content","#450FB0",'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'],
+  ["Trails","#2F6FD6",'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>'],
+  ["Vocabulary","#1F9D74",'<path d="M3 19l5-14 5 14"/><path d="M5 14h6"/><path d="M15 13a3 3 0 1 1 6 0v6"/><path d="M21 16h-3a3 3 0 1 0 0 3"/>'],
+  ["Flashcards","#E58A1F",'<rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/>'],
+  ["Games","#7A45DA",'<rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3"/>'],
+  ["Videos","#D94B4B",'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>'],
+  ["AI Talk","#2AA3B8",'<path d="M4 5h16v11H9l-5 4z"/>']
+];
 
 function barras(lista, total){
   const max = Math.max(1, ...lista.map(x => x.secs));
@@ -52,7 +71,7 @@ function barras(lista, total){
   B.header({here:"painel"});
   const s = await B.requireLogin(); if(!s) return;
   const me = await B.profile();
-  if(!me || !(me.role === "admin" || me.role === "teacher")){ tela.innerHTML = `<div class="card"><h2>Essa página é só da equipe Blooming.</h2></div>`; return; }
+  if(!me || !(me.role === "admin" || me.role === "teacher")){ tela.innerHTML = `<div class="card"><h2>This page is for the Blooming team only.</h2></div>`; return; }
   const id = new URLSearchParams(location.search).get("id");
   const [{ data: p }, { data: ses }] = await Promise.all([
     B.sb.from("profiles").select("*").eq("id", id).maybeSingle(),
@@ -61,12 +80,12 @@ function barras(lista, total){
   // testes feitos logado (pela conta) ou sem login, com o mesmo e-mail
   const { data: subs } = p ? await B.sb.from("intake_submissions").select("*")
     .or(`profile_id.eq.${id},email.ilike.${String(p.email).replace(/[,()"]/g, "")}`).order("created_at", {ascending:false}) : { data: [] };
-  if(!p){ tela.innerHTML = `<div class="card"><h2>Não achamos esse cadastro.</h2><div class="nav"><a class="btn" href="painel.html">← Voltar ao painel</a></div></div>`; return; }
+  if(!p){ tela.innerHTML = `<div class="card"><h2>We couldn't find this account.</h2><div class="nav"><a class="btn" href="painel.html">← Back to dashboard</a></div></div>`; return; }
 
   const v = ses || [];
   const total = v.reduce((a, x) => a + x.seconds, 0);
   const diasUso = new Set(v.map(x => x.started_at.slice(0,10))).size;
-  const ult = v[0] ? data(v[0].last_seen_at) : "nunca";
+  const ult = v[0] ? data(v[0].last_seen_at) : "never";
   const semana = v.filter(x => new Date(x.started_at) > Date.now() - 7 * 864e5).reduce((a, x) => a + x.seconds, 0);
 
   const agrupa = chave => {
@@ -82,55 +101,62 @@ function barras(lista, total){
   const maxDia = Math.max(60, ...dias.map(d => d.secs));
 
   tela.innerHTML = `
-  <div class="nav"><a class="btn ghost" href="painel.html">← Painel</a></div>
+  <div class="nav"><a class="btn ghost" href="painel.html">← Dashboard</a></div>
   <div class="card">
     <div class="tags"><span class="tag">${STATUS[p.status] || p.status}</span>${p.level ? `<span class="tag ok">${p.level}</span>` : ""}</div>
-    <h1>${esc(p.full_name || "(sem nome)")}</h1>
-    <p class="muted">${esc(p.email)} · ${esc(p.phone || "")} · cadastro em ${new Date(p.created_at).toLocaleDateString("pt-BR")}</p>
+    <h1>${esc(p.full_name || "(no name)")}</h1>
+    <p class="muted">${esc(p.email)} · ${esc(p.phone || "")} · joined ${new Date(p.created_at).toLocaleDateString("en-GB")}</p>
     <div class="nav">${p.phone ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${String(p.phone).replace(/\D/g,"")}">WhatsApp</a>` : ""}</div>
-    <div class="field"><label for="meet">Link do Meet do aluno</label>
-      <div class="nav" style="flex-wrap:nowrap"><input type="text" id="meet" placeholder="https://meet.google.com/..." value="${esc(p.meet_url || "")}"><button class="btn cheio" id="salvameet">Salvar</button></div>
-      <span class="muted" style="font-size:13px" id="meetmsg">Aparece pro aluno como o botão "Join class" na área dele.</span></div>
+    <div class="field"><label for="meet">Student's Meet link</label>
+      <div class="nav" style="flex-wrap:nowrap"><input type="text" id="meet" placeholder="https://meet.google.com/..." value="${esc(p.meet_url || "")}"><button class="btn cheio" id="salvameet">Save</button></div>
+      <span class="muted" style="font-size:13px" id="meetmsg">Shows up for the student as the "Join class" button.</span></div>
   </div>
+
+  <section class="card"><h2>${esc((p.full_name || "Student").split(" ")[0])}'s space</h2>
+    <p class="muted" style="font-size:14px">Open any area as this student. In class, the workbook will be live: your pen marks show up for the student, everything is saved for them, and you see their answers as they type.</p>
+    <div class="mods">${ESPACOS.map(([n, c, d]) => `<button class="mod" type="button" data-soon="${n}"><span class="ic" style="--c:${c}">${SVG(d)}</span><b>${n}</b><small>Soon</small></button>`).join("")}</div>
+    <p class="muted" style="font-size:13px" id="soonmsg"></p>
+  </section>
 
   <div class="resumo-num">
-    <div class="num"><b>${horas(total)}</b><span>tempo total no app</span></div>
-    <div class="num"><b>${horas(semana)}</b><span>nos últimos 7 dias</span></div>
-    <div class="num"><b>${diasUso}</b><span>${diasUso === 1 ? "dia" : "dias"} de uso</span></div>
-    <div class="num"><b>${v.length}</b><span>vezes que abriu algo</span></div>
-    <div class="num"><b style="font-size:18px">${ult}</b><span>último acesso</span></div>
+    <div class="num"><b>${horas(total)}</b><span>total time in app</span></div>
+    <div class="num"><b>${horas(semana)}</b><span>in the last 7 days</span></div>
+    <div class="num"><b>${diasUso}</b><span>active ${diasUso === 1 ? "day" : "days"}</span></div>
+    <div class="num"><b>${v.length}</b><span>things opened</span></div>
+    <div class="num"><b style="font-size:18px">${ult}</b><span>last seen</span></div>
   </div>
 
-  <section class="card"><h2>Últimos 14 dias</h2>
-    <div class="dias">${dias.map(d => `<div class="dia" title="${d.d.toLocaleDateString("pt-BR")}: ${horas(d.secs)}"><i style="height:${d.secs / maxDia * 100}%"></i><span>${d.d.getDate()}</span></div>`).join("")}</div>
+  <section class="card"><h2>Last 14 days</h2>
+    <div class="dias">${dias.map(d => `<div class="dia" title="${d.d.toLocaleDateString("en-GB")}: ${horas(d.secs)}"><i style="height:${d.secs / maxDia * 100}%"></i><span>${d.d.getDate()}</span></div>`).join("")}</div>
   </section>
 
-  <section class="card"><h2>Tempo em cada parte</h2>
-    ${porParte.length ? barras(porParte) : `<p class="muted">Ainda não usou o app.</p>`}
+  <section class="card"><h2>Time in each area</h2>
+    ${porParte.length ? barras(porParte) : `<p class="muted">Hasn't used the app yet.</p>`}
   </section>
 
-  <section class="card"><h2>Jogos, lições e vídeos</h2>
-    <p class="muted" style="font-size:14px">Quantas vezes abriu cada um e quanto tempo ficou.</p>
-    ${porItem.length ? barras(porItem) : `<p class="muted">Nada aberto ainda. Assim que as partes da plataforma ficarem prontas, cada jogo e lição aparece aqui.</p>`}
+  <section class="card"><h2>Games, lessons and videos</h2>
+    <p class="muted" style="font-size:14px">How many times each one was opened and for how long.</p>
+    ${porItem.length ? barras(porItem) : `<p class="muted">Nothing opened yet. As each part of the platform goes live, every game and lesson will show up here.</p>`}
   </section>
 
-  <section class="card"><h2>Testes e fichas</h2>
-    ${(subs || []).length ? (subs || []).map(x => `<details class="card" style="padding:14px"><summary style="cursor:pointer"><b>${KIND[x.kind] || x.kind}</b> · ${data(x.created_at)}${x.result && x.result.label ? ` · <span class="tag ok">${esc(x.result.label)}</span>` : ""}</summary>${x.kind === "speaking_test" ? `<div data-spk="${x.id}"><p class="muted">Carregando os áudios…</p></div>` : `<pre class="resp">${esc((x.result && x.result.text) || JSON.stringify(x.answers, null, 2))}</pre>`}${x.notes ? `<p class="note">${esc(x.notes)}</p>` : ""}</details>`).join("") : `<p class="muted">Nenhum teste feito com essa conta ainda.</p>`}
+  <section class="card"><h2>Tests and forms</h2>
+    ${(subs || []).length ? (subs || []).map(x => `<details class="card" style="padding:14px"><summary style="cursor:pointer"><b>${KIND[x.kind] || x.kind}</b> · ${data(x.created_at)}${x.result && x.result.label ? ` · <span class="tag ok">${esc(x.result.label)}</span>` : ""}</summary>${x.kind === "speaking_test" ? `<div data-spk="${x.id}"><p class="muted">Loading the audio…</p></div>` : `<pre class="resp">${esc((x.result && x.result.text) || JSON.stringify(x.answers, null, 2))}</pre>`}${x.notes ? `<p class="note">${esc(x.notes)}</p>` : ""}</details>`).join("") : `<p class="muted">No tests taken with this account yet.</p>`}
   </section>
 
-  <section class="card"><h2>Histórico de acessos</h2>
-    <div class="rolar"><table><thead><tr><th>Quando</th><th>Parte</th><th>O quê</th><th>Tempo</th></tr></thead>
-    <tbody>${v.slice(0,100).map(x => `<tr><td>${data(x.started_at)}</td><td>${esc(x.area)}</td><td>${esc(x.item || "—")}</td><td>${horas(x.seconds)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nada ainda.</td></tr>`}</tbody></table></div>
+  <section class="card"><h2>Activity history</h2>
+    <div class="rolar"><table><thead><tr><th>When</th><th>Area</th><th>What</th><th>Time</th></tr></thead>
+    <tbody>${v.slice(0,100).map(x => `<tr><td>${data(x.started_at)}</td><td>${esc(x.area)}</td><td>${esc(x.item || "—")}</td><td>${horas(x.seconds)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nothing yet.</td></tr>`}</tbody></table></div>
   </section>`;
   document.getElementById("salvameet").onclick = async () => {
     const v = document.getElementById("meet").value.trim(), m = document.getElementById("meetmsg");
-    if(v && !/^https:\/\//.test(v)){ m.textContent = "O link precisa começar com https://"; return; }
+    if(v && !/^https:\/\//.test(v)){ m.textContent = "The link must start with https://"; return; }
     const { error } = await B.sb.from("profiles").update({ meet_url: v || null }).eq("id", p.id);
-    m.textContent = error ? "Não salvou. Tente de novo." : (v ? "Salvo! O aluno já vê o botão Join class." : "Link removido.");
+    m.textContent = error ? "Not saved. Please try again." : (v ? "Saved! The student can now see the Join class button." : "Link removed.");
   };
+  tela.querySelectorAll("[data-soon]").forEach(b => b.onclick = () => { document.getElementById("soonmsg").textContent = b.dataset.soon + " is coming soon."; });
   tela.querySelectorAll("details").forEach(d => d.addEventListener("toggle", async () => {
     const box = d.querySelector("[data-spk]"); if(!d.open || !box || box.dataset.ok) return;
-    box.dataset.ok = 1; box.innerHTML = await B.speakingHtml((subs || []).find(y => y.id === box.dataset.spk)) || `<p class="muted">Sem respostas.</p>`;
+    box.dataset.ok = 1; box.innerHTML = await B.speakingHtml((subs || []).find(y => y.id === box.dataset.spk)) || `<p class="muted">No answers.</p>`;
   }));
 })();
 </script>

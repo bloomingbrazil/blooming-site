@@ -53,9 +53,9 @@
     if(s){
       const p = await profile();
       const isAdm = p && (p.role === "admin" || p.role === "teacher");
-      nav.innerHTML = (isAdm && opts.here !== "painel" ? `<a class="sem" href="painel.html">Painel</a>` : "")
-        + (opts.here !== "area" ? `<a href="area.html">Minha área</a>` : "")
-        + `<button class="sem" id="sair">Sair</button>`;
+      nav.innerHTML = (isAdm && opts.here !== "painel" ? `<a class="sem" href="painel.html">Dashboard</a>` : "")
+        + (opts.here !== "area" ? `<a href="area.html">My area</a>` : "")
+        + `<button class="sem" id="sair">Log out</button>`;
       nav.querySelector("#sair").onclick = async () => { await sb.auth.signOut(); location.href = "index.html"; };
     } else {
       nav.innerHTML = opts.here === "entrar" ? "" : `<a href="entrar.html">Entrar</a>`;
@@ -119,11 +119,11 @@
     }
     return `<div style="display:flex;flex-direction:column;gap:14px">${resp.map((r, k) => `
       <div style="border-bottom:1px solid var(--line);padding-bottom:12px;display:flex;flex-direction:column;gap:6px">
-        <span class="muted" style="font-size:13px">${k+1}. ${esc(r.level)}${r.desafio ? " · desafio" : ""} · ${r.tipo === "extra" ? "pergunta extra" : "pergunta"} · ${r.segundos}s</span>
+        <span class="muted" style="font-size:13px">${k+1}. ${esc(r.level)}${r.desafio ? " · challenge" : ""} · ${r.tipo === "extra" ? "follow-up" : "question"} · ${r.segundos}s</span>
         <b>${esc(r.pergunta)}</b>
-        ${urls[r.audio] ? `<audio controls preload="none" src="${urls[r.audio]}" style="width:100%"></audio>` : `<span class="muted" style="font-size:13px">(áudio não enviado)</span>`}
-        <span style="font-size:14px"><span class="muted">Transcrição${r.transcricao_ia ? " automática" : ""}:</span> ${esc(r.transcricao_ia || r.transcricao || "ainda não transcrito, ouça o áudio")}</span>
-        <span class="muted" style="font-size:13px">Observar: ${esc(r.observar || "")}</span>
+        ${urls[r.audio] ? `<audio controls preload="none" src="${urls[r.audio]}" style="width:100%"></audio>` : `<span class="muted" style="font-size:13px">(audio not uploaded)</span>`}
+        <span style="font-size:14px"><span class="muted">Transcript${r.transcricao_ia ? " (auto)" : ""}:</span> ${esc(r.transcricao_ia || r.transcricao || "not transcribed yet, listen to the audio")}</span>
+        <span class="muted" style="font-size:13px">Look for: ${esc(r.observar || "")}</span>
       </div>`).join("")}</div>`;
   }
 

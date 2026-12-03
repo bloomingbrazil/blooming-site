@@ -26,7 +26,7 @@
     {id:"contato", nome:"Falar com a Blooming", href:"https://wa.me/5585984810351?text=" + encodeURIComponent("Oi! Vim pelo site da Blooming"), icone:I.zap, externo:true}
   ];
   const SO_EQUIPE = [
-    {id:"painel", nome:"Painel", href:"painel.html", icone:I.painel},
+    {id:"painel", nome:"Dashboard", href:"painel.html", icone:I.painel},
     {id:"fonetica", nome:"Fonética e sílabas", icone:I.som, breve:true}
   ];
 
