@@ -130,24 +130,24 @@
           }
           sm.push(tr[tr.length - 1]);
           // brilho por baixo
-          ctx.save(); ctx.shadowColor = "rgba(255,40,60,.75)"; ctx.shadowBlur = W * 0.012;
+          ctx.save(); ctx.shadowColor = "rgba(181,123,240,.85)"; ctx.shadowBlur = W * 0.012;
           for(let k = 1; k < sm.length; k++){
             const vida = Math.max(0, 1 - (agora - sm[k].t) / VIDA);
-            ctx.strokeStyle = "rgb(255,70,80)"; ctx.lineWidth = Math.max(0.5, W * 0.0055 * vida);
+            ctx.strokeStyle = "rgb(181,123,240)"; ctx.lineWidth = Math.max(0.5, W * 0.0055 * vida);
             ctx.beginPath(); ctx.moveTo(sm[k - 1].x * W, sm[k - 1].y * H); ctx.lineTo(sm[k].x * W, sm[k].y * H); ctx.stroke();
           }
           ctx.restore();
           // miolo claro
           for(let k = 1; k < sm.length; k++){
             const vida = Math.max(0, 1 - (agora - sm[k].t) / VIDA);
-            ctx.strokeStyle = "rgb(255,215,220)"; ctx.lineWidth = Math.max(0.3, W * 0.0018 * vida);
+            ctx.strokeStyle = "rgb(244,238,252)"; ctx.lineWidth = Math.max(0.3, W * 0.0018 * vida);
             ctx.beginPath(); ctx.moveTo(sm[k - 1].x * W, sm[k - 1].y * H); ctx.lineTo(sm[k].x * W, sm[k].y * H); ctx.stroke();
           }
         });
         const u = pts[pts.length - 1];
         if(agora - u.t < 250){
           const g = ctx.createRadialGradient(u.x * W, u.y * H, 0, u.x * W, u.y * H, W * 0.011);
-          g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.3, "rgba(255,70,80,1)"); g.addColorStop(1, "rgba(255,40,60,0)");
+          g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.3, "rgba(181,123,240,1)"); g.addColorStop(1, "rgba(122,69,218,0)");
           ctx.fillStyle = g; ctx.beginPath(); ctx.arc(u.x * W, u.y * H, W * 0.011, 0, Math.PI * 2); ctx.fill();
         }
       });
@@ -332,8 +332,8 @@
     const acha = (n, id, meu) => ((meu ? ink : outro)[n] || []).find(q => q.id === id);
     const NCORES = [["yellow","#FFF3A6"],["pink","#FFD1E3"],["mint","#C9F2DC"],["lilac","#E6D9FB"],["blue","#CFE6FF"],["peach","#FFDDB8"],["white","#FFFFFF"]];
     const NEST = [["plain","Plain"],["lined","Lined"],["grid","Grid"],["tape","Tape"]];
-    let ultNota = {cor: "yellow", est: "plain"};
-    try{ ultNota = Object.assign(ultNota, JSON.parse(localStorage.getItem("blooming_nota") || "{}")); }catch(e){}
+    let ultNota = {cor: "lilac", est: "plain"};
+    try{ ultNota = Object.assign(ultNota, JSON.parse(localStorage.getItem("blooming_nota2") || "{}")); }catch(e){}
     const prep = s => { if(!s.w) s.w = 0.34; if(!s.h) s.h = 0.13; return s; };
     let tTexto = null;
     function novaNota(p, x, y){
@@ -400,7 +400,7 @@
         const q = acha(n, s.id, true); if(!q) return; marca();
         if(b.dataset.nc) q.nc = ultNota.cor = b.dataset.nc;
         if(b.dataset.ne) q.ne = ultNota.est = b.dataset.ne;
-        try{ localStorage.setItem("blooming_nota", JSON.stringify(ultNota)); }catch(_){}
+        try{ localStorage.setItem("blooming_nota2", JSON.stringify(ultNota)); }catch(_){}
         posiciona(el, q, true, p.f.clientWidth); marcaEst(); salva();
       });
       let marcouTexto = false;
@@ -497,7 +497,7 @@
     document.body.appendChild(bar);
 
     bar.querySelector(".alfa input").addEventListener("input", e => { alfa = +e.target.value / 100; try{ localStorage.setItem("blooming_ink_alfa", alfa); }catch(_){} atualiza(); });
-    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v9</span>');
+    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v10</span>');
     function barraSel(){ if(!(tool === "select" && sel && sel.ids.length)) escondeMenu(); }
     function atualiza(){
       bar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === tool));
