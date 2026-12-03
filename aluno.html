@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022321">
+<link rel="stylesheet" href="assets/app.css?v=202612022356">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -41,8 +41,8 @@
 .mod small{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022321"></script>
-<script src="assets/menu.js?v=202612022321"></script>
+<script src="assets/blooming.js?v=202612022356"></script>
+<script src="assets/menu.js?v=202612022356"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -241,10 +241,17 @@ function barras(lista, total){
       bt.setAttribute("disabled", ""); wbmsg.textContent = "Uploading…";
       const path = `${t.id}/${Date.now()}.pdf`;
       const up = await B.sb.storage.from("workbooks").upload(path, f, {contentType:"application/pdf", upsert:false});
-      const ins = up.error ? up : await B.sb.from("workbooks").insert({turma_id: t.id, title: tt || f.name.replace(/\.pdf$/i, ""), path});
+      // se o PDF for um dos workbooks interativos que o Claudinho preparou, liga as caixinhas de resposta
+      let kit = null;
+      try{
+        const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", await f.arrayBuffer()))).map(x => x.toString(16).padStart(2, "0")).join("");
+        const { data: k } = await B.sb.from("workbook_kits").select("id").eq("sha256", hash).maybeSingle();
+        kit = k ? k.id : null;
+      }catch(e){}
+      const ins = up.error ? up : await B.sb.from("workbooks").insert({turma_id: t.id, title: tt || f.name.replace(/\.pdf$/i, ""), path, kit_id: kit});
       bt.removeAttribute("disabled");
       if(ins.error){ wbmsg.textContent = "Upload failed. Please try again."; return; }
-      wbmsg.textContent = p ? "Uploaded! The student can see it now." : "Uploaded! The student will see it once linked.";
+      wbmsg.textContent = (p ? "Uploaded! The student can see it now." : "Uploaded! The student will see it once linked.") + (kit ? " Answer boxes are on." : "");
       document.getElementById("wbfile").value = ""; document.getElementById("wbtit").value = "";
       listaWb();
     };
