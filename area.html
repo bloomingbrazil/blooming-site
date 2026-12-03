@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022239">
+<link rel="stylesheet" href="assets/app.css?v=202612022242">
 <style>
 .boasvindas{background:#fff;border:1px solid var(--line);border-radius:26px;padding:clamp(22px,3.5vw,40px);display:flex;flex-direction:column;gap:12px}
 .boasvindas h1{font-size:clamp(28px,4vw,40px)}
@@ -37,15 +37,18 @@
 .barrinha i{display:block;height:100%;background:var(--roxo);border-radius:99px}
 .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:22px 12px;padding:8px 0}
 .mod{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:var(--ink);text-decoration:none}
-.mod .ic{width:clamp(66px,8vw,84px);height:clamp(66px,8vw,84px);border-radius:50%;background:var(--roxo);color:#fff;display:grid;place-items:center;box-shadow:0 10px 22px -12px rgba(69,15,176,.8);transition:transform .15s}
+.mod .ic{--c:var(--roxo);width:clamp(66px,8vw,84px);height:clamp(66px,8vw,84px);border-radius:50%;color:#fff;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.38),rgba(255,255,255,0) 46%),linear-gradient(160deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000));
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 2px 3px rgba(255,255,255,.35),0 12px 20px -10px var(--c);transition:transform .15s,box-shadow .15s}
 .mod .ic svg{width:44%;height:44%}
 .mod:hover .ic{transform:translateY(-3px)}
+.mod:active .ic{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),inset 0 2px 3px rgba(255,255,255,.35),0 6px 12px -8px var(--c)}
 .mod b{font-size:15px;font-weight:600}
 .mod small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:-6px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022239"></script>
-<script src="assets/menu.js?v=202612022239"></script>
+<script src="assets/blooming.js?v=202612022242"></script>
+<script src="assets/menu.js?v=202612022242"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Carregando…</p></main>
@@ -93,11 +96,12 @@ const IC = {
     <div class="passos">${passos.map((x, k) => `<a class="passo ${fez(x.k) ? "ok" : ""}" href="${x.href}"><span class="num">${fez(x.k) ? "✓" : k + 1}</span><div><b>${x.t}</b><span>${fez(x.k) ? "Done. Tap to see it again." : x.d}</span></div></a>`).join("")}</div>
   </section>` : "";
 
+  const COR = {workbook:"#D6457A", conteudo:"#450FB0", trilha:"#2F6FD6", vocab:"#1F9D74", flash:"#E58A1F", jogo:"#7A45DA", video:"#D94B4B", conversa:"#2AA3B8"};
   const mods = [
     a.kind === "student" || a.kind === "admin" ? ["workbook","Workbook"] : null,
     ["conteudo","Content"], ["trilha","Trails"], ["vocab","Vocabulary"], ["flash","Flashcards"],
     ["jogo","Games"], ["video","Videos"], ["conversa","AI Talk"]].filter(Boolean);
-  const plataforma = a.full ? `<section class="secao"><div class="mods">${mods.map(m => `<div class="mod breve"><span class="ic">${IC[m[0]]}</span><b>${m[1]}</b><small>Soon</small></div>`).join("")}</div></section>` : "";
+  const plataforma = a.full ? `<section class="secao"><div class="mods">${mods.map(m => `<div class="mod breve"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b><small>Soon</small></div>`).join("")}</div></section>` : "";
 
   tela.innerHTML = topo + prim + plataforma;
 
