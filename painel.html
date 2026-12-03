@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022300">
+<link rel="stylesheet" href="assets/app.css?v=202612022303">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -39,8 +39,8 @@ select.mini{width:auto;padding:6px 10px;border-radius:10px;font-size:14px}
 .est small{font-size:12px;color:var(--mute)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022300"></script>
-<script src="assets/menu.js?v=202612022300"></script>
+<script src="assets/blooming.js?v=202612022303"></script>
+<script src="assets/menu.js?v=202612022303"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -52,7 +52,7 @@ const STATUS = {trial:["Free trial",""], pending_approval:["Waiting for approval
 const data = d => new Date(d).toLocaleString("en-GB", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"});
 const iniciais = n => { const w = String(n || "").trim().split(/\s+/).filter(Boolean); return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length-1][0] : "")).toUpperCase(); };
 const COR_NIVEL = {A1:"#9B6FE0", A2:"#8A5BDB", B1:"#B57BF0", B2:"#7A45DA", C1:"#450FB0"};
-let perfis = [], subs = [], uso = {}, busca = "";
+let perfis = [], subs = [], uso = {}, turma = [], busca = "";
 const horas = s => { s = s || 0; const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h}h ${String(m).padStart(2,"0")}min` : `${m} min`; };
 
 (async () => {
@@ -67,11 +67,13 @@ const horas = s => { s = s || 0; const h = Math.floor(s / 3600), m = Math.round(
 })();
 
 async function carregar(){
-  const [a, b, c] = await Promise.all([
+  const [a, b, c, d] = await Promise.all([
     B.sb.from("profiles").select("*").order("created_at", {ascending:false}),
     B.sb.from("intake_submissions").select("*").order("created_at", {ascending:false}).limit(300),
-    B.sb.from("activity_summary").select("*")
+    B.sb.from("activity_summary").select("*"),
+    B.sb.from("turma").select("*").order("nome")
   ]);
+  turma = (d && d.data) || [];
   uso = Object.fromEntries((c.data || []).map(r => [r.profile_id, r]));
   if(a.error || b.error){ tela.innerHTML = `<div class="card"><p class="msg erro">We couldn't load the data right now. Please reload the page.</p></div>`; return; }
   perfis = a.data; subs = b.data;
@@ -81,6 +83,8 @@ async function carregar(){
 function desenhar(){
   const pend = perfis.filter(x => x.status === "pending_approval" && x.role !== "admin" && x.role !== "teacher");
   const alunos = perfis.filter(x => x.status === "active" && x.role === "student");
+  const livresT = turma.filter(x => !x.profile_id);
+  const casaT = t => !busca || String(t.nome).toLowerCase().includes(busca);
   const naoVistos = subs.filter(x => !x.reviewed_at);
   const casa = t => !busca || [t.full_name, t.email, t.phone].join(" ").toLowerCase().includes(busca);
 
@@ -93,10 +97,14 @@ function desenhar(){
     <div class="num"><b>${naoVistos.length}</b><span>tests to review</span></div>
   </div>
   <section class="card">
-    <h2>My students</h2>
-    ${alunos.filter(casa).length ? `<div class="turma">${alunos.filter(casa).sort((a, b) => String(a.full_name).localeCompare(String(b.full_name))).map(x => `
-      <a class="est" href="aluno.html?id=${x.id}"><span class="av" style="--c:${COR_NIVEL[x.level] || "#450FB0"}">${esc(iniciais(x.full_name))}</span>
-        <b>${esc(x.full_name || "(no name)")}</b><small>${x.level || "No level yet"}</small></a>`).join("")}</div>` : `<p class="muted">No approved students yet.</p>`}
+    <div class="linha"><h2 style="flex:1;margin:0">My students</h2><button class="btn" id="novot">Add student</button></div>
+    <div id="novobox" hidden class="linha" style="background:var(--soft);padding:14px;border-radius:14px">
+      <input type="text" id="novonome" placeholder="Student's name" style="flex:1;min-width:180px">
+      <select class="mini" id="novonivel"><option value="">Level</option>${["A1","A2","B1","B2","C1"].map(n => `<option>${n}</option>`).join("")}</select>
+      <button class="btn cheio" id="criat">Create button</button></div>
+    ${turma.filter(casaT).length ? `<div class="turma">${turma.filter(casaT).map(x => `
+      <a class="est" href="aluno.html?t=${x.id}"><span class="av" style="--c:${COR_NIVEL[x.nivel] || "#450FB0"}">${esc(iniciais(x.nome))}</span>
+        <b>${esc(x.nome)}</b><small>${x.profile_id ? (x.nivel || "No level yet") : "Not linked yet"}</small></a>`).join("")}</div>` : `<p class="muted">No students yet. Tap "Add student" to create the first button.</p>`}
   </section>
 
   <div class="card" style="flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 20px">
@@ -109,6 +117,7 @@ function desenhar(){
     ${pend.filter(casa).length ? `<div class="lista">${pend.filter(casa).map(x => `
       <div class="linha" style="border-bottom:1px solid var(--line);padding-bottom:10px">
         <div style="flex:1;min-width:200px"><b>${esc(x.full_name || "(no name)")}</b><br><span class="muted" style="font-size:14px">${esc(x.email)} · ${esc(x.phone || "")} · ${data(x.created_at)}</span></div>
+        <select class="mini" id="lig-${x.id}" aria-label="Student button"><option value="">New student button</option>${livresT.map(t => `<option value="${t.id}">Link to ${esc(t.nome)}</option>`).join("")}</select>
         <button class="btn cheio" data-aprovar="${x.id}">Approve as student</button>
         <button class="btn ghost" data-recusar="${x.id}">Not a student</button>
       </div>`).join("")}</div>` : `<p class="muted">No one waiting right now.</p>`}
@@ -177,10 +186,17 @@ function desenhar(){
   const bx = document.getElementById("busca");
   bx.oninput = () => { busca = bx.value.trim().toLowerCase(); const pos = bx.selectionStart; desenhar(); const n = document.getElementById("busca"); n.focus(); n.setSelectionRange(pos, pos); };
 
-  tela.querySelectorAll("[data-aprovar]").forEach(b => b.onclick = () => muda(b.dataset.aprovar, {role:"student", status:"active", approved_at:new Date().toISOString()}));
+  tela.querySelectorAll("[data-aprovar]").forEach(b => b.onclick = () => aprovar(b.dataset.aprovar));
+  document.getElementById("novot").onclick = () => { const bx = document.getElementById("novobox"); bx.hidden = !bx.hidden; if(!bx.hidden) document.getElementById("novonome").focus(); };
+  document.getElementById("criat").onclick = async () => {
+    const nome = document.getElementById("novonome").value.trim(); if(!nome) return;
+    const { data, error } = await B.sb.from("turma").insert({nome, nivel: document.getElementById("novonivel").value || null}).select().single();
+    if(error){ alert("Couldn't create right now. Please try again."); return; }
+    location.href = "aluno.html?t=" + data.id;
+  };
   tela.querySelectorAll("[data-recusar]").forEach(b => b.onclick = () => muda(b.dataset.recusar, {status:"trial", wants_to_be_student:false}));
   tela.querySelectorAll("[data-pausar]").forEach(b => b.onclick = () => { if(confirm("Pause this student's access?")) muda(b.dataset.pausar, {status:"blocked"}); });
-  tela.querySelectorAll("[data-nivel]").forEach(s => s.onchange = () => muda(s.dataset.nivel, {level:s.value || null}, true));
+  tela.querySelectorAll("[data-nivel]").forEach(s => s.onchange = () => { muda(s.dataset.nivel, {level:s.value || null}, true); const t = turma.find(y => y.profile_id === s.dataset.nivel); if(t){ t.nivel = s.value || null; B.sb.from("turma").update({nivel: t.nivel}).eq("id", t.id).then(() => {}); } });
   tela.querySelectorAll("[data-copiar]").forEach(b => b.onclick = async () => {
     const x = subs.find(y => y.id === b.dataset.copiar);
     try{ await navigator.clipboard.writeText((x.result && x.result.text) || JSON.stringify(x.answers, null, 2)); b.textContent = "Copied!"; }catch(e){ b.textContent = "Couldn't copy"; }
@@ -194,6 +210,24 @@ function desenhar(){
     x.reviewed_at = x.reviewed_at || new Date().toISOString(); x.notes = notes;
     m.className = "msg ok"; m.textContent = "Saved!";
   });
+}
+
+async function aprovar(id){
+  const x = perfis.find(y => y.id === id), sel = document.getElementById("lig-" + id);
+  const slot = sel && sel.value ? turma.find(t => t.id === sel.value) : turma.find(t => t.profile_id === id);
+  const campos = {role:"student", status:"active", approved_at:new Date().toISOString()};
+  if(slot){
+    const a = await B.sb.from("turma").update({profile_id: id}).eq("id", slot.id);
+    if(a.error){ alert("Couldn't approve right now. Please try again."); return; }
+    slot.profile_id = id;
+    if(slot.nivel) campos.level = slot.nivel;
+    if(slot.meet_url) campos.meet_url = slot.meet_url;
+  } else {
+    const { data, error } = await B.sb.from("turma").insert({nome: x.full_name || x.email, nivel: x.level || null, profile_id: id}).select().single();
+    if(error){ alert("Couldn't approve right now. Please try again."); return; }
+    turma.push(data);
+  }
+  await muda(id, campos);
 }
 
 async function muda(id, campos, quieto){

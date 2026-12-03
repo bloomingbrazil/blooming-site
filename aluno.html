@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022300">
+<link rel="stylesheet" href="assets/app.css?v=202612022303">
 <style>
 .resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
@@ -41,8 +41,8 @@
 .mod small{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612022300"></script>
-<script src="assets/menu.js?v=202612022300"></script>
+<script src="assets/blooming.js?v=202612022303"></script>
+<script src="assets/menu.js?v=202612022303"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -75,22 +75,42 @@ function barras(lista, total){
   const s = await B.requireLogin(); if(!s) return;
   const me = await B.profile();
   if(!me || !(me.role === "admin" || me.role === "teacher")){ tela.innerHTML = `<div class="card"><h2>This page is for the Blooming team only.</h2></div>`; return; }
-  const id = new URLSearchParams(location.search).get("id");
-  const [{ data: p }, { data: ses }] = await Promise.all([
-    B.sb.from("profiles").select("*").eq("id", id).maybeSingle(),
-    B.sb.from("activity_sessions").select("*").eq("profile_id", id).order("started_at", {ascending:false}).limit(2000)
-  ]);
-  // testes feitos logado (pela conta) ou sem login, com o mesmo e-mail
-  const { data: subs } = p ? await B.sb.from("intake_submissions").select("*")
-    .or(`profile_id.eq.${id},email.ilike.${String(p.email).replace(/[,()"]/g, "")}`).order("created_at", {ascending:false}) : { data: [] };
-  if(!p){ tela.innerHTML = `<div class="card"><h2>We couldn't find this account.</h2><div class="nav"><a class="btn" href="painel.html">← Back to dashboard</a></div></div>`; return; }
+  const q = new URLSearchParams(location.search);
+  let t = null, p = null;
+  if(q.get("t")){
+    ({ data: t } = await B.sb.from("turma").select("*").eq("id", q.get("t")).maybeSingle());
+    if(t && t.profile_id) ({ data: p } = await B.sb.from("profiles").select("*").eq("id", t.profile_id).maybeSingle());
+  } else if(q.get("id")){
+    ({ data: p } = await B.sb.from("profiles").select("*").eq("id", q.get("id")).maybeSingle());
+    if(p){ const r = await B.sb.from("turma").select("*").eq("profile_id", p.id).maybeSingle(); t = r.data; }
+  }
+  if(!t && !p){ tela.innerHTML = `<div class="card"><h2>We couldn't find this student.</h2><div class="nav"><a class="btn" href="painel.html">← Back to dashboard</a></div></div>`; return; }
 
-  const v = ses || [];
+  let v = [], subs = [];
+  if(p){
+    const [{ data: ses }, { data: sb2 }] = await Promise.all([
+      B.sb.from("activity_sessions").select("*").eq("profile_id", p.id).order("started_at", {ascending:false}).limit(2000),
+      B.sb.from("intake_submissions").select("*").or(`profile_id.eq.${p.id},email.ilike.${String(p.email).replace(/[,()"]/g, "")}`).order("created_at", {ascending:false})
+    ]);
+    v = ses || []; subs = sb2 || [];
+  }
+  let livres = [];
+  if(t && !p){
+    const [{ data: perfis }, { data: tur }] = await Promise.all([
+      B.sb.from("profiles").select("id,full_name,email,role,status").order("created_at", {ascending:false}),
+      B.sb.from("turma").select("profile_id")
+    ]);
+    const usados = new Set((tur || []).map(x => x.profile_id).filter(Boolean));
+    livres = (perfis || []).filter(x => x.role !== "admin" && x.role !== "teacher" && !usados.has(x.id));
+  }
+
+  const nome = (t && t.nome) || (p && p.full_name) || "(no name)";
+  const nivel = (t && t.nivel) || (p && p.level) || "";
+  const meet = (t && t.meet_url) || (p && p.meet_url) || "";
   const total = v.reduce((a, x) => a + x.seconds, 0);
   const diasUso = new Set(v.map(x => x.started_at.slice(0,10))).size;
   const ult = v[0] ? data(v[0].last_seen_at) : "never";
   const semana = v.filter(x => new Date(x.started_at) > Date.now() - 7 * 864e5).reduce((a, x) => a + x.seconds, 0);
-
   const agrupa = chave => {
     const m = {};
     v.forEach(x => { const k = chave(x); if(!k) return; m[k] = m[k] || {nome:k, secs:0, vezes:0}; m[k].secs += x.seconds; m[k].vezes++; });
@@ -98,24 +118,30 @@ function barras(lista, total){
   };
   const porParte = agrupa(x => x.area);
   const porItem = agrupa(x => x.item ? x.area + " · " + x.item : null);
-
   const hoje = new Date(); hoje.setHours(0,0,0,0);
-  const dias = [...Array(14)].map((_, i) => { const d = new Date(hoje - (13 - i) * 864e5); const k = d.toISOString().slice(0,10); return {d, secs: v.filter(x => new Date(x.started_at).toDateString() === d.toDateString()).reduce((a, x) => a + x.seconds, 0)}; });
+  const dias = [...Array(14)].map((_, i) => { const d = new Date(hoje - (13 - i) * 864e5); return {d, secs: v.filter(x => new Date(x.started_at).toDateString() === d.toDateString()).reduce((a, x) => a + x.seconds, 0)}; });
   const maxDia = Math.max(60, ...dias.map(d => d.secs));
 
-  tela.innerHTML = `
-  <div class="nav"><a class="btn ghost" href="painel.html">← Dashboard</a></div>
-  <div class="card">
-    <div class="tags"><span class="tag">${STATUS[p.status] || p.status}</span>${p.level ? `<span class="tag ok">${p.level}</span>` : ""}</div>
-    <h1>${esc(p.full_name || "(no name)")}</h1>
-    <p class="muted">${esc(p.email)} · ${esc(p.phone || "")} · joined ${new Date(p.created_at).toLocaleDateString("en-GB")}</p>
-    <div class="nav">${p.phone ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${String(p.phone).replace(/\D/g,"")}">WhatsApp</a>` : ""}</div>
+  const cab = `<div class="card">
+    <div class="tags">${p ? `<span class="tag">${STATUS[p.status] || p.status}</span>` : `<span class="tag alerta">Not linked yet</span>`}${nivel ? `<span class="tag ok">${nivel}</span>` : ""}</div>
+    <h1>${esc(nome)}</h1>
+    ${p ? `<p class="muted">${esc(p.email)} · ${esc(p.phone || "")} · joined ${new Date(p.created_at).toLocaleDateString("en-GB")}</p>
+      <div class="nav">${p.phone ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${String(p.phone).replace(/\D/g,"")}">WhatsApp</a>` : ""}</div>` : ""}
+    ${t ? `<div class="field"><label for="tnome">Name on the button</label><input type="text" id="tnome" value="${esc(t.nome)}"></div>
+      <div class="field"><label for="tnivel">Level</label><select id="tnivel"><option value="">No level yet</option>${["A1","A2","B1","B2","C1"].map(n => `<option ${nivel === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>` : ""}
     <div class="field"><label for="meet">Student's Meet link</label>
-      <div class="nav" style="flex-wrap:nowrap"><input type="text" id="meet" placeholder="https://meet.google.com/..." value="${esc(p.meet_url || "")}"><button class="btn cheio" id="salvameet">Save</button></div>
-      <span class="muted" style="font-size:13px" id="meetmsg">Shows up for the student as the "Join class" button.</span></div>
-  </div>
+      <input type="text" id="meet" placeholder="https://meet.google.com/..." value="${esc(meet)}">
+      <span class="muted" style="font-size:13px">Shows up for the student as the "Join class" button.</span></div>
+    <div class="nav"><button class="btn cheio" id="salva">Save</button><span class="muted" style="font-size:13px" id="salvamsg"></span></div>
+  </div>`;
 
-  <section class="card"><h2>${esc((p.full_name || "Student").split(" ")[0])}'s space</h2>
+  const ligar = t && !p ? `<section class="card"><h2>Link to an account</h2>
+    <p class="muted" style="font-size:14px">When ${esc(nome.split(" ")[0])} creates an account on the site, pick it here. Everything on this button (workbooks, notes) becomes theirs.</p>
+    ${livres.length ? `<div class="nav" style="flex-wrap:nowrap"><select id="conta"><option value="">Choose an account</option>${livres.map(x => `<option value="${x.id}">${esc(x.full_name || "(no name)")} · ${esc(x.email)}</option>`).join("")}</select><button class="btn cheio" id="liga">Link</button></div>`
+      : `<p class="muted">No free accounts right now. Once the student signs up, it will show up here.</p>`}
+  </section>` : "";
+
+  const espaco = t ? `<section class="card"><h2>${esc(nome.split(" ")[0])}'s space</h2>
     <p class="muted" style="font-size:14px">Open any area as this student. In class, the workbook will be live: your pen marks show up for the student, everything is saved for them, and you see their answers as they type.</p>
     <div class="mods">${ESPACOS.map(([n, c, d]) => n === "Workbook"
       ? `<button class="mod" type="button" id="abrewb"><span class="ic" style="--c:${c}">${SVG(d)}</span><b>${n}</b></button>`
@@ -129,8 +155,9 @@ function barras(lista, total){
         <input type="file" id="wbfile" accept="application/pdf">
         <div class="nav"><button class="btn cheio" id="wbsobe">Upload</button><span class="muted" style="font-size:13px" id="wbmsg"></span></div></div>
     </div>
-  </section>
+  </section>` : (p ? `<section class="card"><h2>No student button yet</h2><p class="muted">Approve this person as a student on the dashboard to create their button.</p></section>` : "");
 
+  const uso = p ? `
   <div class="resumo-num">
     <div class="num"><b>${horas(total)}</b><span>total time in app</span></div>
     <div class="num"><b>${horas(semana)}</b><span>in the last 7 days</span></div>
@@ -138,67 +165,93 @@ function barras(lista, total){
     <div class="num"><b>${v.length}</b><span>things opened</span></div>
     <div class="num"><b style="font-size:18px">${ult}</b><span>last seen</span></div>
   </div>
-
   <section class="card"><h2>Last 14 days</h2>
     <div class="dias">${dias.map(d => `<div class="dia" title="${d.d.toLocaleDateString("en-GB")}: ${horas(d.secs)}"><i style="height:${d.secs / maxDia * 100}%"></i><span>${d.d.getDate()}</span></div>`).join("")}</div>
   </section>
-
-  <section class="card"><h2>Time in each area</h2>
-    ${porParte.length ? barras(porParte) : `<p class="muted">Hasn't used the app yet.</p>`}
-  </section>
-
+  <section class="card"><h2>Time in each area</h2>${porParte.length ? barras(porParte) : `<p class="muted">Hasn't used the app yet.</p>`}</section>
   <section class="card"><h2>Games, lessons and videos</h2>
     <p class="muted" style="font-size:14px">How many times each one was opened and for how long.</p>
-    ${porItem.length ? barras(porItem) : `<p class="muted">Nothing opened yet. As each part of the platform goes live, every game and lesson will show up here.</p>`}
-  </section>
-
+    ${porItem.length ? barras(porItem) : `<p class="muted">Nothing opened yet. As each part of the platform goes live, every game and lesson will show up here.</p>`}</section>
   <section class="card"><h2>Tests and forms</h2>
-    ${(subs || []).length ? (subs || []).map(x => `<details class="card" style="padding:14px"><summary style="cursor:pointer"><b>${KIND[x.kind] || x.kind}</b> · ${data(x.created_at)}${x.result && x.result.label ? ` · <span class="tag ok">${esc(x.result.label)}</span>` : ""}</summary>${x.kind === "speaking_test" ? `<div data-spk="${x.id}"><p class="muted">Loading the audio…</p></div>` : `<pre class="resp">${esc((x.result && x.result.text) || JSON.stringify(x.answers, null, 2))}</pre>`}${x.notes ? `<p class="note">${esc(x.notes)}</p>` : ""}</details>`).join("") : `<p class="muted">No tests taken with this account yet.</p>`}
-  </section>
-
+    ${subs.length ? subs.map(x => `<details class="card" style="padding:14px"><summary style="cursor:pointer"><b>${KIND[x.kind] || x.kind}</b> · ${data(x.created_at)}${x.result && x.result.label ? ` · <span class="tag ok">${esc(x.result.label)}</span>` : ""}</summary>${x.kind === "speaking_test" ? `<div data-spk="${x.id}"><p class="muted">Loading the audio…</p></div>` : `<pre class="resp">${esc((x.result && x.result.text) || JSON.stringify(x.answers, null, 2))}</pre>`}${x.notes ? `<p class="note">${esc(x.notes)}</p>` : ""}</details>`).join("") : `<p class="muted">No tests taken with this account yet.</p>`}</section>
   <section class="card"><h2>Activity history</h2>
     <div class="rolar"><table><thead><tr><th>When</th><th>Area</th><th>What</th><th>Time</th></tr></thead>
     <tbody>${v.slice(0,100).map(x => `<tr><td>${data(x.started_at)}</td><td>${esc(x.area)}</td><td>${esc(x.item || "—")}</td><td>${horas(x.seconds)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nothing yet.</td></tr>`}</tbody></table></div>
-  </section>`;
-  document.getElementById("salvameet").onclick = async () => {
-    const v = document.getElementById("meet").value.trim(), m = document.getElementById("meetmsg");
-    if(v && !/^https:\/\//.test(v)){ m.textContent = "The link must start with https://"; return; }
-    const { error } = await B.sb.from("profiles").update({ meet_url: v || null }).eq("id", p.id);
-    m.textContent = error ? "Not saved. Please try again." : (v ? "Saved! The student can now see the Join class button." : "Link removed.");
+  </section>` : "";
+
+  tela.innerHTML = `<div class="nav"><a class="btn ghost" href="painel.html">← Dashboard</a></div>` + cab + ligar + espaco + uso
+    + (t ? `<div class="nav"><button class="btn ghost" id="apagat" style="color:#b3261e">Delete this student button</button></div>` : "");
+
+  const msg = document.getElementById("salvamsg");
+  document.getElementById("salva").onclick = async () => {
+    const m = document.getElementById("meet").value.trim();
+    if(m && !/^https:\/\//.test(m)){ msg.textContent = "The Meet link must start with https://"; return; }
+    const nv = t ? document.getElementById("tnivel").value || null : (p && p.level) || null;
+    let err = null;
+    if(t){
+      const nm = document.getElementById("tnome").value.trim();
+      if(!nm){ msg.textContent = "Write a name for the button."; return; }
+      ({ error: err } = await B.sb.from("turma").update({nome: nm, nivel: nv, meet_url: m || null}).eq("id", t.id));
+    }
+    if(!err && p) ({ error: err } = await B.sb.from("profiles").update({meet_url: m || null, level: nv}).eq("id", p.id));
+    msg.textContent = err ? "Not saved. Please try again." : "Saved!";
   };
-  const wbbox = document.getElementById("wbbox"), wbmsg = document.getElementById("wbmsg");
-  async function listaWb(){
-    const { data: wbs } = await B.sb.from("workbooks").select("*").eq("profile_id", p.id).order("created_at", {ascending:false});
-    document.getElementById("wblista").innerHTML = (wbs || []).length ? wbs.map(w => `<div class="linha" style="border-bottom:1px solid var(--line);padding-bottom:10px">
-      <div style="flex:1;min-width:180px"><b>${esc(w.title)}</b><br><span class="muted" style="font-size:13px">added ${data(w.created_at)}</span></div>
-      <a class="btn cheio" href="workbook.html?id=${w.id}">Open</a><button class="btn ghost" data-apaga="${w.id}" data-path="${esc(w.path)}">Remove</button></div>`).join("")
-      : `<p class="muted">No workbook yet. Upload the first one below.</p>`;
-    document.querySelectorAll("[data-apaga]").forEach(b => b.onclick = async () => {
-      if(!confirm("Remove this workbook? The student won't see it anymore.")) return;
-      await B.sb.storage.from("workbooks").remove([b.dataset.path]);
-      await B.sb.from("workbooks").delete().eq("id", b.dataset.apaga);
+  const liga = document.getElementById("liga");
+  if(liga) liga.onclick = async () => {
+    const pid = document.getElementById("conta").value; if(!pid) return;
+    const c = livres.find(x => x.id === pid);
+    if(!confirm(`Link "${t.nome}" to ${c.full_name || c.email}? They'll become an active student.`)) return;
+    const a = await B.sb.from("turma").update({profile_id: pid}).eq("id", t.id);
+    const b = a.error ? a : await B.sb.from("profiles").update({role:"student", status:"active", approved_at:new Date().toISOString(), level:t.nivel, meet_url:t.meet_url}).eq("id", pid);
+    if(b.error){ alert("Couldn't link right now. Please try again."); return; }
+    location.reload();
+  };
+  const apagat = document.getElementById("apagat");
+  if(apagat) apagat.onclick = async () => {
+    if(!confirm(`Delete the button "${t.nome}"? Their workbooks will be deleted too. The account itself stays.`)) return;
+    const { data: wbs } = await B.sb.from("workbooks").select("path").eq("turma_id", t.id);
+    if((wbs || []).length) await B.sb.storage.from("workbooks").remove(wbs.map(w => w.path));
+    const { error } = await B.sb.from("turma").delete().eq("id", t.id);
+    if(error){ alert("Couldn't delete right now."); return; }
+    location.href = "painel.html";
+  };
+
+  if(t){
+    const wbbox = document.getElementById("wbbox"), wbmsg = document.getElementById("wbmsg");
+    async function listaWb(){
+      const { data: wbs } = await B.sb.from("workbooks").select("*").eq("turma_id", t.id).order("created_at", {ascending:false});
+      document.getElementById("wblista").innerHTML = (wbs || []).length ? wbs.map(w => `<div class="linha" style="border-bottom:1px solid var(--line);padding-bottom:10px">
+        <div style="flex:1;min-width:180px"><b>${esc(w.title)}</b><br><span class="muted" style="font-size:13px">added ${data(w.created_at)}</span></div>
+        <a class="btn cheio" href="workbook.html?id=${w.id}">Open</a><button class="btn ghost" data-apaga="${w.id}" data-path="${esc(w.path)}">Remove</button></div>`).join("")
+        : `<p class="muted">No workbook yet. Upload the first one below.</p>`;
+      document.querySelectorAll("[data-apaga]").forEach(b => b.onclick = async () => {
+        if(!confirm("Remove this workbook? The student won't see it anymore.")) return;
+        await B.sb.storage.from("workbooks").remove([b.dataset.path]);
+        await B.sb.from("workbooks").delete().eq("id", b.dataset.apaga);
+        listaWb();
+      });
+    }
+    document.getElementById("abrewb").onclick = () => { wbbox.hidden = !wbbox.hidden; if(!wbbox.hidden) listaWb(); };
+    document.getElementById("wbsobe").onclick = async ev => {
+      const bt = ev.currentTarget, f = document.getElementById("wbfile").files[0], tt = document.getElementById("wbtit").value.trim();
+      if(!f){ wbmsg.textContent = "Choose the PDF first."; return; }
+      if(f.type !== "application/pdf"){ wbmsg.textContent = "It needs to be a PDF."; return; }
+      if(f.size > 50 * 1024 * 1024){ wbmsg.textContent = "Max size is 50 MB."; return; }
+      bt.setAttribute("disabled", ""); wbmsg.textContent = "Uploading…";
+      const path = `${t.id}/${Date.now()}.pdf`;
+      const up = await B.sb.storage.from("workbooks").upload(path, f, {contentType:"application/pdf", upsert:false});
+      const ins = up.error ? up : await B.sb.from("workbooks").insert({turma_id: t.id, title: tt || f.name.replace(/\.pdf$/i, ""), path});
+      bt.removeAttribute("disabled");
+      if(ins.error){ wbmsg.textContent = "Upload failed. Please try again."; return; }
+      wbmsg.textContent = p ? "Uploaded! The student can see it now." : "Uploaded! The student will see it once linked.";
+      document.getElementById("wbfile").value = ""; document.getElementById("wbtit").value = "";
       listaWb();
-    });
+    };
+    tela.querySelectorAll("[data-soon]").forEach(b => b.onclick = () => { document.getElementById("soonmsg").textContent = b.dataset.soon + " is coming soon."; });
   }
-  document.getElementById("abrewb").onclick = () => { wbbox.hidden = !wbbox.hidden; if(!wbbox.hidden) listaWb(); };
-  document.getElementById("wbsobe").onclick = async ev => {
-    const f = document.getElementById("wbfile").files[0], t = document.getElementById("wbtit").value.trim();
-    if(!f){ wbmsg.textContent = "Choose the PDF first."; return; }
-    if(f.type !== "application/pdf"){ wbmsg.textContent = "It needs to be a PDF."; return; }
-    if(f.size > 50 * 1024 * 1024){ wbmsg.textContent = "Max size is 50 MB."; return; }
-    ev.currentTarget.setAttribute("disabled", ""); wbmsg.textContent = "Uploading…";
-    const path = `${p.id}/${Date.now()}.pdf`;
-    const up = await B.sb.storage.from("workbooks").upload(path, f, {contentType:"application/pdf", upsert:false});
-    const ins = up.error ? up : await B.sb.from("workbooks").insert({profile_id: p.id, title: t || f.name.replace(/\.pdf$/i, ""), path});
-    ev.currentTarget.removeAttribute("disabled");
-    if(ins.error){ wbmsg.textContent = "Upload failed. Please try again."; return; }
-    wbmsg.textContent = "Uploaded! The student can see it now."; document.getElementById("wbfile").value = ""; document.getElementById("wbtit").value = "";
-    listaWb();
-  };
-  tela.querySelectorAll("[data-soon]").forEach(b => b.onclick = () => { document.getElementById("soonmsg").textContent = b.dataset.soon + " is coming soon."; });
   tela.querySelectorAll("details").forEach(d => d.addEventListener("toggle", async () => {
     const box = d.querySelector("[data-spk]"); if(!d.open || !box || box.dataset.ok) return;
-    box.dataset.ok = 1; box.innerHTML = await B.speakingHtml((subs || []).find(y => y.id === box.dataset.spk)) || `<p class="muted">No answers.</p>`;
+    box.dataset.ok = 1; box.innerHTML = await B.speakingHtml(subs.find(y => y.id === box.dataset.spk)) || `<p class="muted">No answers.</p>`;
   }));
 })();
 </script>

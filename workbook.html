@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612022300">
+<link rel="stylesheet" href="assets/app.css?v=202612022303">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -26,8 +26,8 @@
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612022300"></script>
-<script src="assets/menu.js?v=202612022300"></script>
+<script src="assets/blooming.js?v=202612022303"></script>
+<script src="assets/menu.js?v=202612022303"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -44,7 +44,7 @@ const KEY = "blooming_wb_pos";
 
   if(!id){
     if(adm){ tela.innerHTML = `<div class="card"><h2>Pick a student</h2><p>Each student's workbook lives on their page in the dashboard.</p><div class="nav"><a class="btn cheio" href="painel.html">Open dashboard</a></div></div>`; return; }
-    const { data: wbs } = await B.sb.from("workbooks").select("*").eq("profile_id", me.id).order("created_at", {ascending:false});
+    const { data: wbs } = await B.sb.from("workbooks").select("*").order("created_at", {ascending:false});
     if((wbs || []).length === 1){ location.replace("workbook.html?id=" + wbs[0].id); return; }
     tela.innerHTML = `<div class="nav"><a class="btn ghost" href="area.html">← My area</a></div>
       <div class="card"><h1>My workbooks</h1>${(wbs || []).length ? `<div class="lista">${wbs.map(w => `<div class="linha"><b style="flex:1">${esc(w.title)}</b><a class="btn cheio" href="workbook.html?id=${w.id}">Open</a></div>`).join("")}</div>`
@@ -56,7 +56,7 @@ const KEY = "blooming_wb_pos";
   if(!w){ tela.innerHTML = `<div class="card"><h2>We couldn't find this workbook.</h2><div class="nav"><a class="btn" href="${adm ? "painel.html" : "area.html"}">← Back</a></div></div>`; return; }
   if(!adm) B.track("Workbook", w.title);
 
-  tela.innerHTML = `<div class="nav"><a class="btn ghost" href="${adm ? "aluno.html?id=" + w.profile_id : "area.html"}">← ${adm ? "Student" : "My area"}</a></div>
+  tela.innerHTML = `<div class="nav"><a class="btn ghost" href="${adm ? "aluno.html?t=" + w.turma_id : "area.html"}">← ${adm ? "Student" : "My area"}</a></div>
     <div class="wbcab"><h1>${esc(w.title)}</h1><span class="muted" id="info">Opening…</span></div>
     <div class="folhas" id="folhas"></div>`;
 
