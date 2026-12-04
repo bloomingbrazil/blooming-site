@@ -14,12 +14,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612032106">
+<link rel="stylesheet" href="assets/app.css?v=202612032110">
 <style>
-.resumo-num{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.num{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
-.num b{display:block;font-size:30px;color:var(--roxo);line-height:1.1}
-.num span{font-size:14px;color:var(--mute)}
+.resumo-num{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.num{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:8px;text-decoration:none;cursor:pointer}
+.num:hover{border-color:#b57bf0;background:#faf7fe}
+.num b{font-size:20px;color:var(--roxo);line-height:1}
+.num span{font-size:13px;color:var(--mute);line-height:1.2}
+[id^="s-"],[id^="d-"]{scroll-margin-top:90px}
 .linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .linha .btn{padding:8px 14px;font-size:14px}
 .busca{max-width:320px}
@@ -63,12 +65,15 @@ details.nivel .turma{padding:6px 0 16px}
 .est small{font-size:12px;color:var(--mute)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612032106"></script>
-<script src="assets/menu.js?v=202612032106"></script>
+<script src="assets/blooming.js?v=202612032110"></script>
+<script src="assets/menu.js?v=202612032110"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
 <script>
+document.addEventListener("click", e => { const a = e.target.closest(".num[href^='#']"); if(!a) return; e.preventDefault();
+  const t = document.querySelector(a.getAttribute("href")); if(!t) return; if(t.tagName === "DETAILS") t.open = true; t.scrollIntoView({behavior: "smooth", block: "start"}); });
+
 const esc = B.esc, tela = document.getElementById("tela");
 const KIND = {level_test:"Placement test", getting_to_know_you:"Getting to know you", speaking_test:"Speaking test"};
 const GRUPO = {adults:"Adults", kids_teens:"Kids & Teens"};
@@ -117,12 +122,12 @@ function desenhar(){
   tela.innerHTML = `
   <h1>Blooming Dashboard</h1>
   <div class="resumo-num">
-    <div class="num"><b>${pend.length}</b><span>waiting for approval</span></div>
-    <div class="num"><b>${alunos.length}</b><span>active students</span></div>
-    <div class="num"><b>${perfis.length}</b><span>total sign-ups</span></div>
-    <div class="num"><b>${naoVistos.length}</b><span>tests to review</span></div>
+    <a class="num" href="#s-pend"><b>${pend.length}</b><span>waiting for approval</span></a>
+    <a class="num" href="#s-alunos"><b>${alunos.length}</b><span>active students</span></a>
+    <a class="num" href="#d-todos"><b>${perfis.length}</b><span>total sign-ups</span></a>
+    <a class="num" href="#d-testes"><b>${naoVistos.length}</b><span>tests to review</span></a>
   </div>
-  <section class="card">
+  <section class="card" id="s-alunos">
     <div class="linha"><h2 style="flex:1;margin:0">My students</h2><button class="btn" id="novot">Add student</button></div>
     <div id="novobox" hidden class="linha" style="background:var(--soft);padding:14px;border-radius:14px">
       <input type="text" id="novonome" placeholder="Student's name" style="flex:1;min-width:180px">
@@ -142,7 +147,7 @@ function desenhar(){
     <button class="btn" id="gerarvoz">Generate missing voices</button></div>
   <input type="text" class="busca" id="busca" placeholder="Search by name, email or WhatsApp" value="${esc(busca)}">
 
-  <section class="card">
+  <section class="card" id="s-pend">
     <h2>Waiting for approval</h2>
     ${pend.filter(casa).length ? `<div class="lista">${pend.filter(casa).map(x => `
       <div class="linha" style="border-bottom:1px solid var(--line);padding-bottom:10px">
