@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612032049">
+<link rel="stylesheet" href="assets/app.css?v=202612032103">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -162,6 +162,7 @@ main.app{padding-bottom:150px}
 .livro.inteira .folha{max-width:min(900px,calc((100dvh - 150px) * 210 / 297))}
 .zoomb{border:1px solid var(--line);background:#f4eefc;color:var(--roxo);border-radius:10px;height:34px;padding:0 10px;display:flex;align-items:center;gap:6px;font:600 13px Poppins,sans-serif;cursor:pointer}
 .zoomb svg{width:18px;height:18px}
+.inkbar .zoom2 svg{width:22px;height:22px}
 .livro .folha.atual{display:block}
 .livro .folha.vira{position:absolute;top:0;left:0;right:0;z-index:20;transform-origin:left center;animation:vira .62s cubic-bezier(.55,.05,.6,.95) forwards;backface-visibility:hidden}
 .livro .folha.volta{position:absolute;top:0;left:0;right:0;z-index:20;transform-origin:left center;animation:volta .62s cubic-bezier(.4,.05,.45,.95) forwards;backface-visibility:hidden}
@@ -197,9 +198,9 @@ main.app{padding-bottom:150px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612032049"></script>
-<script src="assets/menu.js?v=202612032049"></script>
-<script src="assets/ink.js?v=202612032049"></script>
+<script src="assets/blooming.js?v=202612032103"></script>
+<script src="assets/menu.js?v=202612032103"></script>
+<script src="assets/ink.js?v=202612032103"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -324,7 +325,11 @@ function confere(valor, gab){
   box.before(nav);
   { const zb = nav.querySelector(".zoomb");
     const ICO = {out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg>', in: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg>'};
-    const marca = () => { const on = box.classList.contains("inteira"); zb.innerHTML = (on ? ICO.in + "Zoom in" : ICO.out + "Whole page"); };
+    let zb2 = null;
+    const marca = () => { const on = box.classList.contains("inteira"); zb.innerHTML = (on ? ICO.in + "Zoom in" : ICO.out + "Whole page"); if(zb2){ zb2.innerHTML = on ? ICO.in : ICO.out; zb2.title = on ? "Zoom in" : "Whole page"; } };
+    const naBarra = (t = 0) => { const l = document.querySelector(".inkbar .linha1"); if(!l){ if(t < 40) setTimeout(() => naBarra(t + 1), 500); return; }
+      zb2 = document.createElement("button"); zb2.type = "button"; zb2.className = "zoom2"; zb2.onclick = () => zb.click(); l.prepend(zb2); marca(); };
+    naBarra();
     try{ if(localStorage.getItem("blooming_wb_zoom") === "1") box.classList.add("inteira"); }catch(e){}
     marca();
     zb.onclick = () => { box.classList.toggle("inteira"); try{ localStorage.setItem("blooming_wb_zoom", box.classList.contains("inteira") ? "1" : "0"); }catch(e){} marca(); window.scrollTo({top: 0}); if(!box.classList.contains("inteira")){ feitas.clear(); prepara(atual); } }; }
