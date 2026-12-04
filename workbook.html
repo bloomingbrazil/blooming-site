@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612032105">
+<link rel="stylesheet" href="assets/app.css?v=202612032106">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -199,9 +199,9 @@ main.app{padding-bottom:150px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612032105"></script>
-<script src="assets/menu.js?v=202612032105"></script>
-<script src="assets/ink.js?v=202612032105"></script>
+<script src="assets/blooming.js?v=202612032106"></script>
+<script src="assets/menu.js?v=202612032106"></script>
+<script src="assets/ink.js?v=202612032106"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -524,7 +524,7 @@ function confere(valor, gab){
     if(somAtual){ somAtual.pause(); }
     b.classList.add("tocando");
     const fim = () => b.classList.remove("tocando");
-    B.vozUrl("w|" + w.toLowerCase()).then(url => {
+    Promise.resolve(null).then(url => {   // por enquanto sempre a voz do aparelho (a humanizada fica pra depois)
       if(url){ const a = new Audio(url); somAtual = a; a.onended = a.onpause = a.onerror = fim; a.play().catch(fim); return; }
       if(!("speechSynthesis" in window)){ fim(); return; }
       speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w.replace(/^to /, "")); u.lang = "en-US"; u.rate = .9;
