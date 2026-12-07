@@ -1,0 +1,594 @@
+[
+ {
+  "id": "u1-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Hi! Welcome to Bright English School. I'm Daniel. What's your name?"
+   ],
+   [
+    "A",
+    "Hi, Daniel. My name is Mia."
+   ],
+   [
+    "B",
+    "Nice to meet you, Mia. And what's your last name?"
+   ],
+   [
+    "A",
+    "It's Kowalski. K-O-W-A-L-S-K-I."
+   ],
+   [
+    "B",
+    "Thank you. Where are you from?"
+   ],
+   [
+    "A",
+    "I'm from Poland."
+   ],
+   [
+    "B",
+    "Great. How old are you?"
+   ],
+   [
+    "A",
+    "I'm twenty-three."
+   ],
+   [
+    "B",
+    "And what's your e-mail?"
+   ],
+   [
+    "A",
+    "It's mia underscore k at mail dot com."
+   ],
+   [
+    "B",
+    "Perfect. Thank you, Mia!"
+   ]
+  ]
+ },
+ {
+  "id": "u1-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "Number one: thirty. Number two: fourteen. Number three: fifty. Number four: sixteen. Number five: eighty."
+   ]
+  ]
+ },
+ {
+  "id": "u2-1",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "Hi! I'm Olivia, and this is a photo of my family. This is my father. He's tall and he has short hair. Next to him is my mother. She's blonde and she has long hair. This is my grandmother. She's old, and she has glasses. The young man with curly hair is my brother, Leo. And this is my uncle Pedro. He's short and he has a beard."
+   ]
+  ]
+ },
+ {
+  "id": "u2-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. The men are in the kitchen. Two. They are my cousins. Three. He's my brother. Four. Whose phone is this? Five. My brothers are tall."
+   ]
+  ]
+ },
+ {
+  "id": "u3-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Good morning. Lost and found. How can I help you?"
+   ],
+   [
+    "B",
+    "Hi. I lost my backpack yesterday, on the train."
+   ],
+   [
+    "A",
+    "OK. What color is it?"
+   ],
+   [
+    "B",
+    "It's green. And it's new."
+   ],
+   [
+    "A",
+    "Is there anything inside it?"
+   ],
+   [
+    "B",
+    "Yes. My laptop and my keys."
+   ],
+   [
+    "A",
+    "OK. What's your phone number?"
+   ],
+   [
+    "B",
+    "It's five five five, oh one four seven."
+   ],
+   [
+    "A",
+    "Thank you. We'll call you."
+   ]
+  ]
+ },
+ {
+  "id": "u3-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. These are my keys. Two. I have an umbrella. Three. Does she have a car? Four. Those are my shoes. Five. My bag is red."
+   ]
+  ]
+ },
+ {
+  "id": "u4-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Hi, I'm Lena. Nice to meet you."
+   ],
+   [
+    "B",
+    "Nice to meet you too, Lena. I'm Omar. What do you do?"
+   ],
+   [
+    "A",
+    "I'm a graphic designer. I work for a company called Bluebird. And you?"
+   ],
+   [
+    "B",
+    "I'm a nurse. I work at a big hospital downtown."
+   ],
+   [
+    "A",
+    "Oh, interesting! My friend Grace is here too. She's a student."
+   ],
+   [
+    "B",
+    "Really? What's her major?"
+   ],
+   [
+    "A",
+    "Psychology. She loves it!"
+   ]
+  ]
+ },
+ {
+  "id": "u4-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. The sheep is in the field. Two. I live in Boston. Three. Please sit here. Four. Let's eat! Five. I feel tired."
+   ]
+  ]
+ },
+ {
+  "id": "u5-1",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "Hi, I'm Amy. My day is very busy! I wake up at six fifteen and I start work at eight thirty. I have lunch at twelve thirty, usually at my desk. After work, I go to the gym at six p.m. Then I have dinner, watch TV, and I go to bed at ten forty-five."
+   ]
+  ]
+ },
+ {
+  "id": "u5-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. It's quarter past nine. Two. It's seven thirty. Three. It's ten to four. Four. It's five oh five. Five. It's twelve o'clock."
+   ]
+  ]
+ },
+ {
+  "id": "u6-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Hi, Daniel. Can I ask you some questions about your habits?"
+   ],
+   [
+    "B",
+    "Sure!"
+   ],
+   [
+    "A",
+    "How often do you go to the gym?"
+   ],
+   [
+    "B",
+    "I usually go in the morning, before work."
+   ],
+   [
+    "A",
+    "Do you eat out a lot?"
+   ],
+   [
+    "B",
+    "Not really. Once a week, on Fridays."
+   ],
+   [
+    "A",
+    "What about coffee?"
+   ],
+   [
+    "B",
+    "Oh, I always drink coffee. Every morning!"
+   ],
+   [
+    "A",
+    "Do you cook?"
+   ],
+   [
+    "B",
+    "Sometimes. I'm not a great cook."
+   ],
+   [
+    "A",
+    "And do you read before bed?"
+   ],
+   [
+    "B",
+    "No, never. I watch series!"
+   ]
+  ]
+ },
+ {
+  "id": "u6-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. Do you like pizza? Two. Where does she work? Three. Does he cook? Four. What time do you get up? Five. Do they live here?"
+   ]
+  ]
+ },
+ {
+  "id": "u7-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "So, Sam, what do you want to do this weekend?"
+   ],
+   [
+    "B",
+    "I love going to the beach! Let's go on Saturday."
+   ],
+   [
+    "A",
+    "Hmm, I don't like the beach. It's too hot. How about a movie?"
+   ],
+   [
+    "B",
+    "OK. A horror movie? I don't mind horror movies."
+   ],
+   [
+    "A",
+    "Fine. And on Sunday, I can cook for us. I love cooking!"
+   ],
+   [
+    "B",
+    "Great! But no dancing after dinner, please. I hate dancing!"
+   ]
+  ]
+ },
+ {
+  "id": "u7-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. Soccer. Two. Guitar. Three. Enjoy. Four. Painting. Five. Hotel."
+   ]
+  ]
+ },
+ {
+  "id": "u8-1",
+  "voz": "m",
+  "falas": [
+   [
+    "B",
+    "Hi, it's Ben! So, my birthday party is on Saturday. Sara can come, great! Mike can't come, because he has to work. Julia can come too. Tom can't come, because he's sick. And Grace? She can come, but she can't stay late. So, five friends, three yeses!"
+   ]
+  ]
+ },
+ {
+  "id": "u8-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. I can swim. Two. She can't drive. Three. We can cook. Four. He can't sing. Five. They can't dance."
+   ]
+  ]
+ },
+ {
+  "id": "u9-1",
+  "voz": "m",
+  "falas": [
+   [
+    "B",
+    "Hi, I'm Leo. This is my bedroom. It's small, but I love it. My bed is under the window, so I can see the stars at night. There's a lamp next to the bed. My shoes are under the bed, as always! My guitar is behind the door. And my desk is between the closet and the bed."
+   ]
+  ]
+ },
+ {
+  "id": "u9-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. This is a bad idea. Two. Look at that hat. Three. The men are here. Four. The hall is big. Five. There's a cat on the bed."
+   ]
+  ]
+ },
+ {
+  "id": "u10-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Excuse me. How do I get to the museum?"
+   ],
+   [
+    "B",
+    "The museum? Go straight for two blocks."
+   ],
+   [
+    "A",
+    "Two blocks. OK."
+   ],
+   [
+    "B",
+    "Then turn left at the traffic lights. The museum is next to the bank."
+   ],
+   [
+    "A",
+    "Next to the bank. Is it far?"
+   ],
+   [
+    "B",
+    "No, it's a ten-minute walk."
+   ],
+   [
+    "A",
+    "Thanks a lot!"
+   ]
+  ]
+ },
+ {
+  "id": "u10-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "Welcome to the Grand Hotel! Breakfast is in the breakfast room, on the first floor. The gym is on the third floor, and the pool is on the fifth floor. Your room is on the eighth floor, room eight-oh-four. And the laundry is on the second floor. Enjoy your stay!"
+   ]
+  ]
+ },
+ {
+  "id": "u11-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Hi! What can I get you?"
+   ],
+   [
+    "A",
+    "Hi! I'd like a cheese sandwich and an orange juice, please. And for my friend Jake, a chicken salad and a coffee."
+   ],
+   [
+    "B",
+    "Sure. Anything else?"
+   ],
+   [
+    "A",
+    "No, thanks. How much is it?"
+   ],
+   [
+    "B",
+    "That's eighteen fifty, please."
+   ]
+  ]
+ },
+ {
+  "id": "u11-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. Three fifty. Two. Nine ninety-nine. Three. Twelve dollars. Four. Twenty-four seventy-five. Five. A hundred and fifteen dollars."
+   ]
+  ]
+ },
+ {
+  "id": "u12-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Hi! Can I help you?"
+   ],
+   [
+    "A",
+    "Yes, I'm looking for a jacket. A black one."
+   ],
+   [
+    "B",
+    "What size are you?"
+   ],
+   [
+    "A",
+    "I'm a medium."
+   ],
+   [
+    "B",
+    "Here you go. Try it on!"
+   ],
+   [
+    "A",
+    "Hmm, it's too small. Do you have this in a large?"
+   ],
+   [
+    "B",
+    "Yes, here. How is it?"
+   ],
+   [
+    "A",
+    "It fits perfectly! How much is it?"
+   ],
+   [
+    "B",
+    "It's seventy-nine dollars."
+   ],
+   [
+    "A",
+    "Great. I'll take it!"
+   ]
+  ]
+ },
+ {
+  "id": "u12-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. My bed is very comfortable. Two. I need a pan. Three. The man is my teacher. Four. I love them! Five. How much are these?"
+   ]
+  ]
+ },
+ {
+  "id": "u13-1",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "I'm a pharmacist, and today was a busy day! My first customer had a headache. I told him: you should drink a lot of water and rest. The second customer had a sore throat. The third customer had a cold, so I said: you shouldn't go to work tomorrow. Stay in bed!"
+   ]
+  ]
+ },
+ {
+  "id": "u13-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. I'm going to Paris tomorrow! I can't wait! Two. My son isn't home yet. Where is he? Three. There's nothing to do here. Four. Why is my car blocked again? I'm so mad! Five. I worked twelve hours today. I need to sleep."
+   ]
+  ]
+ },
+ {
+  "id": "u14-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Hi, Lily! It's Grandma. What's everybody doing?"
+   ],
+   [
+    "B",
+    "Hi, Grandma! Well, Mom is cooking dinner. Dad is washing the car."
+   ],
+   [
+    "A",
+    "And what are you doing?"
+   ],
+   [
+    "B",
+    "I'm doing my homework. Max is playing video games, as always!"
+   ],
+   [
+    "A",
+    "And the dog?"
+   ],
+   [
+    "B",
+    "The dog is sleeping on the couch!"
+   ]
+  ]
+ },
+ {
+  "id": "u14-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. I usually drink coffee. Two. Look! It's raining. Three. She works in a bank. Four. We're having lunch now. Five. They're watching a movie."
+   ]
+  ]
+ },
+ {
+  "id": "u15-1",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "And now, the weather around the world. In London, it's cloudy and cool. In Miami, it's hot and sunny. In Toronto, it's snowing, and it's freezing! In Lisbon, it's windy. And in Tokyo, it's raining all day."
+   ]
+  ]
+ },
+ {
+  "id": "u15-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. March fifth. Two. July fourth. Three. October twenty-second. Four. February third. Five. December thirty-first."
+   ]
+  ]
+ },
+ {
+  "id": "u16-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Hi, Tom! How was your weekend?"
+   ],
+   [
+    "B",
+    "It was great! On Saturday, I played soccer with my friends. On Sunday, I visited my grandparents. And you, Sara?"
+   ],
+   [
+    "A",
+    "On Saturday, I cleaned the house. Boring! But on Sunday, I watched a movie at the cinema."
+   ],
+   [
+    "B",
+    "So, how was your weekend?"
+   ],
+   [
+    "A",
+    "It was OK!"
+   ]
+  ]
+ },
+ {
+  "id": "u16-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "One. Walked. Two. Played. Three. Wanted. Four. Watched. Five. Visited."
+   ]
+  ]
+ }
+]
