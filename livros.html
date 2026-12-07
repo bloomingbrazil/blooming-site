@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612072037">
+<link rel="stylesheet" href="assets/app.css?v=202612072048">
 <style>
 .livros{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
 .livro{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;transition:transform .15s}
@@ -27,11 +27,14 @@
 .livro .capa.test{background:#1786CC}
 .livro h3{margin:0;font-size:15px}
 .livro small{color:var(--mute);font-size:13px}
+.lib{display:flex;align-items:center;gap:8px;font-size:13px}
+.lib button{border:0;border-radius:99px;padding:6px 12px;font:600 13px Poppins,sans-serif;cursor:pointer;background:#1F9D74;color:#fff}
+.lib button.off{background:var(--soft);color:var(--roxo)}
 .nivel{margin:26px 0 12px;font-size:13px;letter-spacing:.12em;color:var(--mute);font-weight:700}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/blooming.js?v=202612072037"></script>
-<script src="assets/menu.js?v=202612072037"></script>
+<script src="assets/blooming.js?v=202612072048"></script>
+<script src="assets/menu.js?v=202612072048"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -47,6 +50,8 @@ const esc = B.esc, tela = document.getElementById("tela");
   if(aluno){ const { data: p } = await B.sb.from("profiles").select("full_name").eq("id", aluno).maybeSingle(); nome = (p && p.full_name) || ""; }
   if(!equipe && !B.access(me).full){ tela.innerHTML = `<a class="voltar" href="area.html">My area</a><div class="card"><h2>Content is for Blooming students.</h2><p class="muted">Talk to us to get full access.</p></div>`; return; }
   const { data: ls } = await B.sb.from("livros").select("*").order("ordem");
+  let lib = new Set();
+  if(aluno){ const { data: lb } = await B.sb.from("livro_liberacoes").select("livro_id").eq("profile_id", aluno); lib = new Set((lb || []).map(x => x.livro_id)); }
   const nv = {};
   (ls || []).forEach(l => (nv[l.level] = nv[l.level] || []).push(l));
   const prim = nome ? nome.split(" ")[0] : "";
@@ -54,10 +59,21 @@ const esc = B.esc, tela = document.getElementById("tela");
     <div class="card"><h1>${aluno ? esc(prim) + "'s content" : "Content"}</h1>
     <p class="muted">${aluno ? `Open a book to see what ${esc(prim)} wrote. Only you and ${esc(prim)} see these answers.` : "Your Blooming books. Your answers save by themselves and only you (and your teacher) can see them."}</p>
     ${Object.keys(nv).length ? Object.entries(nv).map(([n, l]) => `<div class="nivel">LEVEL ${esc(n)}</div><div class="livros">${l.map(x => `
-      <a class="livro" href="workbook.html?livro=${encodeURIComponent(x.id)}${aluno ? "&aluno=" + aluno : ""}">
+      <div class="livro"><a href="workbook.html?livro=${encodeURIComponent(x.id)}${aluno ? "&aluno=" + aluno : ""}" style="display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit">
         <div class="capa${x.tipo === "test" ? " test" : ""}"><b>${esc(x.level || "")}</b><span>${x.tipo === "test" ? "Exit Test" : "Student's Book"}</span></div>
-        <h3>${esc(x.title)}</h3><small>${x.tipo === "test" ? "Teste de saída do nível" : "Livro do nível"}</small></a>`).join("")}</div>`).join("") : `<p class="muted">No books yet.</p>`}
+        <h3>${esc(x.title)}</h3><small>${x.tipo === "test" ? "Teste de saída do nível" : "Livro do nível"}</small></a>
+        ${x.tipo === "test" && equipe ? (aluno
+          ? `<div class="lib">${lib.has(x.id) ? `<span>Released to ${esc(prim)}</span><button class="off" data-lib="${esc(x.id)}" data-on="0">Hide</button>` : `<span class="muted">Hidden from ${esc(prim)}</span><button data-lib="${esc(x.id)}" data-on="1">Release</button>`}</div>`
+          : `<small class="muted">Students only see it after you release it on their Content page.</small>`) : ""}</div>`).join("")}</div>`).join("") : `<p class="muted">No books yet.</p>`}
     </div>`;
+  tela.querySelectorAll("[data-lib]").forEach(bt => bt.onclick = async () => {
+    bt.setAttribute("disabled", "");
+    const r = bt.dataset.on === "1"
+      ? await B.sb.from("livro_liberacoes").insert({livro_id: bt.dataset.lib, profile_id: aluno})
+      : await B.sb.from("livro_liberacoes").delete().eq("livro_id", bt.dataset.lib).eq("profile_id", aluno);
+    if(r.error){ bt.removeAttribute("disabled"); alert("Not saved. Please try again."); return; }
+    location.reload();
+  });
 })();
 </script>
 </body>
