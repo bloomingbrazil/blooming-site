@@ -590,5 +590,59 @@
     "One. Walked. Two. Played. Three. Wanted. Four. Watched. Five. Visited."
    ]
   ]
+ },
+ {
+  "id": "exit-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Good morning, Smile Dental. How can I help you?"
+   ],
+   [
+    "A",
+    "Hi! My name is Emma Clarke. I'd like to make an appointment, please."
+   ],
+   [
+    "B",
+    "Sure. What's the problem?"
+   ],
+   [
+    "A",
+    "I have a toothache. It really hurts!"
+   ],
+   [
+    "B",
+    "Oh, I'm sorry. Can you come on Thursday?"
+   ],
+   [
+    "A",
+    "Thursday is good. What time?"
+   ],
+   [
+    "B",
+    "At three forty-five."
+   ],
+   [
+    "A",
+    "Perfect."
+   ],
+   [
+    "B",
+    "And what's your phone number?"
+   ],
+   [
+    "A",
+    "It's five five five, oh one six two."
+   ],
+   [
+    "B",
+    "Great. Please bring your ID card. See you on Thursday!"
+   ],
+   [
+    "A",
+    "Thank you. Bye!"
+   ]
+  ]
  }
 ]
