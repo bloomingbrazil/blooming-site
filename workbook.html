@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612071956">
+<link rel="stylesheet" href="assets/app.css?v=202612072016">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -201,9 +201,9 @@ main.app{padding-bottom:150px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612071956"></script>
-<script src="assets/menu.js?v=202612071956"></script>
-<script src="assets/ink.js?v=202612071956"></script>
+<script src="assets/blooming.js?v=202612072016"></script>
+<script src="assets/menu.js?v=202612072016"></script>
+<script src="assets/ink.js?v=202612072016"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -270,9 +270,13 @@ function confere(valor, gab){
         const txt = await crypto.subtle.decrypt({name: "AES-GCM", iv: buf.slice(0, 12)}, chave, buf.slice(12));
         gab = JSON.parse(new TextDecoder().decode(txt));
       }catch(e){ gab = {}; } } }
+    else if(lay && lay.livro && lay.gab){ gab = await fetch(lay.gab + "?v=" + (lay.v || 1)).then(r => r.ok ? r.json() : {}).catch(() => ({})); }
   }
+  const livro = !!(lay && lay.livro);   // livro da Blooming: o aluno pode tocar na letra e ver a resposta
+  const MK = "wbmarks-" + id;
   { const { data: a } = await B.sb.from("workbook_answers").select("*").eq("workbook_id", id).maybeSingle();
-    if(a){ resp = a.answers || {}; marks = a.marks || {}; tinta = a.ink || {}; tintaAluno = a.ink_aluno || {}; pagSalva = adm ? a.pag_t : a.pag_s; } }
+    if(a){ resp = a.answers || {}; marks = a.marks || {};
+      if(livro && !adm){ try{ marks = Object.assign(JSON.parse(localStorage.getItem(MK) || "{}"), marks); }catch(e){} } tinta = a.ink || {}; tintaAluno = a.ink_aluno || {}; pagSalva = adm ? a.pag_t : a.pag_s; } }
 
   const { data: url } = await B.sb.storage.from("workbooks").createSignedUrl(w.path, 3600);
   if(!url){ info.textContent = "Couldn't open the file. Please reload."; return; }
@@ -712,6 +716,7 @@ function confere(valor, gab){
 
   let tMarca = null;
   function salvaMarcas(){
+    if(!adm){ try{ localStorage.setItem(MK, JSON.stringify(marks)); }catch(e){} return; }   // aluno no livro: só neste aparelho
     clearTimeout(tMarca);
     tMarca = setTimeout(async () => {
       const { error } = await B.sb.from("workbook_answers").upsert({workbook_id: id, marks}, {onConflict:"workbook_id"});
@@ -729,13 +734,13 @@ function confere(valor, gab){
     b.style.left = pct(x0); b.style.top = pct(y0); b.style.width = pct(x1 - x0); b.style.height = pct(y1 - y0);
     b.onclick = ev => {
       ev.stopPropagation();
-      if(marks[k]){ fechado[k] = !fechado[k]; mostra(k); return; }
+      if(marks[k] && (adm || !fechado[k])){ fechado[k] = !fechado[k]; mostra(k); return; }
       Object.keys(marks).forEach(o => { if(!fechado[o]){ fechado[o] = true; mostra(o); } });
       marks[k] = calcula(k); fechado[k] = false; mostra(k); salvaMarcas();
     };
     ov.appendChild(b);
   }
-  if(adm){
+  if(adm || livro){
     const comLetraEsq = new Set((lay.dr || []).map(r => r[0] + "-" + r[1]));
     // exercícios de relacionar: a letra da esquerda abre o item da caixinha que deve receber essa letra
     (lay.dr || []).forEach(([part, ex, pg, x0, y0, x1, y1, lab]) => {
@@ -765,7 +770,7 @@ function confere(valor, gab){
     }
     tintaApi.recebe(row);
     if(!adm && row.marks){
-      const antes = marks; marks = row.marks || {};
+      const antes = marks; marks = livro ? Object.assign({}, antes, row.marks) : (row.marks || {});
       Object.keys(antes).forEach(k => { if(!marks[k]) limpa(k); });
       Object.keys(marks).forEach(k => { if(!antes[k]) fechado[k] = false; mostra(k); });
     }
