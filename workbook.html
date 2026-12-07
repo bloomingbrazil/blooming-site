@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612071950">
+<link rel="stylesheet" href="assets/app.css?v=202612071956">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -66,7 +66,9 @@
 .ov .sel.s-ok{background:#2E9E5B}.ov .sel.s-no{background:#E5304A}.ov .sel.s-q{background:#e58a1f}
 .ov .card{position:absolute;z-index:6;background:#fff;border:1.5px solid #e4d9f5;border-left:5px solid #b57bf0;border-radius:10px;box-shadow:0 14px 28px -14px rgba(69,15,176,.55);padding:.55em .8em .6em;font:500 calc(var(--fs)*.86) Poppins,sans-serif;color:#2e2a38;line-height:1.35;max-width:78%}
 .ov .card.c-ok{border-left-color:#2E9E5B}.ov .card.c-no{border-left-color:#E5304A}.ov .card.c-q{border-left-color:#e58a1f}
-.ov .card .h{display:flex;align-items:center;gap:.6em;font-weight:700;margin-bottom:.25em}
+.ov .card .h{display:flex;align-items:center;gap:.6em;font-weight:700;margin-bottom:.25em;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.ov .card .h::before{content:"";flex:none;width:.75em;height:1em;opacity:.45;background:radial-gradient(circle,currentColor 1.3px,transparent 1.6px) 0 0/.375em .333em}
+.ov .card.arrasta{cursor:grabbing;opacity:.92;box-shadow:0 20px 34px -12px rgba(69,15,176,.6)}
 .ov .card.c-ok .h{color:#2E9E5B}.ov .card.c-no .h{color:#E5304A}.ov .card.c-q .h{color:#c06d0f}
 .ov .card .x{margin-left:auto;border:0;background:none;color:#8a7fa0;font:700 1.1em Poppins,sans-serif;cursor:pointer;padding:0 .2em}
 .ov .card .ans{color:#2E9E5B;font-weight:600}
@@ -199,9 +201,9 @@ main.app{padding-bottom:150px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612071950"></script>
-<script src="assets/menu.js?v=202612071950"></script>
-<script src="assets/ink.js?v=202612071950"></script>
+<script src="assets/blooming.js?v=202612071956"></script>
+<script src="assets/menu.js?v=202612071956"></script>
+<script src="assets/ink.js?v=202612071956"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -624,6 +626,27 @@ function confere(valor, gab){
   (lay.it || []).forEach(([part, ex, item, pg, x0, y0, x1, y1, lab]) => { IT[part + "-" + ex + "-" + item] = {pg, x0, y0, x1, y1, lab}; });
   const camposDo = k => Object.values(F).filter(x => x.d.part + "-" + x.d.ex + "-" + x.d.item === k);
   const fechado = {};   // cartões minimizados (só nesta tela)
+  // posição dos cartões que a teacher/aluno arrastou (fica salva neste aparelho)
+  const CPK = "wbcard-" + id; let cardPos = {}; try{ cardPos = JSON.parse(localStorage.getItem(CPK) || "{}"); }catch(e){}
+  function arrastaCartao(c, k, ov){
+    const h = c.querySelector(".h");
+    h.onpointerdown = ev => {
+      if(ev.target.closest(".x")) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const r = ov.getBoundingClientRect(), cr = c.getBoundingClientRect();
+      const dx = ev.clientX - cr.left, dy = ev.clientY - cr.top;
+      c.classList.add("arrasta"); try{ h.setPointerCapture(ev.pointerId); }catch(e){}
+      const move = e => {
+        const l = Math.min(Math.max(e.clientX - dx - r.left, -cr.width * .6), r.width - cr.width * .4);
+        const t = Math.min(Math.max(e.clientY - dy - r.top, 0), r.height - 20);
+        c.style.left = (l / r.width * 100) + "%"; c.style.top = (t / r.height * 100) + "%";
+      };
+      const up = () => { h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
+        c.classList.remove("arrasta"); cardPos[k] = {l: c.style.left, t: c.style.top};
+        try{ localStorage.setItem(CPK, JSON.stringify(cardPos)); }catch(e){} };
+      h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+    };
+  }
 
   function calcula(k){
     const fs = camposDo(k), m = {}, ans = [];
@@ -672,7 +695,7 @@ function confere(valor, gab){
     ov.appendChild(sel);
     if(fechado[k]) return;
     const c = document.createElement("div"); c.className = "card c-" + cls; c.dataset.k = k;
-    c.style.left = pct(pos.x0 + 0.04); c.style.top = pct(pos.y1 + 0.003);
+    c.style.left = cardPos[k] ? cardPos[k].l : pct(pos.x0 + 0.04); c.style.top = cardPos[k] ? cardPos[k].t : pct(pos.y1 + 0.003);
     c.innerHTML = `<div class="h">${r.ok === true ? "✓ Correct!" : r.ok === false ? "✗ Not quite" : "? Teacher will check"}<button class="x" aria-label="Close">×</button></div>` +
       (r.a ? `<div class="ans">Answer: ${esc(r.a)}</div>` : "") + (r.w ? `<div class="why">${esc(r.w)}</div>` : "") +
       (adm ? `<div class="act"><button class="r">Right</button><button class="w">Wrong</button><button class="hd">Hide answer</button></div>` : "");
@@ -683,6 +706,7 @@ function confere(valor, gab){
       c.querySelector(".hd").onclick = ev => { ev.stopPropagation(); delete marks[k]; limpa(k); salvaMarcas(); };
     }
     c.onclick = ev => ev.stopPropagation();
+    arrastaCartao(c, k, ov);
     ov.appendChild(c);
   }
 
