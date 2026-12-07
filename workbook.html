@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612072032">
+<link rel="stylesheet" href="assets/app.css?v=202612072037">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -201,9 +201,9 @@ main.app{padding-bottom:150px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612072032"></script>
-<script src="assets/menu.js?v=202612072032"></script>
-<script src="assets/ink.js?v=202612072032"></script>
+<script src="assets/blooming.js?v=202612072037"></script>
+<script src="assets/menu.js?v=202612072037"></script>
+<script src="assets/ink.js?v=202612072037"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -235,7 +235,14 @@ function confere(valor, gab){
   const equipe = me && (me.role === "admin" || me.role === "teacher");
   const comoAluno = equipe && new URLSearchParams(location.search).get("as") === "student";
   const adm = equipe && !comoAluno;
-  const id = new URLSearchParams(location.search).get("id");
+  const Q = new URLSearchParams(location.search);
+  // livros da Blooming (A1…C1, testes): acesso geral; cada aluno tem as próprias respostas
+  const LIVRO = Q.get("livro"), ALUNO = adm ? Q.get("aluno") : null;
+  const dono = LIVRO ? (ALUNO || (me && me.id)) : null;
+  const id = LIVRO ? ("livro-" + LIVRO + "-" + dono) : Q.get("id");
+  const TAB = LIVRO ? "livro_respostas" : "workbook_answers";
+  const CHAVE = LIVRO ? {livro_id: LIVRO, profile_id: dono} : {workbook_id: id};
+  const up = obj => B.sb.from(TAB).upsert(Object.assign({}, CHAVE, obj), {onConflict: LIVRO ? "livro_id,profile_id" : "workbook_id"});
 
   if(!id){
     if(adm){ tela.innerHTML = `<div class="card"><h2>Pick a student</h2><p>Each student's workbook lives on their page in the dashboard.</p><div class="nav"><a class="btn cheio" href="painel.html">Open dashboard</a></div></div>`; return; }
@@ -247,12 +254,16 @@ function confere(valor, gab){
     return;
   }
 
-  const { data: w } = await B.sb.from("workbooks").select("*").eq("id", id).maybeSingle();
+  const { data: w } = LIVRO ? await B.sb.from("livros").select("*").eq("id", LIVRO).maybeSingle() : await B.sb.from("workbooks").select("*").eq("id", id).maybeSingle();
+  let nomeAluno = "";
+  if(LIVRO && ALUNO){ const { data: pa } = await B.sb.from("profiles").select("full_name").eq("id", ALUNO).maybeSingle(); nomeAluno = (pa && pa.full_name) || ""; }
   if(!w){ tela.innerHTML = `<div class="card"><h2>We couldn't find this workbook.</h2><div class="nav"><a class="voltar" href="${adm ? "painel.html" : "area.html"}">Back</a></div></div>`; return; }
   if(!adm) B.track("Workbook", w.title);
 
-  tela.innerHTML = `<a class="voltar" href="${adm ? "workbooks.html?t=" + w.turma_id : "area.html"}">${adm ? "Workbooks" : "My area"}</a>
-    <div class="wbcab"><h1>${esc(w.title)}</h1><span class="estado" id="info">Opening…</span>${equipe ? `<a class="btn ghost" style="padding:6px 12px" href="workbook.html?id=${id}${comoAluno ? "" : "&as=student"}">${comoAluno ? "Back to teacher view" : "Try as student"}</a>` : ""}</div>
+  const urlTroca = LIVRO ? "workbook.html?livro=" + encodeURIComponent(LIVRO) + (comoAluno ? "" : "&as=student") : "workbook.html?id=" + id + (comoAluno ? "" : "&as=student");
+  const volta = LIVRO ? ["livros.html" + (ALUNO ? "?aluno=" + ALUNO : ""), "Content"] : (adm ? ["workbooks.html?t=" + w.turma_id, "Workbooks"] : ["area.html", "My area"]);
+  tela.innerHTML = `<a class="voltar" href="${volta[0]}">${volta[1]}</a>
+    <div class="wbcab"><h1>${esc(w.title)}${nomeAluno ? ` <span class="muted" style="font-size:.6em;font-weight:500">· ${esc(nomeAluno)}</span>` : ""}</h1><span class="estado" id="info">Opening…</span>${equipe && !ALUNO ? `<a class="btn ghost" style="padding:6px 12px" href="${urlTroca}">${comoAluno ? "Back to teacher view" : "Try as student"}</a>` : ""}</div>
     <div class="folhas" id="folhas"></div>`;
   const info = document.getElementById("info");
 
@@ -274,7 +285,7 @@ function confere(valor, gab){
   }
   const livro = !!(lay && lay.livro);   // livro da Blooming: o aluno pode tocar na letra e ver a resposta
   const MK = "wbmarks-" + id;
-  { const { data: a } = await B.sb.from("workbook_answers").select("*").eq("workbook_id", id).maybeSingle();
+  { const { data: a } = LIVRO ? await B.sb.from(TAB).select("*").eq("livro_id", LIVRO).eq("profile_id", dono).maybeSingle() : await B.sb.from(TAB).select("*").eq("workbook_id", id).maybeSingle();
     if(a){ resp = a.answers || {}; marks = a.marks || {};
       if(livro && !adm){ try{ marks = Object.assign(JSON.parse(localStorage.getItem(MK) || "{}"), marks); }catch(e){} } tinta = a.ink || {}; tintaAluno = a.ink_aluno || {}; pagSalva = adm ? a.pag_t : a.pag_s; } }
 
@@ -315,7 +326,7 @@ function confere(valor, gab){
   let atual = Math.min(Math.max((pagSalva || pos[id] || 1) - 1, 0), folhas.length - 1), virando = false;
   let tPag = null;
   function salvaPag(){ if(comoAluno) return; clearTimeout(tPag); tPag = setTimeout(() => {
-    B.sb.from("workbook_answers").upsert(adm ? {workbook_id: id, pag_t: atual + 1} : {workbook_id: id, pag_s: atual + 1}, {onConflict: "workbook_id"}).then(() => {}); }, 800); }
+    up(adm ? {pag_t: atual + 1} : {pag_s: atual + 1}).then(() => {}); }, 800); }
   // unidades: primeira página de cada unit (ou part), pra pular direto
   const secoes = (() => { if(!lay) return [];
     if(lay.secoes) return lay.secoes;
@@ -462,7 +473,7 @@ function confere(valor, gab){
   // canetas da teacher (aparecem pro aluno ao vivo)
   var tintaApi = Ink({folhas, adm, id, sb: B.sb, onPagina: n => vai(n, false),
     meu: adm ? tinta : tintaAluno, outro: adm ? tintaAluno : tinta,
-    salvar: camada => { if(comoAluno) return; B.sb.from("workbook_answers").upsert(adm ? {workbook_id: id, ink: camada} : {workbook_id: id, ink_aluno: camada}, {onConflict:"workbook_id"}).then(() => {}); },
+    salvar: camada => { if(comoAluno) return; up(adm ? {ink: camada} : {ink_aluno: camada}).then(() => {}); },
     coresConta: adm ? me.ink_cores : null, salvaCores: adm ? (c => B.sb.from("profiles").update({ink_cores: c}).eq("id", me.id).then(() => { me.ink_cores = c; })) : null});
 
   if(!lay) return;
@@ -619,7 +630,7 @@ function confere(valor, gab){
     info.textContent = "Saving…";
     clearTimeout(tSalva);
     tSalva = setTimeout(async () => {
-      const { error } = await B.sb.from("workbook_answers").upsert({workbook_id: id, answers: resp}, {onConflict:"workbook_id"});
+      const { error } = await up({answers: resp});
       info.textContent = error ? "Not saved. Check your internet." : "Saved";
     }, 700);
   }
@@ -719,7 +730,7 @@ function confere(valor, gab){
     if(!adm){ try{ localStorage.setItem(MK, JSON.stringify(marks)); }catch(e){} return; }   // aluno no livro: só neste aparelho
     clearTimeout(tMarca);
     tMarca = setTimeout(async () => {
-      const { error } = await B.sb.from("workbook_answers").upsert({workbook_id: id, marks}, {onConflict:"workbook_id"});
+      const { error } = await up({marks});
       info.textContent = error ? "Correction not saved. Try again." : "Correction saved";
     }, 250);
   }
@@ -758,8 +769,9 @@ function confere(valor, gab){
   }
 
   /* ===== ao vivo: a teacher vê as respostas, o aluno vê a correção ===== */
-  B.sb.channel("wb-" + id).on("postgres_changes", {event:"*", schema:"public", table:"workbook_answers", filter:"workbook_id=eq." + id}, ev => {
+  B.sb.channel("wb-" + id).on("postgres_changes", {event:"*", schema:"public", table:TAB, filter: LIVRO ? "profile_id=eq." + dono : "workbook_id=eq." + id}, ev => {
     const row = ev.new || {};
+    if(LIVRO && row.livro_id && row.livro_id !== LIVRO) return;
     if(adm && row.answers){
       resp = row.answers;
       Object.values(F).forEach(x => {
