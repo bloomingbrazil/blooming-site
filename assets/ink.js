@@ -33,15 +33,16 @@
 
     /* ---------- camadas por página ---------- */
     const P = folhas.map((f, n) => {
+      const hc = document.createElement("canvas"); hc.className = "ink hl";
       const c = document.createElement("canvas"); c.className = "ink";
       const l = document.createElement("canvas"); l.className = "ink laser";
       const hit = document.createElement("div"); hit.className = "inkhit";
-      f.insertBefore(c, f.querySelector(".ov")); f.appendChild(l); f.appendChild(hit);
-      return {f, c, l, hit, n};
+      f.insertBefore(hc, f.querySelector(".ov")); f.insertBefore(c, f.querySelector(".ov")); f.appendChild(l); f.appendChild(hit);
+      return {f, c, hc, l, hit, n};
     });
     function ajusta(p){
       const r = p.f.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-      [p.c, p.l].forEach(cv => { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); });
+      [p.c, p.hc, p.l].forEach(cv => { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); });
       desenha(p.n);
     }
     const ro = new ResizeObserver(es => es.forEach(e => { const p = P.find(q => q.f === e.target); if(p) ajusta(p); }));
@@ -88,18 +89,20 @@
     }
     function desenha(n){
       const p = P[n]; if(!p) return;
-      const ctx = p.c.getContext("2d"), W = p.c.width, H = p.c.height;
-      ctx.clearRect(0, 0, W, H);
-      (outro[n] || []).forEach(s => nota(ctx, s, W, H));
+      const ctx0 = p.c.getContext("2d"), hctx = p.hc.getContext("2d"), W = p.c.width, H = p.c.height;
+      ctx0.clearRect(0, 0, W, H); hctx.clearRect(0, 0, W, H);
+      // marca-texto numa camada própria, misturada por baixo do texto (multiply): não apaga as letras
+      const cx = s => s && s.t === "hl" ? hctx : ctx0, ctx = ctx0;
+      (outro[n] || []).forEach(s => nota(cx(s), s, W, H));
       const escolhidos = sel && !sel.laco && sel.pg === n ? sel.ids : [];
       (ink[n] || []).forEach(s => {
         if(s.t !== "txt" && escolhidos.includes(s.id)){ const d = window.devicePixelRatio || 1;
           traco(ctx, Object.assign({}, s, {t: "pen", c: "#2f8fd6", w: s.w + 7 * d / W}), W, H);
           traco(ctx, Object.assign({}, s, {t: "pen", c: "#d4eefc", w: s.w + 3 * d / W}), W, H); }
-        nota(ctx, s, W, H);
+        nota(cx(s), s, W, H);
       });
-      Object.values(vivos).forEach(s => { if(s.pg === n) traco(ctx, s, W, H); });
-      if(atual && atual.pg === n) traco(ctx, atual, W, H);
+      Object.values(vivos).forEach(s => { if(s.pg === n) traco(cx(s), s, W, H); });
+      if(atual && atual.pg === n) traco(cx(atual), atual, W, H);
       if(sel && sel.pg === n) caixaSel(ctx, W, H);
       notas(n);
     }
@@ -498,7 +501,7 @@
     document.body.appendChild(bar);
 
     bar.querySelector(".alfa input").addEventListener("input", e => { alfa = +e.target.value / 100; try{ localStorage.setItem("blooming_ink_alfa", alfa); }catch(_){} atualiza(); });
-    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v12</span>');
+    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v13</span>');
     function barraSel(){ if(!(tool === "select" && sel && sel.ids.length)) escondeMenu(); }
     function atualiza(){
       bar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === tool));
