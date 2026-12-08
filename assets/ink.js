@@ -16,7 +16,7 @@
     let ink = cfg.meu || {};               // minha camada: página -> [itens]
     let outro = cfg.outro || {};           // camada do outro (teacher ↔ aluno)
     // Com caneta (S Pen) o dedo só rola e dá zoom. Sem caneta (celular), o dedo desenha.
-    let modoCaneta = false; try{ modoCaneta = localStorage.getItem("blooming_tem_caneta") === "1"; }catch(e){}
+    let modoCaneta = false, dedoFixo = false; try{ modoCaneta = localStorage.getItem("blooming_tem_caneta") === "1"; dedoFixo = localStorage.getItem("blooming_dedo") === "1"; if(dedoFixo) modoCaneta = false; }catch(e){}
     const vivos = {};                       // traços chegando ao vivo (aluno)
     const lasers = {};                      // página -> [{x,y,t}]
     let tool = "none", cor = 0, esp = 1, alfa = 0.35;
@@ -214,7 +214,7 @@
     function aplicaModo(){ P.forEach(p => p.hit.style.touchAction = modoCaneta ? "pan-x pan-y pinch-zoom" : "none"); }
     aplicaModo();
     // primeira vez que uma caneta encosta: liga o modo caneta neste aparelho
-    document.addEventListener("pointerdown", e => { if(e.pointerType === "pen" && !modoCaneta){ modoCaneta = true; try{ localStorage.setItem("blooming_tem_caneta", "1"); }catch(_){} aplicaModo(); } }, true);
+    document.addEventListener("pointerdown", e => { if(e.pointerType === "pen" && !modoCaneta && !dedoFixo){ modoCaneta = true; try{ localStorage.setItem("blooming_tem_caneta", "1"); }catch(_){} aplicaModo(); } }, true);
     // dois dedos (sem caneta): rola a página
     const dedos = new Map();
     let canetaNaTela = false;
@@ -482,13 +482,14 @@
       select:'<path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20z" stroke-dasharray="2.6 2.6"/>',
       undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
       redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+      dedo:'<path d="M9 11V5a1.5 1.5 0 0 1 3 0v5"/><path d="M12 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M15 10V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 13.6a1.6 1.6 0 0 1 2.6-1.8L9 15"/>',
       trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
     };
     const svg = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const bar = document.createElement("div"); bar.className = "inkbar";
     bar.innerHTML = `<div class="linha1">
       ${[["none","Normal"],["pen","Pen"],["hl","Highlighter"],["txt","Text note"],["eraser","Eraser"],["laser","Laser"],["select","Select"]].map(([k, n]) => `<button data-tool="${k}" title="${n}">${svg(I[k])}</button>`).join("")}
-      <span class="sep"></span><button data-a="undo" title="Undo">${svg(I.undo)}</button><button data-a="redo" title="Redo">${svg(I.redo)}</button></div>
+      <span class="sep"></span><button data-a="dedo" title="Draw with finger">${svg(I.dedo)}</button><button data-a="undo" title="Undo">${svg(I.undo)}</button><button data-a="redo" title="Redo">${svg(I.redo)}</button></div>
       <div class="linha2"><span class="esps">${[0, 1, 2].map(k => `<button data-esp="${k}" title="Thickness"><i style="width:${[5, 9, 14][k]}px;height:${[5, 9, 14][k]}px"></i></button>`).join("")}</span>
       <span class="cores">${cores.map((c, k) => `<button data-cor="${k}" style="--c:${c}"></button>`).join("")}</span>
       <label class="alfa" title="Highlighter transparency"><span>Opacity</span><input type="range" min="10" max="80" step="5"><b></b></label>
@@ -497,7 +498,7 @@
     document.body.appendChild(bar);
 
     bar.querySelector(".alfa input").addEventListener("input", e => { alfa = +e.target.value / 100; try{ localStorage.setItem("blooming_ink_alfa", alfa); }catch(_){} atualiza(); });
-    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v11</span>');
+    bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v12</span>');
     function barraSel(){ if(!(tool === "select" && sel && sel.ids.length)) escondeMenu(); }
     function atualiza(){
       bar.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === tool));
@@ -507,6 +508,7 @@
       bar.querySelector(".alfa input").value = Math.round(alfa * 100); bar.querySelector(".alfa b").textContent = Math.round(alfa * 100) + "%";
       bar.querySelectorAll("[data-esp]").forEach(b => b.classList.toggle("on", +b.dataset.esp === esp));
       bar.querySelectorAll("[data-cor]").forEach(b => { b.classList.toggle("on", +b.dataset.cor === cor); b.style.setProperty("--c", cores[+b.dataset.cor]); });
+      bar.querySelector('[data-a="dedo"]').classList.toggle("on", !modoCaneta);
       document.body.classList.toggle("inkativo", tool !== "none");
       P.forEach(p => p.hit.style.cursor = tool === "eraser" ? "cell" : tool === "select" ? "crosshair" : tool === "laser" ? "none" : "crosshair");
       barraSel();
@@ -516,6 +518,7 @@
       if(b.dataset.tool){ tool = b.dataset.tool; if(tool !== "select" && sel){ const pg = sel.pg; sel = null; desenha(pg); } fechaPainel(); }
       if(b.dataset.esp){ esp = +b.dataset.esp; try{ localStorage.setItem("blooming_ink_esp", esp); }catch(e_){} }
       if(b.dataset.cor){ if(+b.dataset.cor === cor && !painel) abrePainel(); cor = +b.dataset.cor; if(painel) mostraPainel(); }
+      if(b.dataset.a === "dedo"){ modoCaneta = !modoCaneta; dedoFixo = !modoCaneta; try{ localStorage.setItem("blooming_tem_caneta", modoCaneta ? "1" : "0"); localStorage.setItem("blooming_dedo", dedoFixo ? "1" : "0"); }catch(_){} aplicaModo(); }
       if(b.dataset.a === "pick") painel ? fechaPainel() : abrePainel();
       if(b.dataset.a === "undo" && hist.length){ futuro.push(JSON.stringify(ink)); ink = JSON.parse(hist.pop()); sel = null; P.forEach(p => desenha(p.n)); salva(); }
       if(b.dataset.a === "redo" && futuro.length){ hist.push(JSON.stringify(ink)); ink = JSON.parse(futuro.pop()); sel = null; P.forEach(p => desenha(p.n)); salva(); }
