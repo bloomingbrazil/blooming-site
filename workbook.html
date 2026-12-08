@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612081959">
+<link rel="stylesheet" href="assets/app.css?v=202612082002">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -202,9 +202,9 @@ main.app{padding-bottom:150px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612081959"></script>
-<script src="assets/menu.js?v=202612081959"></script>
-<script src="assets/ink.js?v=202612081959"></script>
+<script src="assets/blooming.js?v=202612082002"></script>
+<script src="assets/menu.js?v=202612082002"></script>
+<script src="assets/ink.js?v=202612082002"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -272,12 +272,12 @@ function confere(valor, gab){
   let pagSalva = null; const campoConta = {};
   let lay = null, gab = {}, resp = {}, marks = {}, tinta = {}, tintaAluno = {};
   if(w.kit_id){
-    const { data: kit } = await B.sb.from("workbook_kits").select("layout").eq("id", w.kit_id).maybeSingle();
-    if(kit && kit.layout && kit.layout.src) lay = await fetch(kit.layout.src + "?v=7").then(r => r.ok ? r.json() : null).catch(() => null);
+    const { data: kit } = await B.sb.from("workbook_kits").select("layout,sha256").eq("id", w.kit_id).maybeSingle();
+    if(kit && kit.layout && kit.layout.src) lay = await fetch(kit.layout.src + "?v=" + String(kit.sha256 || "7").slice(0, 12), {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
     if(adm){ const { data: k } = await B.sb.from("workbook_kit_keys").select("key").eq("kit_id", w.kit_id).maybeSingle(); gab = (k && k.key) || {};
       // gabarito grande: fica cifrado no site; a chave (curta) só a teacher lê no banco
       if(gab.enc && gab.src){ try{
-        const buf = new Uint8Array(await fetch(gab.src + "?v=1").then(r => r.arrayBuffer()));
+        const buf = new Uint8Array(await fetch(gab.src + "?v=" + encodeURIComponent(String(gab.enc).slice(0, 12)), {cache: "no-cache"}).then(r => r.arrayBuffer()));
         const chave = await crypto.subtle.importKey("raw", Uint8Array.from(atob(gab.enc), c => c.charCodeAt(0)), "AES-GCM", false, ["decrypt"]);
         const txt = await crypto.subtle.decrypt({name: "AES-GCM", iv: buf.slice(0, 12)}, chave, buf.slice(12));
         gab = JSON.parse(new TextDecoder().decode(txt));
