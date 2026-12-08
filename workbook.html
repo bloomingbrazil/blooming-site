@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612081831">
+<link rel="stylesheet" href="assets/app.css?v=202612081907">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -202,9 +202,9 @@ main.app{padding-bottom:150px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612081831"></script>
-<script src="assets/menu.js?v=202612081831"></script>
-<script src="assets/ink.js?v=202612081831"></script>
+<script src="assets/blooming.js?v=202612081907"></script>
+<script src="assets/menu.js?v=202612081907"></script>
+<script src="assets/ink.js?v=202612081907"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -461,15 +461,7 @@ function confere(valor, gab){
     if(e.target.matches && e.target.matches("input,textarea,select")) return;
     if(e.key === "ArrowRight") vai(atual + 1); if(e.key === "ArrowLeft") vai(atual - 1);
   });
-  // deslizar o dedo pro lado também vira (só sem zoom)
-  let dz = null;
-  box.addEventListener("pointerdown", e => { if(e.pointerType === "touch") dz = {x: e.clientX, y: e.clientY, t: performance.now()}; }, true);
-  box.addEventListener("pointerup", e => {
-    if(e.pointerType !== "touch" || !dz) return;
-    const dx = e.clientX - dz.x, dy = e.clientY - dz.y, rapido = performance.now() - dz.t < 600; dz = null;
-    if((window.visualViewport ? window.visualViewport.scale : 1) > 1.05) return;
-    if(rapido && Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) vai(atual + (dx < 0 ? 1 : -1));
-  }, true);
+  // (sem virar página deslizando o dedo: só pelas setas e números)
 
   // canetas da teacher (aparecem pro aluno ao vivo)
   var tintaApi = Ink({folhas, adm, id, sb: B.sb, onPagina: n => vai(n, false),
