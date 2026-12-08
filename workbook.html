@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css?v=202612081907">
+<link rel="stylesheet" href="assets/app.css?v=202612081959">
 <style>
 .wbcab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .wbcab h1{margin:0;flex:1;min-width:200px;font-size:clamp(22px,3vw,30px)}
@@ -202,9 +202,9 @@ main.app{padding-bottom:150px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/blooming.js?v=202612081907"></script>
-<script src="assets/menu.js?v=202612081907"></script>
-<script src="assets/ink.js?v=202612081907"></script>
+<script src="assets/blooming.js?v=202612081959"></script>
+<script src="assets/menu.js?v=202612081959"></script>
+<script src="assets/ink.js?v=202612081959"></script>
 </head>
 <body>
 <main class="app largo" id="tela"><p class="muted">Loading…</p></main>
@@ -316,11 +316,16 @@ function confere(valor, gab){
     const n = +f.dataset.n; if(feitas.has(n)) return; feitas.add(n);
     const page = await pdf.getPage(n);
     const base = page.getViewport({scale:1});
-    const scale = Math.min(2.5, ((f.clientWidth || box.clientWidth) * (window.devicePixelRatio || 1)) / base.width);
+    // nitidez: usa a largura real na tela x densidade do aparelho x zoom do navegador (até 5x)
+    const vv = window.visualViewport ? Math.max(1, window.visualViewport.scale) : 1;
+    const scale = Math.min(5, ((f.clientWidth || box.clientWidth) * (window.devicePixelRatio || 1) * vv) / base.width * 1.15);
+    const c0 = f.querySelector("canvas"); if(c0.width && c0.width >= Math.floor(base.width * scale) - 2) return;
     const vp = page.getViewport({scale});
     const c = f.querySelector("canvas"); c.width = vp.width; c.height = vp.height;
     await page.render({canvasContext: c.getContext("2d"), viewport: vp}).promise;
   }
+  // zoom de pinça do navegador: redesenha a página atual mais nítida quando o zoom para
+  if(window.visualViewport){ let tz = null; window.visualViewport.addEventListener("resize", () => { clearTimeout(tz); tz = setTimeout(() => { feitas.clear(); prepara(atual); }, 350); }); }
   /* ===== modo livro: uma página por vez, setinhas e efeito de virar ===== */
   let pos = {}; try{ pos = JSON.parse(localStorage.getItem(KEY) || "{}"); }catch(e){}
   // abre sempre de onde parou (salvo na conta, então vale em qualquer aparelho)
