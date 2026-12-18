@@ -1,0 +1,958 @@
+[
+ {
+  "id": "u1-1",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "This is a photo of my family at my grandma's birthday. The man in the middle is my dad. He's really funny: he tells jokes all the time. Next to him is my mom. She's a doctor and she's very hard-working. She never stops! The boy on the sofa is my brother, Ben. He's a bit lazy. He never helps at home. My sister, Kate, is the girl with the glasses. She's very shy, but she's sweet. And this is my grandma. She's so generous: she always buys presents for everybody."
+   ]
+  ]
+ },
+ {
+  "id": "u1-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Hi, Dan! How's your week?"
+   ],
+   [
+    "B",
+    "Different! I usually take the bus to work, but this week I'm riding my bike. It's great exercise."
+   ],
+   [
+    "A",
+    "Nice! Are you still starting at nine?"
+   ],
+   [
+    "B",
+    "No, I normally start at eight. But this week I'm not in the office. I'm working at a hotel downtown. There's a big conference there."
+   ],
+   [
+    "A",
+    "Busy week! Are you doing anything tonight?"
+   ],
+   [
+    "B",
+    "Yes, I'm going out with some friends from the conference. And you?"
+   ],
+   [
+    "A",
+    "I'm staying home and cooking. I'm so tired!"
+   ]
+  ]
+ },
+ {
+  "id": "u2-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Hi, Jake! How was your weekend?"
+   ],
+   [
+    "B",
+    "Crazy! On Friday night, I went to a concert with my brother. It was amazing."
+   ],
+   [
+    "A",
+    "Did you meet your cousin at the airport on Saturday?"
+   ],
+   [
+    "B",
+    "No, my brother went to the airport. I stayed home and slept until noon! Then we all had lunch at a Japanese restaurant."
+   ],
+   [
+    "A",
+    "Nice!"
+   ],
+   [
+    "B",
+    "But then I lost my phone! I looked everywhere on Saturday afternoon, but I didn't find it."
+   ],
+   [
+    "A",
+    "Oh no! So it's gone?"
+   ],
+   [
+    "B",
+    "Yes. I bought a new one this morning."
+   ]
+  ]
+ },
+ {
+  "id": "u2-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Mark, did you see Paris Kitchen?"
+   ],
+   [
+    "B",
+    "Yes, I saw it last weekend. What's it about again?"
+   ],
+   [
+    "A",
+    "It's about a young chef who lives in Paris and wants to open a restaurant. I thought it was amazing!"
+   ],
+   [
+    "B",
+    "It was OK. I liked the main actor, Jack Miller. He's great. But I didn't like the ending. It was too sad."
+   ],
+   [
+    "A",
+    "Really? I cried, but I loved it. You know, there's a series about the same chef too. You should watch the series!"
+   ],
+   [
+    "B",
+    "Maybe. If it has a happy ending!"
+   ]
+  ]
+ },
+ {
+  "id": "u3-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Lucy! You're back! Where did you go on vacation?"
+   ],
+   [
+    "A",
+    "I went to Lisbon, in Portugal."
+   ],
+   [
+    "B",
+    "Cool! Who did you go with?"
+   ],
+   [
+    "A",
+    "With my parents. It was their anniversary."
+   ],
+   [
+    "B",
+    "How long did you stay?"
+   ],
+   [
+    "A",
+    "Ten days. We stayed in a small hotel by the beach. It was really cozy."
+   ],
+   [
+    "B",
+    "What was the best moment?"
+   ],
+   [
+    "A",
+    "A boat trip at sunset. The view of the city was incredible!"
+   ],
+   [
+    "B",
+    "That sounds amazing!"
+   ]
+  ]
+ },
+ {
+  "id": "u3-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Excuse me, I'm on the flight to Madrid. Is it on time?"
+   ],
+   [
+    "B",
+    "I'm sorry, madam. There's a delay of two hours."
+   ],
+   [
+    "A",
+    "Two hours? So what time does it leave now?"
+   ],
+   [
+    "B",
+    "The new departure time is five forty-five."
+   ],
+   [
+    "A",
+    "OK. And which gate is it?"
+   ],
+   [
+    "B",
+    "Gate C21. And here's a meal ticket. You can use it at any restaurant in the airport."
+   ],
+   [
+    "A",
+    "Well, thank you. That helps a little!"
+   ]
+  ]
+ },
+ {
+  "id": "u4-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Tom, where did you grow up?"
+   ],
+   [
+    "B",
+    "In the city, in a small apartment. And you?"
+   ],
+   [
+    "A",
+    "I grew up on a farm, so I could ride a horse at six!"
+   ],
+   [
+    "B",
+    "Really? Me too! My uncle had horses. But I was scared of the dark. I always slept with the light on."
+   ],
+   [
+    "A",
+    "I wasn't. Did you have a pet?"
+   ],
+   [
+    "B",
+    "Yes, a cat called Max."
+   ],
+   [
+    "A",
+    "We had a dog. Could you swim when you were a kid?"
+   ],
+   [
+    "B",
+    "No, I couldn't swim until I was ten!"
+   ],
+   [
+    "A",
+    "I could swim at four. We had a lake on the farm."
+   ]
+  ]
+ },
+ {
+  "id": "u4-2",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Chef Lucia, where did you grow up?"
+   ],
+   [
+    "A",
+    "I grew up in Naples, in Italy, in a big family."
+   ],
+   [
+    "B",
+    "Who taught you to cook?"
+   ],
+   [
+    "A",
+    "My grandmother. I was always in the kitchen with her. At seven, I could make fresh pasta alone!"
+   ],
+   [
+    "B",
+    "Wow! Was there anything you couldn't do?"
+   ],
+   [
+    "A",
+    "Ha! I couldn't ride a bike. I learned at fifteen!"
+   ],
+   [
+    "B",
+    "And what was your favorite toy?"
+   ],
+   [
+    "A",
+    "A little kitchen, of course!"
+   ]
+  ]
+ },
+ {
+  "id": "u5-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Good evening. Somebody stole a car on this street at nine o'clock. Mr. Brown, what were you doing?"
+   ],
+   [
+    "B",
+    "I was walking the dog in the park."
+   ],
+   [
+    "A",
+    "Thank you. Mrs. Lee? Kevin?"
+   ],
+   [
+    "B",
+    "Mrs. Lee says she was taking a shower. And my son Kevin was playing video games in his room, as usual."
+   ],
+   [
+    "A",
+    "And Anna, your neighbor?"
+   ],
+   [
+    "B",
+    "She was driving home from work. She saw a man near the car."
+   ],
+   [
+    "A",
+    "What was he wearing?"
+   ],
+   [
+    "B",
+    "She says he was wearing a red cap."
+   ]
+  ]
+ },
+ {
+  "id": "u5-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "Last night was crazy! I was cooking dinner when suddenly the power went out. It was really windy outside, and there was a storm. My brother was playing the guitar in the living room, so he continued in the dark! I went to get some candles, and while I was walking to the kitchen, I tripped over the cat! Poor cat! Luckily, the power came back after twenty minutes, and we finally had dinner."
+   ]
+  ]
+ },
+ {
+  "id": "u6-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "OK, the Plaza or the Sunset Inn?"
+   ],
+   [
+    "B",
+    "The Plaza is more expensive. It's two hundred dollars a night."
+   ],
+   [
+    "A",
+    "But the Sunset Inn is closer to the beach. Just two minutes!"
+   ],
+   [
+    "B",
+    "True. But the rooms at the Plaza are bigger."
+   ],
+   [
+    "A",
+    "We don't need a big room. And the Sunset Inn has the best breakfast in town. Look at the reviews!"
+   ],
+   [
+    "B",
+    "OK, you win. Let's book the Sunset Inn."
+   ]
+  ]
+ },
+ {
+  "id": "u6-2",
+  "voz": "m",
+  "falas": [
+   [
+    "B",
+    "Welcome to the quiz! Question one: what's the longest river in the world? Correct, the Nile! Question two: what's the biggest country in the world? Yes, it's Russia. Question three: what's the highest mountain? Mount Everest, of course! Question four: what's the hottest planet? Not Mercury: it's Venus! And the last question: what's the most spoken language in the world, counting all speakers? It's English. Great job!"
+   ]
+  ]
+ },
+ {
+  "id": "u7-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Conversation one. Excuse me, how much is this jacket?"
+   ],
+   [
+    "A",
+    "It's sixty-five dollars. It's on sale."
+   ],
+   [
+    "B",
+    "Conversation two. Hi. I bought these shoes yesterday, but they're too small. Can I exchange them?"
+   ],
+   [
+    "A",
+    "Of course. Do you have the receipt?"
+   ],
+   [
+    "B",
+    "Conversation three. Can I try this shirt on in a medium?"
+   ],
+   [
+    "A",
+    "Sure. It fits perfectly! Cash or card?"
+   ],
+   [
+    "B",
+    "By card, please."
+   ]
+  ]
+ },
+ {
+  "id": "u7-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "I buy a lot of clothes online. It's so easy! I also spend a lot of money on books. I love reading! And shoes? I have too many shoes. Thirty pairs! My mom says it's crazy. I always keep my receipts, because sometimes things don't fit. Now I'm trying to save money, because I want to travel to Japan next year."
+   ]
+  ]
+ },
+ {
+  "id": "u8-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Lost and found. How can I help you?"
+   ],
+   [
+    "A",
+    "Hi. I left my backpack on the train this morning."
+   ],
+   [
+    "B",
+    "OK. What's your name?"
+   ],
+   [
+    "A",
+    "Laura Chen. C-H-E-N."
+   ],
+   [
+    "B",
+    "What color is the backpack?"
+   ],
+   [
+    "A",
+    "It's black."
+   ],
+   [
+    "B",
+    "And what's inside?"
+   ],
+   [
+    "A",
+    "My laptop! Please tell me somebody found it."
+   ],
+   [
+    "B",
+    "Let me check… Yes! Here it is."
+   ]
+  ]
+ },
+ {
+  "id": "u8-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "OK, everybody, whose things are these? Is this blue jacket yours, Max?"
+   ],
+   [
+    "B",
+    "No, it's Lily's. And these old sneakers are Dad's."
+   ],
+   [
+    "A",
+    "And the phone charger?"
+   ],
+   [
+    "B",
+    "That's mine! Thanks, Mom."
+   ],
+   [
+    "A",
+    "These sunglasses aren't mine. Are they Lily's?"
+   ],
+   [
+    "B",
+    "No, they're Grandma's. She left them here on Sunday."
+   ],
+   [
+    "A",
+    "And the guitar?"
+   ],
+   [
+    "B",
+    "It isn't ours. It's a friend's. I'll give it back tomorrow."
+   ]
+  ]
+ },
+ {
+  "id": "u9-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Call one. Hi, Leo! Do you want to see a movie on Saturday?"
+   ],
+   [
+    "B",
+    "Sure, Kate! What time?"
+   ],
+   [
+    "A",
+    "Let's meet in front of the movie theater at seven thirty."
+   ],
+   [
+    "B",
+    "Call two. Hey, Sam, would you like to have dinner on Friday? Oh, you're going to a concert? No problem, maybe next week."
+   ],
+   [
+    "A",
+    "Call three. Ben, are you coming for lunch on Sunday?"
+   ],
+   [
+    "B",
+    "Sure, Mom! I'd love to. What time?"
+   ],
+   [
+    "A",
+    "At one o'clock. Don't be late!"
+   ]
+  ]
+ },
+ {
+  "id": "u9-2",
+  "voz": "m",
+  "falas": [
+   [
+    "B",
+    "Next week is so busy! On Monday, I'm going to the dentist. On Tuesday, I'm playing tennis with Joe after work. On Wednesday, I'm working late, because we have a big project. On Thursday, I'm having dinner with my parents. It's my dad's birthday. And on Friday, I'm flying to Boston for my cousin's wedding. I need a vacation!"
+   ]
+  ]
+ },
+ {
+  "id": "u10-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "So, what are you going to do after graduation? I'm going to travel around Asia! I'm leaving next month."
+   ],
+   [
+    "B",
+    "Lucky you, Chloe! I'm going to move to Berlin. I have a job offer there."
+   ],
+   [
+    "A",
+    "That's great, Ethan! And Grace?"
+   ],
+   [
+    "B",
+    "Grace is going to open a bakery. She's saving up money for it."
+   ],
+   [
+    "A",
+    "I love her cakes. That's going to be a success!"
+   ]
+  ]
+ },
+ {
+  "id": "u10-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "Good evening! Here's the weather for tomorrow. In the morning, it's going to be cloudy. In the afternoon, it's going to rain, so don't forget your umbrella! The temperature is going to be around twenty-two degrees. But good news for the weekend: on Saturday it's going to be sunny and warm. Perfect for the beach!"
+   ]
+  ]
+ },
+ {
+  "id": "u11-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "One. These bags are so heavy!"
+   ],
+   [
+    "B",
+    "Let me help. I'll carry them for you."
+   ],
+   [
+    "A",
+    "Two. Oh no, I missed the bus to the station!"
+   ],
+   [
+    "B",
+    "Don't worry. I'll give you a ride to the station."
+   ],
+   [
+    "A",
+    "Three. My phone is dead and I don't have my charger."
+   ],
+   [
+    "B",
+    "I'll lend you mine."
+   ],
+   [
+    "A",
+    "Four. I'm traveling next week. Who's going to water my plants?"
+   ],
+   [
+    "B",
+    "I'll water them!"
+   ],
+   [
+    "A",
+    "Five. You're late again!"
+   ],
+   [
+    "B",
+    "I'm so sorry. I promise I won't be late again."
+   ]
+  ]
+ },
+ {
+  "id": "u11-2",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Amy, what are we doing this weekend?"
+   ],
+   [
+    "A",
+    "If it's sunny, we'll go to the beach. If it rains, we'll watch a movie at home."
+   ],
+   [
+    "B",
+    "Good plan. But I might work on Saturday morning."
+   ],
+   [
+    "A",
+    "OK. I'll definitely make a cake. It's Lisa's birthday on Sunday!"
+   ],
+   [
+    "B",
+    "Great. So let's meet at ten thirty."
+   ],
+   [
+    "A",
+    "Perfect!"
+   ]
+  ]
+ },
+ {
+  "id": "u12-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Good morning. What's the problem?"
+   ],
+   [
+    "A",
+    "I have a sore throat and a fever, doctor."
+   ],
+   [
+    "B",
+    "When did it start?"
+   ],
+   [
+    "A",
+    "Three days ago."
+   ],
+   [
+    "B",
+    "Let me check your temperature… It's thirty-eight point five. Take this medicine three times a day."
+   ],
+   [
+    "A",
+    "OK. Should I go to work?"
+   ],
+   [
+    "B",
+    "No, you shouldn't. You should rest and drink a lot of water."
+   ]
+  ]
+ },
+ {
+  "id": "u12-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "So, do I have to wear a uniform?"
+   ],
+   [
+    "B",
+    "Yes, you do. And you must arrive ten minutes early every day."
+   ],
+   [
+    "A",
+    "Do I have to work on weekends?"
+   ],
+   [
+    "B",
+    "Yes, two weekends a month. And you mustn't use your phone at the front desk."
+   ],
+   [
+    "A",
+    "OK. Do I have to speak other languages?"
+   ],
+   [
+    "B",
+    "Yes, you have to speak English and Spanish. Many guests are from Mexico."
+   ]
+  ]
+ },
+ {
+  "id": "u13-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "OK, Sara, have you ever been to Australia?"
+   ],
+   [
+    "A",
+    "Yes, I have! I went in 2022. Have you?"
+   ],
+   [
+    "B",
+    "No, never. Have you ever eaten insects?"
+   ],
+   [
+    "A",
+    "Yes, in Mexico. They were crunchy!"
+   ],
+   [
+    "B",
+    "Me too! In Thailand. Have you ever broken a bone?"
+   ],
+   [
+    "A",
+    "No, I haven't. Have you?"
+   ],
+   [
+    "B",
+    "Yes, my arm, twice! Have you ever met a famous person?"
+   ],
+   [
+    "A",
+    "Yes, I met a famous singer at an airport. You?"
+   ],
+   [
+    "B",
+    "Never. Last one: have you ever sung karaoke?"
+   ],
+   [
+    "A",
+    "Of course! And I know you have too!"
+   ]
+  ]
+ },
+ {
+  "id": "u13-2",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Emma, how many countries have you visited?"
+   ],
+   [
+    "A",
+    "Forty-seven so far! The first was Peru, when I was nineteen."
+   ],
+   [
+    "B",
+    "Is there anywhere you haven't been?"
+   ],
+   [
+    "A",
+    "Oh, lots of places. I've never been to Antarctica. That's next!"
+   ],
+   [
+    "B",
+    "What's the most beautiful place you've ever seen?"
+   ],
+   [
+    "A",
+    "The fjords in Norway. Incredible."
+   ],
+   [
+    "B",
+    "And where do you live?"
+   ],
+   [
+    "A",
+    "Ha! I've lived in six different cities, and now I live in Toronto."
+   ]
+  ]
+ },
+ {
+  "id": "u14-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "OK, the party starts at eight. Have you bought the drinks?"
+   ],
+   [
+    "B",
+    "Yes, I've already bought them. They're in the fridge."
+   ],
+   [
+    "A",
+    "Great. I haven't cleaned the bathroom yet. I'll do it now."
+   ],
+   [
+    "B",
+    "Have you made the cake?"
+   ],
+   [
+    "A",
+    "Yes, I've just finished it! And I sent the invitations last week."
+   ],
+   [
+    "B",
+    "Perfect. What about the music?"
+   ],
+   [
+    "A",
+    "We haven't chosen it yet. Can you do that?"
+   ]
+  ]
+ },
+ {
+  "id": "u14-2",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Good morning, Kate. Have you sent the report?"
+   ],
+   [
+    "A",
+    "Yes, I've just sent it."
+   ],
+   [
+    "B",
+    "Great. Have you called Mr. Lopez?"
+   ],
+   [
+    "A",
+    "Yes, I've already called him. He's coming to the meeting."
+   ],
+   [
+    "B",
+    "And the hotel for the trip?"
+   ],
+   [
+    "A",
+    "I haven't booked the hotel yet. I'll do it today."
+   ],
+   [
+    "B",
+    "OK. The meeting is at three p.m. You've done a great job, Kate!"
+   ]
+  ]
+ },
+ {
+  "id": "u15-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "So, Daniel, have you ever worked in a hotel?"
+   ],
+   [
+    "B",
+    "No, I haven't, but I worked in a store for two years."
+   ],
+   [
+    "A",
+    "What languages do you speak?"
+   ],
+   [
+    "B",
+    "English, Spanish and a little French."
+   ],
+   [
+    "A",
+    "Do you mind working on weekends?"
+   ],
+   [
+    "B",
+    "No, I don't mind at all. And I'm good at using computers."
+   ],
+   [
+    "A",
+    "Great. When can you start?"
+   ],
+   [
+    "B",
+    "In two weeks."
+   ]
+  ]
+ },
+ {
+  "id": "u15-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "I'm Anna and I'm a nurse. I really enjoy helping people."
+   ],
+   [
+    "B",
+    "I'm Ben. I work in an office. My job is OK, but I can't stand long meetings!"
+   ],
+   [
+    "A",
+    "I'm Carla. I'm a graphic designer. I love my job, but next year I want to start my own business."
+   ]
+  ]
+ },
+ {
+  "id": "u16-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Are you ready to order?"
+   ],
+   [
+    "A",
+    "Yes. Can we have the garlic bread as an appetizer?"
+   ],
+   [
+    "B",
+    "Sure. And for your main course?"
+   ],
+   [
+    "A",
+    "I'd like the grilled salmon, please."
+   ],
+   [
+    "B",
+    "And for you, sir? The steak? How would you like it?"
+   ],
+   [
+    "A",
+    "He'll have it medium. And to drink, a sparkling water and a lemonade, please."
+   ],
+   [
+    "B",
+    "Would you like dessert?"
+   ],
+   [
+    "A",
+    "Yes, one chocolate cake to share!"
+   ]
+  ]
+ },
+ {
+  "id": "u16-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "When I was a girl, I used to live on a farm with my parents and five brothers. We didn't have a car, so I used to walk to school every day: one hour! We never ate out. My mother used to cook everything. In 1975, I got married and moved to the city. I've lived here since then. And I've traveled a lot too. I've been to Portugal, Italy and Argentina!"
+   ]
+  ]
+ }
+]
