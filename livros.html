@@ -26,6 +26,7 @@
 .livro .capa b{position:relative;font-size:56px;line-height:.9;font-weight:700}
 .livro .capa span{position:relative;font-size:15px;font-weight:700}
 .livro .capa.test{background:#1786CC}
+.livro .capa.a2{background:#4C1D95}.livro .capa.a2:before{background:#5B21B6}.livro .capa.a2:after{background:#B57BF0}.livro .capa.a2.test{background:#6A3BD0}
 .livro h3{margin:0;font-size:15px}
 .livro small{color:var(--mute);font-size:13px}
 .lib{display:flex;align-items:center;gap:8px;font-size:13px}
@@ -61,7 +62,7 @@ const esc = B.esc, tela = document.getElementById("tela");
     <p class="muted">${aluno ? `Open a book to see what ${esc(prim)} wrote. Only you and ${esc(prim)} see these answers.` : "Your Blooming books. Your answers save by themselves and only you (and your teacher) can see them."}</p>
     ${Object.keys(nv).length ? Object.entries(nv).map(([n, l]) => `<div class="nivel">LEVEL ${esc(n)}</div><div class="livros">${l.map(x => `
       <div class="livro"><a href="workbook.html?livro=${encodeURIComponent(x.id)}${aluno ? "&aluno=" + aluno : ""}" style="display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit">
-        <div class="capa${x.tipo === "test" ? " test" : ""}"><b>${esc(x.level || "")}</b><span>${x.tipo === "test" ? "Exit Test" : "Student's Book"}</span></div>
+        <div class="capa${x.tipo === "test" ? " test" : ""} ${(x.level || "").toLowerCase()}"><b>${esc(x.level || "")}</b><span>${x.tipo === "test" ? "Exit Test" : "Student's Book"}</span></div>
         <h3>${esc(x.title)}</h3><small>${x.tipo === "test" ? "Level exit test" : "Level book"}</small></a>
         ${x.tipo === "test" && equipe ? (aluno
           ? `<div class="lib">${lib.has(x.id) ? `<span>Released to ${esc(prim)}</span><button class="off" data-lib="${esc(x.id)}" data-on="0">Hide</button>` : `<span class="muted">Hidden from ${esc(prim)}</span><button data-lib="${esc(x.id)}" data-on="1">Release</button>`}</div>`
