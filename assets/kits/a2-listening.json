@@ -954,5 +954,39 @@
     "When I was a girl, I used to live on a farm with my parents and five brothers. We didn't have a car, so I used to walk to school every day: one hour! We never ate out. My mother used to cook everything. In 1975, I got married and moved to the city. I've lived here since then. And I've traveled a lot too. I've been to Portugal, Italy and Argentina!"
    ]
   ]
+ },
+ {
+  "id": "exit-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Hi, Jack! How was your weekend?"
+   ],
+   [
+    "B",
+    "Terrible! I was cooking dinner on Saturday when I dropped my phone in the sink. It's broken! And you, Mia?"
+   ],
+   [
+    "A",
+    "I went to the mountains with my sister. I've been there many times, but this time we saw snow!"
+   ],
+   [
+    "B",
+    "Lucky you! Listen, are you free next Saturday? I'm going to a concert, and I have an extra ticket. It was really cheap!"
+   ],
+   [
+    "A",
+    "I'd love to! But I have to take my dog to the vet on Saturday morning, so I might be a bit late."
+   ],
+   [
+    "B",
+    "No problem. Let's meet in front of the theater at seven thirty. And after the concert, we'll have dinner. My treat!"
+   ],
+   [
+    "A",
+    "Perfect. See you on Saturday!"
+   ]
+  ]
  }
 ]
