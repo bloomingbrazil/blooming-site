@@ -1,0 +1,900 @@
+[
+ {
+  "id": "u1-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Hi, is this seat free? I'm Mark, by the way."
+   ],
+   [
+    "A",
+    "Sure, sit down! I'm Julia. Julia Novak."
+   ],
+   [
+    "B",
+    "Nice to meet you, Julia. Where are you from?"
+   ],
+   [
+    "A",
+    "I'm from Prague, but I live in Vienna now. I'm a graphic designer."
+   ],
+   [
+    "B",
+    "Oh, interesting! Have you been here in Toronto for long?"
+   ],
+   [
+    "A",
+    "No, just three days. It's my first time here. It's a great city, isn't it?"
+   ],
+   [
+    "B",
+    "It is! Listen, some of us are going to have dinner after the last talk. Would you like to join us?"
+   ],
+   [
+    "A",
+    "I'd love to. Let's meet at the entrance at six."
+   ]
+  ]
+ },
+ {
+  "id": "u1-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Conversation one. You're coming to the meeting tomorrow, aren't you?"
+   ],
+   [
+    "B",
+    "Yes, of course."
+   ],
+   [
+    "A",
+    "Conversation two. It's a beautiful day, isn't it?"
+   ],
+   [
+    "B",
+    "It really is."
+   ],
+   [
+    "A",
+    "Conversation three. You haven't seen my keys, have you?"
+   ],
+   [
+    "B",
+    "No, sorry. Did you check your bag?"
+   ],
+   [
+    "A",
+    "Conversation four. That was a great movie, wasn't it?"
+   ],
+   [
+    "B",
+    "Amazing! I loved it."
+   ],
+   [
+    "A",
+    "Conversation five. The bus stops here, doesn't it?"
+   ],
+   [
+    "B",
+    "I'm not sure. Let's ask the driver."
+   ]
+  ]
+ },
+ {
+  "id": "u2-1",
+  "voz": "m",
+  "falas": [
+   [
+    "B",
+    "My Saturday was busy! First, I slept in until ten. I never do that during the week. Then I went to the gym for an hour. After that, I picked up my sister from the airport. She was visiting from Chicago. When we got home, I made lunch for both of us: pasta, my specialty! And in the evening, I went out with some friends to a new bar downtown. I got home really late!"
+   ]
+  ]
+ },
+ {
+  "id": "u2-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Welcome back to Healthy Living. Today I'm talking to sleep expert Dr. Paul Grant. Doctor, how much sleep do we really need?"
+   ],
+   [
+    "B",
+    "Adults need about seven to eight hours a night. And one important tip: turn off your phone an hour before bed. The light keeps your brain awake."
+   ],
+   [
+    "A",
+    "What about weekends? Many people sleep in until ten or eleven."
+   ],
+   [
+    "B",
+    "That's not a good idea. It confuses your body. If you're tired, take a nap, but keep it short: twenty minutes is ideal."
+   ],
+   [
+    "A",
+    "And coffee?"
+   ],
+   [
+    "B",
+    "Avoid coffee after three p.m. It can affect your sleep for hours."
+   ]
+  ]
+ },
+ {
+  "id": "u3-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "So, Leo, have you ever been to Japan?"
+   ],
+   [
+    "B",
+    "Yes, twice! I loved it. Have you?"
+   ],
+   [
+    "A",
+    "Yes, I went last year. It was amazing. And I climbed a volcano in Guatemala! Have you ever done that?"
+   ],
+   [
+    "B",
+    "No, never. But I've lost my passport. In Rome, two years ago. It was a nightmare!"
+   ],
+   [
+    "A",
+    "Oh no! I've never lost mine. Have you ever been backpacking?"
+   ],
+   [
+    "B",
+    "Yes, in South America for three months."
+   ],
+   [
+    "A",
+    "Me too! In Southeast Asia. And have you ever flown business class?"
+   ],
+   [
+    "B",
+    "No, never! Too expensive."
+   ],
+   [
+    "A",
+    "Same here. Maybe one day!"
+   ]
+  ]
+ },
+ {
+  "id": "u3-2",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "So, Ms. Ortega, tell me about your experience."
+   ],
+   [
+    "A",
+    "Well, I've worked as a tour guide for eight years. I started in Seville, but I've lived in Barcelona since 2019."
+   ],
+   [
+    "B",
+    "And have you done any courses recently?"
+   ],
+   [
+    "A",
+    "Yes, I've just finished a course in Italian. I can give tours in four languages now. I haven't taken the official exam yet, but I'm planning to do it in March."
+   ],
+   [
+    "B",
+    "Excellent. What's your biggest achievement?"
+   ],
+   [
+    "A",
+    "I've won the city's Best Tour Guide award. That was last year, and I'm very proud of it."
+   ]
+  ]
+ },
+ {
+  "id": "u4-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Anna? Is that you? I haven't seen you for ages!"
+   ],
+   [
+    "A",
+    "Tom! Wow! How are you? I've been living in Dublin for two years now."
+   ],
+   [
+    "B",
+    "Really? What are you doing there?"
+   ],
+   [
+    "A",
+    "I've been working as a nurse at a big hospital. I love it. And you?"
+   ],
+   [
+    "B",
+    "Same job, same city. But I've taken up the guitar!"
+   ],
+   [
+    "A",
+    "No way! How long have you been playing?"
+   ],
+   [
+    "B",
+    "I've been practicing for six months. I'm still terrible!"
+   ],
+   [
+    "A",
+    "Ha! We've known each other for fifteen years, and you never told me you liked music!"
+   ]
+  ]
+ },
+ {
+  "id": "u4-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Hi, I'm here for my car. The blue Ford. I've been waiting for twenty minutes."
+   ],
+   [
+    "B",
+    "Sorry about that. I've been working on it all morning, but I haven't fixed it yet."
+   ],
+   [
+    "A",
+    "Oh no. It's been making a strange noise for about a week."
+   ],
+   [
+    "B",
+    "Yes, and I've found the problem. It's the brakes. We need a new part."
+   ],
+   [
+    "A",
+    "So when can I get it back?"
+   ],
+   [
+    "B",
+    "The part arrives tomorrow morning. Can you come back tomorrow afternoon?"
+   ],
+   [
+    "A",
+    "OK, no problem."
+   ]
+  ]
+ },
+ {
+  "id": "u5-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Speaker one. I've just got my exam results, and I passed everything! I can't believe it. I'm so thrilled!"
+   ],
+   [
+    "B",
+    "Speaker two. My flight was canceled, and now I have to wait ten hours at the airport. I'm really annoyed."
+   ],
+   [
+    "A",
+    "Speaker three. I lost my cat yesterday, but this morning she came home. I'm so relieved."
+   ],
+   [
+    "B",
+    "Speaker four. I fell over in front of the whole office. Everybody laughed. I was so embarrassed!"
+   ],
+   [
+    "A",
+    "Speaker five. I've been waiting for my sister's answer all week. She's having a baby, and I don't know if everything is OK. I'm really anxious."
+   ]
+  ]
+ },
+ {
+  "id": "u5-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "So, Sam, what did you think of the movie? I thought it was absolutely brilliant!"
+   ],
+   [
+    "B",
+    "Hmm, I see what you mean, but I'm not so sure. The actors were great, but the ending was really confusing."
+   ],
+   [
+    "A",
+    "Really? I understood it! But I agree the first hour was a bit slow. I was almost bored."
+   ],
+   [
+    "B",
+    "Exactly! I nearly fell asleep."
+   ],
+   [
+    "A",
+    "There's a sequel next year. Do you want to watch it together?"
+   ],
+   [
+    "B",
+    "Why not? Maybe it'll be better!"
+   ]
+  ]
+ },
+ {
+  "id": "u6-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Grandpa, what did you use to do when you were young?"
+   ],
+   [
+    "A",
+    "Well, Ben, I used to work as a fisherman, like my father."
+   ],
+   [
+    "B",
+    "Did you get up early?"
+   ],
+   [
+    "A",
+    "Oh yes! I would get up at four every day, even in winter. Life was hard. We didn't use to have a TV at home, so we would listen to the radio."
+   ],
+   [
+    "B",
+    "And on weekends?"
+   ],
+   [
+    "A",
+    "On Sundays, the family would have a big lunch together at my grandmother's house. That's how I met your grandmother, actually. No, wait, I met her at a dance. A dance in the village square!"
+   ]
+  ]
+ },
+ {
+  "id": "u6-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "I'm Anna. At school, I used to skip class all the time to go to the beach! My parents never found out. And I still keep in touch with my school friends. We meet every month."
+   ],
+   [
+    "B",
+    "I'm Carlos. Our principal was very strict. If you were late, you had to clean the classrooms. And I failed a math test and had to repeat it in the summer. Terrible!"
+   ],
+   [
+    "A",
+    "And I'm Mia. I wore big glasses, and some classmates used to tease me about them. It was hard, but now I'm an eye doctor! Funny, isn't it?"
+   ]
+  ]
+ },
+ {
+  "id": "u7-1",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "Welcome to Kitchen Secrets! Today we're making a classic: banana bread. You'll need three ripe bananas, two eggs and two cups of flour. First, mash the bananas with a fork. Then add the eggs and stir well. Mix in the flour, a pinch of salt and some sugar. Bake it for fifty minutes at 180 degrees. And here's my secret tip: add a spoonful of honey. It makes it so moist!"
+   ]
+  ]
+ },
+ {
+  "id": "u7-2",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Where shall we have lunch? There's the new Italian place and the Thai restaurant."
+   ],
+   [
+    "A",
+    "Both of them are near the office, right?"
+   ],
+   [
+    "B",
+    "Yes, five minutes away. But I can't eat spicy food."
+   ],
+   [
+    "A",
+    "Me neither! So maybe not Thai. Does the Italian place have vegetarian options?"
+   ],
+   [
+    "B",
+    "Yes, lots. And you can pay by card at either restaurant."
+   ],
+   [
+    "A",
+    "Great. Let's go Italian then!"
+   ]
+  ]
+ },
+ {
+  "id": "u8-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Tech support, this is Greg. How can I help?"
+   ],
+   [
+    "A",
+    "Hi. My laptop keeps crashing. It happens every time I open my email."
+   ],
+   [
+    "B",
+    "OK. Have you tried restarting it?"
+   ],
+   [
+    "A",
+    "Yes, but it didn't help."
+   ],
+   [
+    "B",
+    "Let's try updating the software. Did you install the latest update?"
+   ],
+   [
+    "A",
+    "Oh… no, I forgot to install it."
+   ],
+   [
+    "B",
+    "That's probably the problem. Install the update now and restart the laptop."
+   ],
+   [
+    "A",
+    "OK… It's working now! Thank you so much."
+   ]
+  ]
+ },
+ {
+  "id": "u8-2",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "I'm Tom. My favorite gadget is my air fryer. I use it to cook almost everything: chicken, fries, even cakes! My mom gave it to me for my birthday."
+   ],
+   [
+    "A",
+    "I'm Lisa. I bought a laptop so that I could work from anywhere: cafés, the beach… But it's getting old, so I'm thinking about buying a new one."
+   ],
+   [
+    "B",
+    "And I'm Raj. My favorite gadget is my smartwatch. It's great at the gym, but I can't stand using it in the morning. It wakes me up with a terrible noise!"
+   ]
+  ]
+ },
+ {
+  "id": "u9-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Hey, are you free this week? I'm meeting my new personal trainer on Tuesday, but I'm free on Wednesday."
+   ],
+   [
+    "B",
+    "Wednesday's good. There's a yoga class that starts at six thirty. Want to try it?"
+   ],
+   [
+    "A",
+    "Sure! And guess what? I'm going to give up sugar this month."
+   ],
+   [
+    "B",
+    "Good luck with that! I'll call you when I finish work on Wednesday, OK?"
+   ],
+   [
+    "A",
+    "Perfect. And what about Saturday?"
+   ],
+   [
+    "B",
+    "Let's go for a run together in the park."
+   ],
+   [
+    "A",
+    "Deal!"
+   ]
+  ]
+ },
+ {
+  "id": "u9-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "Good morning, members! We have some exciting news. Our new swimming pool opens next Monday. Swimming classes start at 7 a.m. and run every day until 9 p.m. And there's more: all members can take part in our free 5K race. The race takes place on the 15th of July in the city park. If you want to participate, please sign up at reception before the end of the month. See you there!"
+   ]
+  ]
+ },
+ {
+  "id": "u10-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Customer one. Hi. I've had a sore throat and a cough for three days."
+   ],
+   [
+    "B",
+    "It might be a cold. Take these lozenges and drink lots of water."
+   ],
+   [
+    "A",
+    "Customer two. Excuse me, I sprained my ankle playing soccer. It's really swollen."
+   ],
+   [
+    "B",
+    "Put some ice on it and take this painkiller. If it doesn't get better, see a doctor."
+   ],
+   [
+    "A",
+    "Customer three. Hello. Could I use your bathroom, please?"
+   ],
+   [
+    "B",
+    "I'm afraid it's only for staff. But there's a public one across the street."
+   ]
+  ]
+ },
+ {
+  "id": "u10-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Look, someone sent me flowers! There's no name on the card."
+   ],
+   [
+    "B",
+    "Maybe it's from Anna? She loves flowers."
+   ],
+   [
+    "A",
+    "It can't be from Anna. She's in Australia right now."
+   ],
+   [
+    "B",
+    "What about Tom? He might be the one. He's always so nice to you."
+   ],
+   [
+    "A",
+    "Maybe… And it can't be from my boss. He never remembers my birthday!"
+   ],
+   [
+    "B",
+    "Then it must be from your sister. She knows these are your favorites."
+   ],
+   [
+    "A",
+    "Wait, there's another card here… It says \"Love, Mom\"! It was my mom!"
+   ]
+  ]
+ },
+ {
+  "id": "u11-1",
+  "voz": "m",
+  "falas": [
+   [
+    "B",
+    "Welcome to the Glass Museum. Let me explain how glass is made. First, sand and other materials are mixed together. Then, the mixture is heated to fifteen hundred degrees. It becomes a hot liquid. Next, the liquid glass is shaped, by hand or by machine. After that, the glass is cooled very slowly, so it doesn't break. Finally, the finished glass is checked for quality."
+   ]
+  ]
+ },
+ {
+  "id": "u11-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "This is Radio City News. The town of Riverside was hit by a terrible storm last night. Heavy rain and strong winds caused floods in many areas, and about three hundred people were evacuated from their homes. Two bridges were destroyed, but fortunately nobody was injured. The mayor says the schools will be closed until Friday."
+   ]
+  ]
+ },
+ {
+  "id": "u12-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "So, should we open a second store?"
+   ],
+   [
+    "B",
+    "If we open a new store, we'll need two more employees."
+   ],
+   [
+    "A",
+    "And money. Unless we get a loan, we can't pay the rent."
+   ],
+   [
+    "B",
+    "True. But if sales go up this year, we might open another store in the mall too!"
+   ],
+   [
+    "A",
+    "Let's not get excited. We'll make a decision by the end of March."
+   ],
+   [
+    "B",
+    "OK. And if we sign the deal, we'll start in June."
+   ]
+  ]
+ },
+ {
+  "id": "u12-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Today's question: what would you do if you won ten million dollars? Jack?"
+   ],
+   [
+    "B",
+    "Easy. I'd give money to charity. Lots of it."
+   ],
+   [
+    "A",
+    "Lily, you have a superpower for a day. What would you do?"
+   ],
+   [
+    "A",
+    "I'd travel to space! I've always wanted to see Earth from up there."
+   ],
+   [
+    "B",
+    "Sam here. If I could live anywhere, I'd buy a farm and grow my own food."
+   ],
+   [
+    "A",
+    "Nina, which animal would you talk to? Oh, sorry, you'd rather fly? Nina says she would fly, like a bird! And me? If I won the lottery, I'd buy a boat and sail around the world."
+   ]
+  ]
+ },
+ {
+  "id": "u13-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Speaker one. The person who inspires me is my mother. She's the most patient person I know. She never gets angry."
+   ],
+   [
+    "B",
+    "Speaker two. For me, it's my old football coach, who taught me never to give up."
+   ],
+   [
+    "A",
+    "Speaker three. My hero is my brother, Leo. He had a serious accident five years ago and couldn't walk. He overcame it, and last year he ran a marathon!"
+   ]
+  ]
+ },
+ {
+  "id": "u13-2",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Let's play! Number one: it's a person who puts out fires."
+   ],
+   [
+    "A",
+    "A firefighter!"
+   ],
+   [
+    "B",
+    "Number two: it's a person who flies planes."
+   ],
+   [
+    "A",
+    "A pilot!"
+   ],
+   [
+    "B",
+    "Number three: it's a person who takes care of sick animals."
+   ],
+   [
+    "A",
+    "A vet!"
+   ],
+   [
+    "B",
+    "Number four: it's a place where you can borrow books."
+   ],
+   [
+    "A",
+    "A library!"
+   ],
+   [
+    "B",
+    "And number five: it's a thing which you use to take photos."
+   ],
+   [
+    "A",
+    "A camera!"
+   ]
+  ]
+ },
+ {
+  "id": "u14-1",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "Last summer, I was on vacation in Greece with my friends. On our last day, it was raining when I left the hotel. I was waiting for a taxi to the airport when I realized I had left my bag at a café. My passport was in it! I ran back, but the café was closed. I was about to cry when a taxi driver stopped. He had found my bag on the street! I got to the airport in the nick of time and caught my flight."
+   ]
+  ]
+ },
+ {
+  "id": "u14-2",
+  "voz": "m",
+  "falas": [
+   [
+    "B",
+    "The story is set in London, in 1920. Margaret was a young teacher who lived alone in a small house. One foggy night, when she arrived home, she noticed that someone had opened her window. Meanwhile, her neighbor, Mr. Holmes, was watching her from his garden. A few days later, a stranger knocked on her door. He said he had a letter for her. It turned out to be her brother, who she hadn't seen for twenty years!"
+   ]
+  ]
+ },
+ {
+  "id": "u15-1",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "This is Channel 5 News. Last night, thieves robbed a jewelry store downtown. They stole diamonds and watches worth half a million dollars. A witness said she had seen a black van outside the store at around midnight. This morning, the police arrested two suspects. They have asked people to call them if they have any information."
+   ]
+  ]
+ },
+ {
+  "id": "u15-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "What a day! My boss called and said I could work from home on Friday."
+   ],
+   [
+    "B",
+    "Nice!"
+   ],
+   [
+    "A",
+    "But he told me to finish the report by Thursday. Then my sister called. She said she was pregnant!"
+   ],
+   [
+    "B",
+    "Congratulations, Auntie!"
+   ],
+   [
+    "A",
+    "Thanks! And my mom asked me to come for dinner on Sunday to celebrate. Oh, and Tom texted. He said he would call me later."
+   ]
+  ]
+ },
+ {
+  "id": "u16-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "So, Leo, how was the interview?"
+   ],
+   [
+    "B",
+    "Not bad! First, she asked me where I worked now. Then she asked me if I had any experience with clients."
+   ],
+   [
+    "A",
+    "That's easy for you!"
+   ],
+   [
+    "B",
+    "Yes. Then she wanted to know why I wanted to leave my current job. And she asked me how long I had been in sales."
+   ],
+   [
+    "A",
+    "Anything difficult?"
+   ],
+   [
+    "B",
+    "She asked if I could start next month. I said yes!"
+   ]
+  ]
+ },
+ {
+  "id": "u16-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Good morning. Could you tell me what time breakfast is served?"
+   ],
+   [
+    "B",
+    "Of course. From seven to ten."
+   ],
+   [
+    "A",
+    "Do you know if there's a pharmacy near here?"
+   ],
+   [
+    "B",
+    "Yes, there's one on the corner."
+   ],
+   [
+    "A",
+    "I was wondering if I could check out a bit later tomorrow."
+   ],
+   [
+    "B",
+    "That should be fine. Until one o'clock."
+   ],
+   [
+    "A",
+    "And could you tell me how much a taxi to the airport costs?"
+   ],
+   [
+    "B",
+    "About forty dollars."
+   ],
+   [
+    "A",
+    "One last thing. Do you have any idea where the nearest subway station is?"
+   ],
+   [
+    "B",
+    "Just two blocks from here, on the left."
+   ]
+  ]
+ },
+ {
+  "id": "exit-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Daniel! I haven't seen you for ages. What have you been doing?"
+   ],
+   [
+    "B",
+    "Hi, Emma! I've been learning the guitar for six months. I used to play the piano as a kid, so it isn't too hard."
+   ],
+   [
+    "A",
+    "That's great! I've just come back from Lisbon. It was a crazy trip. When I got to the hotel, I realized I had forgotten my phone charger at the airport!"
+   ],
+   [
+    "B",
+    "Oh no! Did you find it?"
+   ],
+   [
+    "A",
+    "No, I had to buy a new one. But the city was amazing. And how's the guitar? Do you have a good one?"
+   ],
+   [
+    "B",
+    "Not really. If I had more money, I'd buy a better guitar. Maybe next year."
+   ],
+   [
+    "A",
+    "And guess what? My boss asked me to write a report about the trip. On my day off! I wish I had more free time."
+   ],
+   [
+    "B",
+    "Poor you! Listen, there's a new café near the park. It might be a bit expensive, but they say the coffee is amazing. Shall we try it?"
+   ],
+   [
+    "A",
+    "I'd love to! How about Saturday morning?"
+   ],
+   [
+    "B",
+    "Perfect. See you on Saturday!"
+   ]
+  ]
+ }
+]
