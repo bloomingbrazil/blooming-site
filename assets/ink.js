@@ -499,6 +499,13 @@
       <button class="edit" data-a="pick" title="Choose this color">Edit color</button></div>
 `;
     document.body.appendChild(bar);
+    // celular: a barra fica sempre na parte visível da tela, acima da barra do navegador (Safari / navegador de app)
+    (function(){ const vv = window.visualViewport; if(!vv) return;
+      const ajusta = () => { const escondido = Math.max(0, window.innerHeight - (vv.offsetTop + vv.height));
+        bar.style.bottom = `calc(${escondido + 8}px + env(safe-area-inset-bottom, 0px))`;
+        if(painelAberto()) painelAberto().style.bottom = (escondido + 130) + "px"; };
+      const painelAberto = () => document.querySelector(".inkpainel");
+      vv.addEventListener("resize", ajusta); vv.addEventListener("scroll", ajusta); window.addEventListener("scroll", ajusta, {passive: true}); ajusta(); })();
 
     bar.querySelector(".alfa input").addEventListener("input", e => { alfa = +e.target.value / 100; try{ localStorage.setItem("blooming_ink_alfa", alfa); }catch(_){} atualiza(); });
     bar.insertAdjacentHTML("beforeend", '<span class="ver">pens v13</span>');
