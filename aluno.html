@@ -62,7 +62,7 @@ const STATUS = {trial:"Free trial", pending_approval:"Waiting for approval", act
 
 const SVG = d => `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ESPACOS = [
-  ["Workbook","#D6457A",'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'],
+  ["Book","#D6457A",'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'],
   ["Content","#450FB0",'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'],
   ["Trails","#2F6FD6",'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/>'],
   ["Vocabulary","#1F9D74",'<path d="M3 19l5-14 5 14"/><path d="M5 14h6"/><path d="M15 13a3 3 0 1 1 6 0v6"/><path d="M21 16h-3a3 3 0 1 0 0 3"/>'],
@@ -150,15 +150,15 @@ function barras(lista, total){
   </div>`;
 
   const ligar = t && !p ? `<section class="card"><h2>Link to an account</h2>
-    <p class="muted" style="font-size:14px">When ${esc(nome.split(" ")[0])} creates an account on the site, pick it here. Everything on this button (workbooks, notes) becomes theirs.</p>
+    <p class="muted" style="font-size:14px">When ${esc(nome.split(" ")[0])} creates an account on the site, pick it here. Everything on this button (books, notes) becomes theirs.</p>
     ${livres.length ? `<div class="nav" style="flex-wrap:nowrap"><select id="conta"><option value="">Choose an account</option>${livres.map(x => `<option value="${x.id}">${esc(x.full_name || "(no name)")} · ${esc(x.email)}${x.slot ? " · now on: " + esc(x.slot.nome) : ""}</option>`).join("")}</select><button class="btn cheio" id="liga">Link</button></div>`
       : `<p class="muted">No free accounts right now. Once the student signs up, it will show up here.</p>`}
   </section>` : "";
 
   const espaco = t ? `<section class="card"><h2>${esc(nome.split(" ")[0])}'s space</h2>
-    <p class="muted" style="font-size:14px">Open any area as this student. In class, the workbook will be live: your pen marks show up for the student, everything is saved for them, and you see their answers as they type.</p>
-    <div class="mods">${ESPACOS.map(([n, c, d]) => n === "Workbook" || (n === "Content" && p)
-      ? `<a class="mod" href="${n === "Workbook" ? "workbooks.html?t=" + t.id : "livros.html?aluno=" + p.id}"><span class="ic" style="--c:${c}">${SVG(d)}</span><b>${n}</b></a>`
+    <p class="muted" style="font-size:14px">Open any area as this student. In class, the book will be live: your pen marks show up for the student, everything is saved for them, and you see their answers as they type.</p>
+    <div class="mods">${ESPACOS.map(([n, c, d]) => n === "Book" || (n === "Content" && p)
+      ? `<a class="mod" href="${n === "Book" ? "workbooks.html?t=" + t.id : "livros.html?aluno=" + p.id}"><span class="ic" style="--c:${c}">${SVG(d)}</span><b>${n}</b></a>`
       : `<button class="mod" type="button" data-soon="${n}"><span class="ic" style="--c:${c}">${SVG(d)}</span><b>${n}</b><small>Soon</small></button>`).join("")}</div>
     <p class="muted" style="font-size:13px" id="soonmsg"></p>
   </section>` : (p ? `<section class="card"><h2>No student button yet</h2><p class="muted">Approve this person as a student on the dashboard to create their button.</p></section>` : "");
@@ -226,7 +226,7 @@ function barras(lista, total){
     const pid = document.getElementById("conta").value; if(!pid) return;
     const c = livres.find(x => x.id === pid);
     if(!confirm(`Link "${t.nome}" to ${c.full_name || c.email}? They'll become an active student.` + (c.slot ? `\n\nThis account is now on the button "${c.slot.nome}". It will move here.` : ""))) return;
-    if(c.slot){ // tira do botão antigo; se ele estiver vazio (sem workbook nem Meet), apaga
+    if(c.slot){ // tira do botão antigo; se ele estiver vazio (sem book nem Meet), apaga
       const { data: wbs } = await B.sb.from("workbooks").select("id").eq("turma_id", c.slot.id);
       const vazio = !(wbs || []).length && !(c.slot.meets || []).length && !c.slot.meet_url;
       const r = vazio ? await B.sb.from("turma").delete().eq("id", c.slot.id) : await B.sb.from("turma").update({profile_id: null}).eq("id", c.slot.id);
@@ -239,7 +239,7 @@ function barras(lista, total){
   };
   const apagat = document.getElementById("apagat");
   if(apagat) apagat.onclick = async () => {
-    if(!confirm(`Delete the button "${t.nome}"? Their workbooks will be deleted too. The account itself stays.`)) return;
+    if(!confirm(`Delete the button "${t.nome}"? Their books will be deleted too. The account itself stays.`)) return;
     const { data: wbs } = await B.sb.from("workbooks").select("path").eq("turma_id", t.id);
     if((wbs || []).length) await B.sb.storage.from("workbooks").remove(wbs.map(w => w.path));
     const { error } = await B.sb.from("turma").delete().eq("id", t.id);

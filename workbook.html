@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#450FB0">
 <meta name="color-scheme" content="only light">
-<title>Workbook · Blooming</title>
+<title>Book · Blooming</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -247,23 +247,23 @@ function confere(valor, gab){
   const up = obj => B.sb.from(TAB).upsert(Object.assign({}, CHAVE, obj), {onConflict: LIVRO ? "livro_id,profile_id" : "workbook_id"});
 
   if(!id){
-    if(adm){ tela.innerHTML = `<div class="card"><h2>Pick a student</h2><p>Each student's workbook lives on their page in the dashboard.</p><div class="nav"><a class="btn cheio" href="painel.html">Open dashboard</a></div></div>`; return; }
+    if(adm){ tela.innerHTML = `<div class="card"><h2>Pick a student</h2><p>Each student's book lives on their page in the dashboard.</p><div class="nav"><a class="btn cheio" href="painel.html">Open dashboard</a></div></div>`; return; }
     const { data: wbs } = await B.sb.from("workbooks").select("*").order("created_at", {ascending:false});
     if((wbs || []).length === 1){ location.replace("workbook.html?id=" + wbs[0].id); return; }
     tela.innerHTML = `<a class="voltar" href="area.html">My area</a>
-      <div class="card"><h1>My workbooks</h1>${(wbs || []).length ? `<div class="lista">${wbs.map(w => `<div class="linha"><b style="flex:1">${esc(w.title)}</b><a class="btn cheio" href="workbook.html?id=${w.id}">Open</a></div>`).join("")}</div>`
-        : `<p class="muted">Your workbook will show up here as soon as your teacher adds it.</p>`}</div>`;
+      <div class="card"><h1>My books</h1>${(wbs || []).length ? `<div class="lista">${wbs.map(w => `<div class="linha"><b style="flex:1">${esc(w.title)}</b><a class="btn cheio" href="workbook.html?id=${w.id}">Open</a></div>`).join("")}</div>`
+        : `<p class="muted">Your book will show up here as soon as your teacher adds it.</p>`}</div>`;
     return;
   }
 
   const { data: w } = LIVRO ? await B.sb.from("livros").select("*").eq("id", LIVRO).maybeSingle() : await B.sb.from("workbooks").select("*").eq("id", id).maybeSingle();
   let nomeAluno = "";
   if(LIVRO && ALUNO){ const { data: pa } = await B.sb.from("profiles").select("full_name").eq("id", ALUNO).maybeSingle(); nomeAluno = (pa && pa.full_name) || ""; }
-  if(!w){ tela.innerHTML = `<div class="card"><h2>We couldn't find this workbook.</h2><div class="nav"><a class="voltar" href="${adm ? "painel.html" : "area.html"}">Back</a></div></div>`; return; }
+  if(!w){ tela.innerHTML = `<div class="card"><h2>We couldn't find this book.</h2><div class="nav"><a class="voltar" href="${adm ? "painel.html" : "area.html"}">Back</a></div></div>`; return; }
   if(!adm) B.track("Workbook", w.title);
 
   const urlTroca = LIVRO ? "workbook.html?livro=" + encodeURIComponent(LIVRO) + (comoAluno ? "" : "&as=student") : "workbook.html?id=" + id + (comoAluno ? "" : "&as=student");
-  const volta = LIVRO ? ["livros.html" + (ALUNO ? "?aluno=" + ALUNO : ""), "Content"] : (adm ? ["workbooks.html?t=" + w.turma_id, "Workbooks"] : ["area.html", "My area"]);
+  const volta = LIVRO ? ["livros.html" + (ALUNO ? "?aluno=" + ALUNO : ""), "Content"] : (adm ? ["workbooks.html?t=" + w.turma_id, "Student's Books"] : ["area.html", "My area"]);
   tela.innerHTML = `<a class="voltar" href="${volta[0]}">${volta[1]}</a>
     <div class="wbcab"><h1>${esc(w.title)}${nomeAluno ? ` <span class="muted" style="font-size:.6em;font-weight:500">· ${esc(nomeAluno)}</span>` : ""}</h1><span class="estado" id="info">Opening…</span>${equipe && !ALUNO ? `<a class="btn ghost" style="padding:6px 12px" href="${urlTroca}">${comoAluno ? "Back to teacher view" : "Try as student"}</a>` : ""}</div>
     <div class="folhas" id="folhas"></div>`;

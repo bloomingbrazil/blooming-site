@@ -79,7 +79,7 @@ const IC = {
 
   let pil = "", txt = "", botoes = "";
   if(a.kind === "admin"){ pil = "Blooming team"; txt = ["You have access to everything. Registrations, tests and students' activity are on the dashboard.","Você tem acesso a tudo. Os cadastros, testes e o uso dos alunos estão no painel."]; botoes = `<a class="btn cheio" href="painel.html">Open dashboard</a>`; }
-  else if(a.kind === "student"){ pil = "Blooming student" + (p.level ? " · " + p.level : ""); txt = ["Here you'll find your classes, your workbook and the activities your teacher chose for you.","Aqui ficam as suas aulas, o seu workbook e as atividades que o seu professor separou pra você."]; const { data: tm } = await B.sb.from("turma").select("meets").eq("profile_id", p.id).maybeSingle();
+  else if(a.kind === "student"){ pil = "Blooming student" + (p.level ? " · " + p.level : ""); txt = ["Here you'll find your classes, your book and the activities your teacher chose for you.","Aqui ficam as suas aulas, o seu workbook e as atividades que o seu professor separou pra você."]; const { data: tm } = await B.sb.from("turma").select("meets").eq("profile_id", p.id).maybeSingle();
     const links = (tm && Array.isArray(tm.meets) && tm.meets.filter(x => x.url).length) ? tm.meets.filter(x => x.url) : (p.meet_url ? [{label:"", url:p.meet_url}] : []);
     botoes = links.map(x => `<a class="btn cheio" href="${B.esc(x.url)}" target="_blank" rel="noopener">Join class${x.label ? " · " + B.esc(x.label) : ""}</a>`).join(""); }
   else if(a.kind === "trial"){ pil = `Free trial · ${a.days} ${a.days === 1 ? "day" : "days"} left`; txt = ["Enjoy exploring! If you'd like classes with us and unlimited access, just ask.","Aproveite pra explorar. Se quiser ter aulas com a gente e acesso sem prazo, é só pedir."]; botoes = `<button class="btn cheio" id="virar">I want to be a student</button><a class="btn" href="${B.zap()}" target="_blank" rel="noopener">Talk on WhatsApp</a>`; }
@@ -102,7 +102,7 @@ const IC = {
 
   const COR = {workbook:"#D6457A", conteudo:"#450FB0", trilha:"#2F6FD6", vocab:"#1F9D74", flash:"#E58A1F", jogo:"#7A45DA", video:"#D94B4B", conversa:"#2AA3B8"};
   const mods = [
-    a.kind === "student" || a.kind === "admin" ? ["workbook","Workbook"] : null,
+    a.kind === "student" || a.kind === "admin" ? ["workbook","Book"] : null,
     ["conteudo","Content"], ["trilha","Trails"], ["vocab","Vocabulary"], ["flash","Flashcards"],
     ["jogo","Games"], ["video","Videos"], ["conversa","AI Talk"]].filter(Boolean);
   const plataforma = a.full ? `<section class="secao"><div class="mods">${mods.map(m => (m[0] === "workbook" || m[0] === "conteudo" ? `<a class="mod" href="${m[0] === "workbook" ? "workbook.html" : "livros.html"}"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b></a>` : `<div class="mod breve"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b><small>Soon</small></div>`)).join("")}</div></section>` : "";

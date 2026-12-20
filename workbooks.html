@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#450FB0">
 <meta name="color-scheme" content="only light">
-<title>Workbooks · Blooming Dashboard</title>
+<title>Student's Books · Blooming Dashboard</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,10 +61,10 @@ const data = d => new Date(d).toLocaleString("en-GB", {day:"2-digit", month:"2-d
   if(!t){ tela.innerHTML = `<a class="voltar" href="painel.html">Dashboard</a><div class="card"><h2>We couldn't find this student.</h2></div>`; return; }
   const nome1 = esc(t.nome.split(" ")[0]);
   tela.innerHTML = `<a class="voltar" href="aluno.html?t=${t.id}">${nome1}</a>
-  <h1>${nome1}'s workbooks</h1>
+  <h1>${nome1}'s Student's Books</h1>
   <section class="card"><div id="wblista" class="lista"><p class="muted">Loading…</p></div></section>
-  <section class="card"><h2>Add a workbook</h2>
-    <div class="field"><label for="wbtit">Title</label><input type="text" id="wbtit" placeholder="e.g. Workbook 1 · Units 1 to 10"></div>
+  <section class="card"><h2>Add a Student's Book</h2>
+    <div class="field"><label for="wbtit">Title</label><input type="text" id="wbtit" placeholder="e.g. Student's Book 1 · Units 1 to 10"></div>
     <div class="field"><label for="wbfile">PDF file</label><input type="file" id="wbfile" accept="application/pdf"></div>
     <div class="nav"><button class="btn cheio" id="wbsobe">Upload</button><span class="muted" style="font-size:13px" id="wbmsg"></span></div>
   </section>`;
@@ -74,9 +74,9 @@ const data = d => new Date(d).toLocaleString("en-GB", {day:"2-digit", month:"2-d
     document.getElementById("wblista").innerHTML = (wbs || []).length ? wbs.map(w => `<div class="linha" style="border-bottom:1px solid var(--line);padding-bottom:10px">
       <div style="flex:1;min-width:180px"><b>${esc(w.title)}</b><br><span class="muted" style="font-size:13px">added ${data(w.created_at)}${w.kit_id ? " · answer boxes on" : ""}</span></div>
       <a class="btn cheio" href="workbook.html?id=${w.id}">Open</a><button class="btn ghost" data-apaga="${w.id}" data-path="${esc(w.path)}">Remove</button></div>`).join("")
-      : `<p class="muted">No workbook yet. Upload the first one below.</p>`;
+      : `<p class="muted">No Student's Book yet. Upload the first one below.</p>`;
     document.querySelectorAll("[data-apaga]").forEach(b => b.onclick = async () => {
-      if(!confirm("Remove this workbook? The student won't see it anymore, and the answers will be deleted.")) return;
+      if(!confirm("Remove this Student's Book? The student won't see it anymore, and the answers will be deleted.")) return;
       await B.sb.storage.from("workbooks").remove([b.dataset.path]);
       await B.sb.from("workbooks").delete().eq("id", b.dataset.apaga);
       listaWb();
