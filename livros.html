@@ -62,8 +62,8 @@ const esc = B.esc, tela = document.getElementById("tela");
     <p class="muted">${aluno ? `Open a book to see what ${esc(prim)} wrote. Only you and ${esc(prim)} see these answers.` : "Your Blooming books. Your answers save by themselves and only you (and your teacher) can see them."}</p>
     ${Object.keys(nv).length ? Object.entries(nv).map(([n, l]) => `<div class="nivel">LEVEL ${esc(n)}</div><div class="livros">${l.map(x => `
       <div class="livro"><a href="workbook.html?livro=${encodeURIComponent(x.id)}${aluno ? "&aluno=" + aluno : ""}" style="display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit">
-        <div class="capa${x.tipo === "test" ? " test" : ""} ${(x.level || "").toLowerCase()}"><b>${esc(x.level || "")}</b><span>${x.tipo === "test" ? "Exit Test" : "Student's Book"}</span></div>
-        <h3>${esc(x.title)}</h3><small>${x.tipo === "test" ? "Level exit test" : "Level book"}</small></a>
+        <div class="capa${x.tipo === "test" ? " test" : ""} ${(x.level || "").toLowerCase()}"><b>${esc(x.level || "")}</b><span>${x.tipo === "test" ? "Exit Test" : x.tipo === "practice" ? "Practice Book" : "Student's Book"}</span></div>
+        <h3>${esc(x.title)}</h3><small>${x.tipo === "test" ? "Level exit test" : x.tipo === "practice" ? "Extra grammar practice" : "Level book"}</small></a>
         ${x.tipo === "test" && equipe ? (aluno
           ? `<div class="lib">${lib.has(x.id) ? `<span>Released to ${esc(prim)}</span><button class="off" data-lib="${esc(x.id)}" data-on="0">Hide</button>` : `<span class="muted">Hidden from ${esc(prim)}</span><button data-lib="${esc(x.id)}" data-on="1">Release</button>`}</div>`
           : `<small class="muted">Students only see it after you release it on their Content page.</small>`) : ""}</div>`).join("")}</div>`).join("") : `<p class="muted">No books yet.</p>`}
