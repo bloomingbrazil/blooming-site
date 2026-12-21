@@ -1,0 +1,712 @@
+[
+ {
+  "id": "u1-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Good morning. Please, take a seat. Could you start by telling me your name?"
+   ],
+   [
+    "A",
+    "Of course. My name is Isabel Moreno."
+   ],
+   [
+    "B",
+    "And what are you doing at the moment, Isabel?"
+   ],
+   [
+    "A",
+    "I'm working as a project manager at a software company in Valencia. I've been working there for four years."
+   ],
+   [
+    "B",
+    "What would you say is your biggest strength?"
+   ],
+   [
+    "A",
+    "I'm very well-organized. I never miss a deadline."
+   ],
+   [
+    "B",
+    "And your biggest weakness?"
+   ],
+   [
+    "A",
+    "Honestly, I can be a bit impatient. But I've been working on it."
+   ]
+  ]
+ },
+ {
+  "id": "u1-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Have you met the new guy in marketing? Ryan?"
+   ],
+   [
+    "B",
+    "Yes! He's usually so quiet, isn't he? But this week he's being really helpful. He's helping everyone with their reports."
+   ],
+   [
+    "A",
+    "I know! And have you seen his drawings? He has a real gift for drawing."
+   ],
+   [
+    "B",
+    "He does. He's very easygoing too. Nothing seems to annoy him."
+   ],
+   [
+    "A",
+    "Totally. Not stubborn at all."
+   ]
+  ]
+ },
+ {
+  "id": "u2-1",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "I started driving lessons about eight months ago. My biggest problem was parking. I was terrible at it! I hit the same tree three times. My instructor was amazing, though. She encouraged me to practice in empty parking lots on Sundays. I failed my first test because I forgot to check my mirrors before turning. I was so upset. The second time, I was too nervous and I failed again. But I kept at it, and I finally passed on my third attempt. It's definitely worth persevering!"
+   ]
+  ]
+ },
+ {
+  "id": "u2-2",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Situation one. I remember locking the door. I'm sure I did it."
+   ],
+   [
+    "A",
+    "Situation two. Remember to buy bread on your way home."
+   ],
+   [
+    "B",
+    "Situation three. I'll never forget meeting you for the first time."
+   ],
+   [
+    "A",
+    "Situation four. Don't forget to call your grandmother tomorrow."
+   ],
+   [
+    "B",
+    "Situation five. I regret not studying harder at school."
+   ]
+  ]
+ },
+ {
+  "id": "u3-1",
+  "voz": "m",
+  "falas": [
+   [
+    "B",
+    "My grandparents met in Lisbon in 1965. My grandfather had been working as a fisherman for five years when he saw my grandmother at a dance. They fell in love immediately. On Sundays, the whole family would have lunch together at their house: twenty people around one table! My grandmother was from a small village, and she never got used to living in a big city. She always said it was too noisy. People say I take after my grandfather. We're both quiet and we both love the sea."
+   ]
+  ]
+ },
+ {
+  "id": "u3-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "I'm Mia. I've lived in New York for ten years, so I'm used to living in a big city. But I'm still getting used to the weather. The winters are so cold!"
+   ],
+   [
+    "B",
+    "I'm Leo. I became a father three months ago. I'm getting used to being a dad, and I'm definitely not used to sleeping only five hours a night!"
+   ],
+   [
+    "A",
+    "And I'm Grace. I've been working from home since 2020, so I'm totally used to it now. I love it."
+   ]
+  ]
+ },
+ {
+  "id": "u4-1",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "Today we're comparing two cities. Northport has a population of around two million people, while Lakeside has just three hundred thousand. Life in Northport is exciting, but rent there is twice as expensive as in Lakeside. The average commute in Northport is fifty minutes, compared with only fifteen minutes in Lakeside. Although Northport has better nightlife, Lakeside is much quieter and greener. If I had to choose? I'd choose Lakeside. The older I get, the more I value peace and quiet."
+   ]
+  ]
+ },
+ {
+  "id": "u4-2",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Grandma, was your commute longer than mine?"
+   ],
+   [
+    "A",
+    "Oh no, much shorter! I walked to work in ten minutes. You spend an hour on the train."
+   ],
+   [
+    "B",
+    "And do you think we work as hard as your generation?"
+   ],
+   [
+    "A",
+    "Of course you do. You work just as hard, maybe harder. But my first house was nowhere near as expensive as houses today. I bought it with three years of salary."
+   ],
+   [
+    "B",
+    "Life is so much more stressful now."
+   ],
+   [
+    "A",
+    "I agree. But technology has made life easier in many ways, don't you think?"
+   ],
+   [
+    "B",
+    "Yes, definitely. I couldn't live without my phone!"
+   ]
+  ]
+ },
+ {
+  "id": "u5-1",
+  "voz": "m",
+  "falas": [
+   [
+    "B",
+    "Welcome, everyone, to Northgate University. Our university was founded in 1887, and today it is attended by more than twenty thousand students. Here's some useful information. All lectures are recorded and posted online within twenty-four hours. Assignments must be submitted through the student portal by eleven p.m. on the deadline day. Please remember that plagiarism is taken very seriously: every assignment is checked by special software. Finally, at the end of the course, certificates will be sent in July. Enjoy your first week!"
+   ]
+  ]
+ },
+ {
+  "id": "u5-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Tom, how's the online course going? I'm Sara, by the way, if you forgot! I enrolled last month and I'm loving it."
+   ],
+   [
+    "B",
+    "Honestly? I've fallen behind. I've been working extra hours, so I haven't had time to study."
+   ],
+   [
+    "A",
+    "Oh no. But it's not completely self-paced. There are deadlines every two weeks."
+   ],
+   [
+    "B",
+    "I know. And our first assignment hasn't even been marked yet, so I don't know how I'm doing."
+   ],
+   [
+    "A",
+    "Why don't we study together on weekends? It might help."
+   ],
+   [
+    "B",
+    "Great idea. Let's do it."
+   ]
+  ]
+ },
+ {
+  "id": "u6-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "I'm Mark. When I was eighteen, I failed my medicine entrance exam. If I hadn't failed it, I would have studied medicine. Instead, I studied cooking, and now I'm working as a chef. I love it!"
+   ],
+   [
+    "A",
+    "I'm Julia. I got a job offer in Tokyo. I said yes, provided that the company paid for Japanese lessons. If I hadn't moved, I wouldn't speak Japanese now."
+   ],
+   [
+    "B",
+    "And I'm Leo. When I was young, I spent all my money on travel. I would have saved money if I had listened to my parents. But I don't regret it!"
+   ]
+  ]
+ },
+ {
+  "id": "u6-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Welcome back to What If? Our first caller is Dave. Dave, if you could live anywhere, where would you live?"
+   ],
+   [
+    "B",
+    "On a boat! I'd sail around the world."
+   ],
+   [
+    "A",
+    "Lovely! Next caller, Rita."
+   ],
+   [
+    "A",
+    "Rita here. If I had studied medicine, I would be a doctor now. I really regret not doing it."
+   ],
+   [
+    "A",
+    "And our third caller, Sam."
+   ],
+   [
+    "B",
+    "Hi. I always take an umbrella in case it rains. My friends laugh at me, but I'm never wet!"
+   ],
+   [
+    "A",
+    "Ha! Remember, everyone: don't always play it safe. Take a risk sometimes! Tomorrow's show is all about travel. See you then!"
+   ]
+  ]
+ },
+ {
+  "id": "u7-1",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "What a day! My alarm didn't go off because I forgot to charge my phone. So I missed the bus to work and arrived an hour late. Then, at lunch, I couldn't find my wallet. I must have left it at home on the kitchen table. I wish I had checked my bag before leaving. When I told my colleague, she said I should have set two alarms. She's right. I've learned my lesson!"
+   ]
+  ]
+ },
+ {
+  "id": "u7-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "OK, the cake is gone. Who took it? Could it have been the dog?"
+   ],
+   [
+    "B",
+    "No. The dog can't have eaten it. The cake was on top of the fridge. He's tiny!"
+   ],
+   [
+    "A",
+    "What about our brother? He loves chocolate. He might have taken it."
+   ],
+   [
+    "B",
+    "Maybe. And Mom must have thrown it away. She always says sugar is bad for us."
+   ],
+   [
+    "A",
+    "Hmm. Wait, the neighbor might have seen something. She was in the garden all afternoon."
+   ],
+   [
+    "B",
+    "Look! There's a note from Mom: \"I took the cake to Grandma's. Love, Mom.\" So it was Mom!"
+   ]
+  ]
+ },
+ {
+  "id": "u8-1",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "So, you're applying for the position of sales manager. How many years of work experience do you have?"
+   ],
+   [
+    "A",
+    "I have seven years of experience in sales."
+   ],
+   [
+    "B",
+    "And what's your biggest achievement?"
+   ],
+   [
+    "A",
+    "I increased sales in my region by forty percent in two years."
+   ],
+   [
+    "B",
+    "Impressive. Do you have any questions for us?"
+   ],
+   [
+    "A",
+    "Yes. Could you tell me what a typical day looks like?"
+   ],
+   [
+    "B",
+    "Of course. We're interviewing more candidates this week, and we'll make a decision by Friday."
+   ]
+  ]
+ },
+ {
+  "id": "u8-2",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Hello, Laura? This is Mike from Brightway Recruitment. Good news: you're on the shortlist for the marketing job!"
+   ],
+   [
+    "A",
+    "That's fantastic! Could you tell me a bit more about the salary?"
+   ],
+   [
+    "B",
+    "Actually, it's a bit higher than you expected. And it's a full-time position, with a three-month probation period."
+   ],
+   [
+    "A",
+    "Sounds great. I'd like to think about it, though. Can I call you back tomorrow?"
+   ],
+   [
+    "B",
+    "Of course. Talk to you tomorrow."
+   ]
+  ]
+ },
+ {
+  "id": "u9-1",
+  "voz": "m",
+  "falas": [
+   [
+    "B",
+    "This time next year, I'll be living in Dublin. I've got a place on a master's program there. By 2028, I will have finished my master's in data science. Funny thing: I was going to study law, but I changed my mind at the last minute. At the moment, I'm working at a café to save money. In March, I'll have been working there for two years. I'm a bit nervous about moving, but I'm bound to make new friends. Everyone says Dublin is so friendly!"
+   ]
+  ]
+ },
+ {
+  "id": "u9-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Welcome to Future Talk. Our expert today is Professor James Lee. Professor, will robots replace all teachers?"
+   ],
+   [
+    "B",
+    "No, that's very unlikely. People need human teachers. But more people will definitely work from home. That's certain."
+   ],
+   [
+    "A",
+    "What about the four-day week?"
+   ],
+   [
+    "B",
+    "It's likely to become common in the next ten years. Several countries are already testing it."
+   ],
+   [
+    "A",
+    "Will offices disappear completely?"
+   ],
+   [
+    "B",
+    "I doubt it. That's unlikely. But one thing is certain: learning new skills will be essential for everyone."
+   ]
+  ]
+ },
+ {
+  "id": "u10-1",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "This is Channel 4 News. The actor Daniel Brooks was seen at a party in Paris last night, just hours after cancelling his show in London. This morning, Brooks denied being at the party. His manager insisted that he had been ill all week. However, later today, the actor apologized for misleading his fans and admitted that he had attended the party for one hour. He promised to perform the London show next month."
+   ]
+  ]
+ },
+ {
+  "id": "u10-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Did you see the news? Apparently, the mayor is going to resign."
+   ],
+   [
+    "B",
+    "Really? Why?"
+   ],
+   [
+    "A",
+    "The newspaper says he allegedly took money from a construction company."
+   ],
+   [
+    "B",
+    "Has he admitted it?"
+   ],
+   [
+    "A",
+    "No, he denied taking anything. And to be fair, that newspaper is very biased. It always attacks him."
+   ],
+   [
+    "B",
+    "So the story might be fake."
+   ],
+   [
+    "A",
+    "Exactly. Let's check other sources before we believe it."
+   ]
+  ]
+ },
+ {
+  "id": "u11-1",
+  "voz": "m",
+  "falas": [
+   [
+    "B",
+    "The Green River project started roughly ten years ago, when the river was full of plastic. Today, the vast majority of volunteers are students from local schools. Together, they have planted just over five thousand trees along the riverbank. As a result, there are now far fewer plastic bags in the river, and the fish are coming back. The next goal is to reduce food waste in the city's restaurants."
+   ]
+  ]
+ },
+ {
+  "id": "u11-2",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Hi, I'm Mia. I try to use very little plastic. I always carry my own bags and bottle."
+   ],
+   [
+    "B",
+    "That's great, Mia. I'm Jake, and I don't recycle everything, to be honest. But I eat much less meat than before."
+   ],
+   [
+    "A",
+    "Me too. And I haven't given up flying completely. I still travel once a year."
+   ],
+   [
+    "B",
+    "I think a few small changes can really help."
+   ],
+   [
+    "A",
+    "I agree. Every little bit counts."
+   ]
+  ]
+ },
+ {
+  "id": "u12-1",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "The trial of businessman Victor Hale ended today. Hale was accused of fraud. The trial lasted six weeks, and more than twenty witnesses spoke. The key witness was his former secretary, whom the jury found very convincing. After two days of discussion, the jury reached a verdict: guilty. The judge sentenced Hale to five years in prison, which surprised many people in the courtroom."
+   ]
+  ]
+ },
+ {
+  "id": "u12-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "Hello, I'm Emma Walsh, and I'm a lawyer. My first piece of advice: never talk to the police without a lawyer. You can call a lawyer whenever you want, day or night. The most common cases I see are not parking fines, actually. They're problems with landlords. I always keep notes so that I won't forget any details. And remember, the first consultation is free."
+   ]
+  ]
+ },
+ {
+  "id": "u13-1",
+  "voz": "m",
+  "falas": [
+   [
+    "B",
+    "Today we're talking about Rosalind Franklin. She was born in London in 1920. Her most famous work was a photo of DNA, known as Photo 51. It was her photo that helped other scientists understand the structure of DNA. What made her story sad was that she never received the recognition she deserved. Others won the Nobel Prize for the discovery. She died at the age of thirty-seven."
+   ]
+  ]
+ },
+ {
+  "id": "u13-2",
+  "voz": "f",
+  "falas": [
+   [
+    "A",
+    "Never has our hospital seen such good results. The new treatment was tested on five hundred patients, and it has very few side effects. What surprised the doctors most was how fast patients recovered: some went home after only three days. The treatment will be available next month in all public hospitals."
+   ]
+  ]
+ },
+ {
+  "id": "u14-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "I'm Aiko, from Japan. In my country, it's rude to blow your nose in public. And we bow when we meet."
+   ],
+   [
+    "B",
+    "I'm Rafael, from Brazil. We often greet friends with a kiss on the cheek. In Germany, where I live now, it's important to be punctual. Being late is a big no!"
+   ],
+   [
+    "A",
+    "And in the United States, people usually tip around twenty percent at restaurants. Oh, and in Thailand, you shouldn't touch someone's head. It's considered sacred."
+   ]
+  ]
+ },
+ {
+  "id": "u14-2",
+  "voz": "m",
+  "falas": [
+   [
+    "B",
+    "Hi, I'm Lucas. I moved to Canada five years ago. Surprisingly, the food wasn't a big culture shock. What really hit me was the cold. I felt very homesick during the first winter. It was dark at four p.m.! Fitting in wasn't easy either. It took me two years to make real friends. My advice? Learn about the local customs before you go. It makes everything easier."
+   ]
+  ]
+ },
+ {
+  "id": "u15-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Hi, it's Hannah Cole. Is my car ready?"
+   ],
+   [
+    "B",
+    "Hello, Ms. Cole. We're still repairing it. The estimate is three hundred and fifty dollars. You can pick it up on Thursday."
+   ],
+   [
+    "A",
+    "Perfect, thanks. Now, the hairdresser… Hi, I'd like to confirm my appointment. Yes, at four o'clock. Great."
+   ],
+   [
+    "A",
+    "Oh no. I needn't have called the plumber. My husband has just fixed the sink himself!"
+   ]
+  ]
+ },
+ {
+  "id": "u15-2",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "What a week, Anna! I finished the report by myself on Friday night."
+   ],
+   [
+    "A",
+    "Did you manage to meet the deadline, Mark?"
+   ],
+   [
+    "B",
+    "Just! I sent it at eleven fifty-nine."
+   ],
+   [
+    "A",
+    "I'm exhausted too. I'm going to delegate some tasks to the new interns."
+   ],
+   [
+    "B",
+    "Good idea. At least we didn't need to work on Saturday."
+   ],
+   [
+    "A",
+    "True. Next week, let's help each other more, OK?"
+   ]
+  ]
+ },
+ {
+  "id": "u16-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Hey, Sam! Do you want to see the new Spider band concert on Saturday?"
+   ],
+   [
+    "B",
+    "I'd love to, Nina, but the tickets are sold out. I checked yesterday."
+   ],
+   [
+    "A",
+    "Oh no! What about a movie? There's that new sci-fi movie."
+   ],
+   [
+    "B",
+    "I'd love to, but I have to work on Saturday afternoon. Maybe in the evening?"
+   ],
+   [
+    "A",
+    "Sure. Although, to be honest, I think the movie is overrated."
+   ],
+   [
+    "B",
+    "Me too, actually. Let's just binge-watch a series at my place."
+   ],
+   [
+    "A",
+    "Deal!"
+   ]
+  ]
+ },
+ {
+  "id": "u16-2",
+  "voz": null,
+  "falas": [
+   [
+    "B",
+    "Our guest today is writer Clara Diaz. Clara, your new book is already a bestseller. Congratulations!"
+   ],
+   [
+    "A",
+    "Thank you! I didn't mean to write a sequel, actually. But readers kept asking, so I did."
+   ],
+   [
+    "B",
+    "Do you think your first book was overrated?"
+   ],
+   [
+    "A",
+    "Not at all! I'm proud of it. And by the way, it's going to become a series on a streaming platform next year."
+   ],
+   [
+    "B",
+    "Amazing. What's next?"
+   ],
+   [
+    "A",
+    "I'm going to co-write the next book with my sister."
+   ]
+  ]
+ },
+ {
+  "id": "exit-1",
+  "voz": null,
+  "falas": [
+   [
+    "A",
+    "Hi, Ben! I haven't seen you for ages. What have you been up to?"
+   ],
+   [
+    "B",
+    "Hi, Lucy! Well, I've been working on a documentary about plastic in the ocean. By December, we'll have filmed in six countries."
+   ],
+   [
+    "A",
+    "Wow! I wish I had a job like that. I should have studied film instead of law."
+   ],
+   [
+    "B",
+    "It's not too late! Anyway, how was your trip to Peru?"
+   ],
+   [
+    "A",
+    "Amazing, but I had my bag stolen on the first day. If I hadn't left it on the bus, it wouldn't have happened."
+   ],
+   [
+    "B",
+    "Oh no! Did you get it back?"
+   ],
+   [
+    "A",
+    "No. But the hotel staff were so kind that they lent me clothes. Never have I met such generous people."
+   ],
+   [
+    "B",
+    "That's lovely. Listen, my documentary premieres next month. Would you like to come?"
+   ],
+   [
+    "A",
+    "I'd love to!"
+   ]
+  ]
+ }
+]
