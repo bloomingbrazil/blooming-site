@@ -19,8 +19,13 @@
 <style>
 :root{--tr:#2F6FD6;--tr2:#1E4FA8;--tr-soft:#E3ECFB}
 .stats{display:flex;gap:10px;flex-wrap:wrap}
-.stat{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}
-.stat svg{width:22px;height:22px}
+.stats{gap:12px}
+.stat{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 18px 8px 12px;font-weight:800;font-size:19px;box-shadow:0 6px 18px -8px rgba(255,140,30,.45)}
+.stat svg{width:36px;height:36px;overflow:visible}
+.stat.fogo svg{filter:drop-shadow(0 0 6px rgba(255,140,0,.85)) drop-shadow(0 0 12px rgba(255,90,0,.5));animation:brilho 2.4s ease-in-out infinite}
+.stat.raio svg{filter:drop-shadow(0 0 6px rgba(255,200,0,.9)) drop-shadow(0 0 12px rgba(255,170,0,.5));animation:brilho 2.4s ease-in-out infinite .6s}
+.stat.raio{box-shadow:0 6px 18px -8px rgba(255,190,0,.5)}
+@keyframes brilho{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .niveis{display:flex;gap:8px;flex-wrap:wrap}
 .niveis button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:700 15px Poppins,sans-serif;color:var(--mute);cursor:pointer}
 .niveis button.on{border-color:var(--c);background:var(--c);color:#fff}
@@ -298,7 +303,7 @@ function cenaUnit(u, ui, ultimo){
   g += `<g data-u="${ui}" data-no="0" class="${st0}" transform="translate(262 128)" role="button" aria-label="Explicação">
     ${atualIdx === 0 ? `<circle class="anel" r="30" fill="none" stroke="${c1}" stroke-width="5"/>` : ""}
     <circle r="31" fill="${e0.lib ? c2 : "#fff"}"/><image href="assets/trails/vi.jpg" x="-27" y="-27" width="54" height="54" clip-path="url(#cv${id})" ${e0.lib ? "" : 'filter="url(#cinzaF)" opacity=".55"'}/>
-    <g transform="translate(21 19)"><circle r="11" fill="#fff"/><path d="M-3.5 -5 l8 5 l-8 5z" fill="${e0.lib ? c2 : "#9AA6B8"}"/></g>
+    <g transform="translate(21 19)"><circle r="11" fill="#fff"/><path d="M-6 -4.5 h4.5 a1.5 1.5 0 0 1 1.5 1.5 v8 a1.5 1.5 0 0 0 -1.5 -1.5 h-4.5z M6 -4.5 h-4.5 a1.5 1.5 0 0 0 -1.5 1.5 v8 a1.5 1.5 0 0 1 1.5 -1.5 h4.5z" fill="none" stroke="${e0.lib ? c2 : "#9AA6B8"}" stroke-width="1.8" stroke-linejoin="round"/></g>
     <text class="lbl" y="50" text-anchor="middle">Explicação</text></g>`;
   // flor
   g += `<g transform="translate(195 280)">`;
@@ -327,7 +332,7 @@ function desenha(){
   let html = `<a class="voltar" href="area.html">My area</a>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
     <h1>Trails</h1>
-    <div class="stats"><span class="stat" title="Day streak">${IC.fogo}${ofensiva()}</span><span class="stat" title="Total XP">${IC.raio}${xpTotal()} XP</span></div>
+    <div class="stats"><span class="stat fogo" title="Day streak">${IC.fogo}${ofensiva()}</span><span class="stat raio" title="Total XP">${IC.raio}${xpTotal()} XP</span></div>
   </div>
   <div class="niveis">${NIVEIS.map(x => `<button style="--c:${x[2]}" class="${x[0] === nivel ? "on" : ""}" data-n="${x[0]}" ${T[x[0]] ? "" : "disabled title='Coming soon'"}>${x[0]}</button>`).join("")}</div>
   <svg width="0" height="0" style="position:absolute"><defs>
