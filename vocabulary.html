@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<meta name="theme-color" content="#1F9D74">
+<meta name="color-scheme" content="only light">
+<meta name="robots" content="noindex">
+<title>Vocabulary · Blooming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--roxo:#450FB0;--ink:#24173f;--mute:#857a9c;--verde:#1F9D74;--line:#ece7f6;--bg:#f7f5fc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Poppins,system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{max-width:620px;margin:0 auto;padding:16px 16px 60px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.top a,.top button.volta{color:var(--roxo);font-weight:600;text-decoration:none;font-size:15px;display:flex;align-items:center;gap:4px}
+h1{font-size:clamp(26px,6vw,32px);margin:6px 0 4px;color:var(--roxo);font-weight:800}
+.proto{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;background:#fff3d6;color:#a06a00;padding:3px 8px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.niveis{display:flex;gap:8px;margin:12px 0 16px;flex-wrap:wrap}
+.niveis button{padding:7px 16px;border-radius:99px;border:2px solid var(--line);background:#fff;font-weight:600;color:var(--mute)}
+.niveis button.on{background:var(--verde);border-color:var(--verde);color:#fff}
+.card{background:#fff;border-radius:20px;box-shadow:0 6px 20px -12px rgba(69,15,176,.25);padding:18px}
+.hoje{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:14px}
+.hoje b{display:block;font-size:26px;font-weight:800}
+.hoje span{font-size:12px;color:var(--mute);font-weight:600}
+.c-rev{color:#D6457A}.c-nov{color:#2F6FD6}.c-dom{color:var(--verde)}
+.big{width:100%;padding:15px;border-radius:16px;background:var(--verde);color:#fff;font-weight:700;font-size:17px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.big:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.big[disabled]{background:#cfc8dd;box-shadow:none}
+.sec{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:22px 4px 10px}
+.unit{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 4px 14px -10px rgba(69,15,176,.3)}
+.unit .n{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--verde);flex:none}
+.unit .tx{flex:1;min-width:0}
+.unit b{display:block;font-size:15px}
+.unit small{color:var(--mute);font-size:12px}
+.barra{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px;display:flex}
+.barra i{display:block;height:100%}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:#fde7ef;color:#D6457A;flex:none}
+.dificeis .w{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.dificeis .w:last-child{border:0}
+.dificeis em{font-style:normal;color:#D6457A;font-weight:600;font-size:12px}
+.modos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.modos button{background:#fff;border-radius:16px;padding:14px 6px;font-weight:600;font-size:14px;box-shadow:0 4px 14px -10px rgba(69,15,176,.3);display:flex;flex-direction:column;align-items:center;gap:6px}
+.modos svg{width:26px;height:26px;color:var(--verde)}
+.lista .it{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.lista .it:last-child{border:0}
+.lista img,.lista .sem{width:52px;height:52px;object-fit:contain;flex:none;border-radius:12px;background:#f3f0fa}
+.lista .tx{flex:1}
+.lista b{display:block}.lista small{color:var(--mute)}
+.forca{display:flex;gap:3px}.forca i{width:7px;height:7px;border-radius:50%;background:var(--line)}.forca i.on{background:var(--verde)}
+.som{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--verde);background:#e6f6f0;flex:none}
+.som svg{width:18px;height:18px}
+/* estudo */
+.estudo{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:10}
+.estudo.on{display:flex}
+.ehead{display:flex;align-items:center;gap:12px;padding:14px 16px;max-width:620px;width:100%;margin:0 auto}
+.ehead .x{font-size:26px;color:var(--mute);line-height:1}
+.prog{flex:1;height:12px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--verde);border-radius:9px;transition:width .3s}
+.cont{font-size:13px;font-weight:700;color:var(--mute);min-width:44px;text-align:right}
+.palco{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 16px;max-width:620px;width:100%;margin:0 auto;perspective:1200px}
+.flash{width:100%;max-width:420px;aspect-ratio:3/4;max-height:58vh;position:relative;transform-style:preserve-3d;transition:transform .45s;cursor:pointer}
+.flash.virada{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;background:#fff;border-radius:26px;box-shadow:0 14px 34px -18px rgba(69,15,176,.45);backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;gap:14px}
+.face.tras{transform:rotateY(180deg)}
+.face img{max-width:70%;max-height:46%;object-fit:contain}
+.face .pal{font-size:clamp(26px,7vw,36px);font-weight:800;color:var(--ink);line-height:1.15}
+.face .dica{font-size:13px;color:var(--mute);font-weight:500}
+.face .tipo{position:absolute;top:16px;left:18px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
+.t-new{background:#e5eefc;color:#2F6FD6}.t-learn{background:#fff1dc;color:#c27400}.t-rev{background:#e6f6f0;color:var(--verde)}
+.face .som{position:absolute;top:12px;right:14px}
+.face hr{width:40%;border:0;border-top:2px dashed var(--line);margin:4px 0}
+.face .resp{font-size:clamp(22px,6vw,30px);font-weight:700;color:var(--verde)}
+.botoes{width:100%;max-width:620px;margin:0 auto;padding:12px 16px 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.botoes button{border-radius:14px;padding:10px 4px;color:#fff;font-weight:700;font-size:14px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.botoes button small{font-weight:500;font-size:11px;opacity:.9}
+.botoes .b0{background:#E5484D}.botoes .b1{background:#F29A2E}.botoes .b2{background:var(--verde)}.botoes .b3{background:#2F6FD6}
+.botoes .mostra{grid-column:1/-1;background:var(--roxo);padding:15px;font-size:17px}
+.opcoes{width:100%;max-width:420px;display:grid;gap:10px;margin-top:16px}
+.opcoes button{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;font-weight:600;font-size:16px;box-shadow:inset 0 -3px 0 var(--line)}
+.opcoes button.certa{border-color:var(--verde);background:#e6f6f0;color:var(--verde)}
+.opcoes button.errada{border-color:#E5484D;background:#fdecec;color:#E5484D}
+.teste-q{background:#fff;border-radius:24px;padding:22px;width:100%;max-width:420px;text-align:center;box-shadow:0 14px 34px -18px rgba(69,15,176,.45)}
+.teste-q img{max-width:55%;max-height:160px;object-fit:contain}
+.teste-q .pal{font-size:28px;font-weight:800;margin-top:8px}
+.fim{text-align:center}
+.fim h2{color:var(--roxo);font-size:26px;margin:8px 0}
+.fim .num{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.fim .num div{background:#fff;border-radius:16px;padding:12px 16px;min-width:90px;box-shadow:0 4px 14px -10px rgba(69,15,176,.3)}
+.fim .num b{display:block;font-size:24px}
+.dev{margin-top:26px;padding:14px;border:2px dashed #e6d9a8;border-radius:16px;background:#fffbea;font-size:13px;color:#7a6300}
+.dev b{display:block;margin-bottom:8px}
+.dev button{background:#fff;border:1px solid #e6d9a8;border-radius:10px;padding:7px 12px;font-weight:600;margin:3px 4px 3px 0}
+@media (min-width:700px){.wrap{padding-top:28px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="estudo" id="estudo">
+  <div class="ehead"><button class="x" id="sair" aria-label="Sair">&times;</button><div class="prog"><i id="barra"></i></div><span class="cont" id="cont"></span></div>
+  <div class="palco" id="palco"></div>
+  <div class="botoes" id="botoes"></div>
+</div>
+<script src="assets/trails/a1.js?v=3"></script>
+<script src="assets/trails/a2.js?v=3"></script>
+<script src="assets/trails/b1.js?v=3"></script>
+<script src="assets/trails/b2.js?v=3"></script>
+<script src="assets/trails/c1.js?v=3"></script>
+<script>
+/* ============ Blooming Vocabulary · protótipo ============
+   Repetição espaçada (estilo Noji/Anki):
+   - Cada palavra é uma carta com estado: nova, aprendendo, revisão, reaprendendo.
+   - Notas: Errei / Difícil / Bom / Fácil. A nota define quando a carta volta.
+   - Errou: a carta volta em minutos e a "facilidade" dela cai, então ela aparece mais vezes.
+   - Acertou fácil: o intervalo cresce mais rápido e ela aparece cada vez menos.
+   Progresso guardado neste aparelho (no protótipo). Depois vai para a conta do aluno. */
+const MIN = 60e3, DIA = 864e5;
+const PASSOS = [1*MIN, 10*MIN];      // passos de aprendizado
+const NOVAS_DIA = 10;                // cartas novas por dia
+const CHAVE = "bl_vocab_proto_v1";
+const IMG = n => n.includes("/") ? "assets/trails/img/" + n.split("/")[1] + ".png?v=2" : "assets/banco/canva-" + n + ".png";
+const COR_U = ["#1F9D74","#2F6FD6","#D6457A","#E58A1F","#7A45DA","#2AA3B8","#D94B4B","#450FB0"];
+const SOM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+let DB = {cartas:{}, dia:{}, offset:0, modo:"mix", nivel:"A1"};
+try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s) DB = Object.assign(DB, s); } catch(e) {}
+const salva = () => { try { localStorage.setItem(CHAVE, JSON.stringify(DB)); } catch(e) {} };
+const agora = () => Date.now() + DB.offset;
+const hojeK = () => new Date(agora() - 3*3600e3).toISOString().slice(0,10);
+
+const NIVEIS = ["A1","A2","B1","B2","C1"].filter(L => window.TRAILS && TRAILS[L]);
+const idDe = (L, u, v) => L + "|" + u.id + "|" + v[0];
+function palavras(L, u){ return u.vocab.map(v => ({id:idDe(L,u,v), en:v[0], pt:v[1], img:v[2] ? IMG(v[2]) : null, L, u:u.id})); }
+const carta = id => DB.cartas[id];
+function estado(id){ const c = carta(id); return !c ? "new" : c.s; }
+function dominada(c){ return c && c.s === "rev" && c.ivl >= 21; }
+
+/* ---------- agendador ---------- */
+function fmtIvl(ms){
+  if (ms < 60*MIN) return Math.max(1, Math.round(ms/MIN)) + " min";
+  if (ms < DIA) return Math.round(ms/(60*MIN)) + " h";
+  const d = ms/DIA;
+  if (d < 30) return Math.round(d) + (Math.round(d) === 1 ? " dia" : " dias");
+  if (d < 365) return Math.round(d/30) + (Math.round(d/30) === 1 ? " mês" : " meses");
+  return (d/365).toFixed(1).replace(".0","") + " ano";
+}
+function proximo(c, nota){             // devolve a carta nova (sem salvar) e o intervalo em ms
+  c = c ? {...c} : {s:"new", step:0, ivl:0, ease:2.5, reps:0, lapses:0, ok:0, err:0};
+  let ms;
+  if (c.s === "new" || c.s === "learn" || c.s === "relearn") {
+    const rel = c.s === "relearn";
+    if (nota === 0) { c.step = 0; ms = PASSOS[0]; c.s = rel ? "relearn" : "learn"; }
+    else if (nota === 1) { ms = c.step === 0 ? (PASSOS[0]+PASSOS[1])/2 : PASSOS[Math.min(c.step,PASSOS.length-1)]; c.s = rel ? "relearn" : "learn"; }
+    else if (nota === 2) {
+      c.step++;
+      if (c.step >= PASSOS.length) { c.s = "rev"; c.ivl = rel ? Math.max(1, c.ivl) : 1; ms = c.ivl*DIA; }
+      else { c.s = rel ? "relearn" : "learn"; ms = PASSOS[c.step]; }
+    } else { c.s = "rev"; c.ivl = rel ? Math.max(2, c.ivl) : 4; ms = c.ivl*DIA; }
+  } else {                               // revisão
+    if (nota === 0) { c.lapses++; c.ease = Math.max(1.3, c.ease - .2); c.ivl = Math.max(1, Math.round(c.ivl*.5)); c.s = "relearn"; c.step = 0; ms = PASSOS[1]; }
+    else {
+      if (nota === 1) { c.ease = Math.max(1.3, c.ease - .15); c.ivl = Math.max(c.ivl+1, Math.round(c.ivl*1.2)); }
+      if (nota === 2) { c.ivl = Math.max(c.ivl+1, Math.round(c.ivl*c.ease)); }
+      if (nota === 3) { c.ease += .15; c.ivl = Math.max(c.ivl+2, Math.round(c.ivl*c.ease*1.3)); }
+      ms = c.ivl*DIA;
+    }
+  }
+  return {c, ms};
+}
+function responde(id, nota){
+  const {c, ms} = proximo(carta(id), nota);
+  c.reps++; if (nota === 0) c.err++; else c.ok++;
+  c.due = agora() + ms; c.last = agora();
+  DB.cartas[id] = c;
+  const k = hojeK(); DB.dia[k] = DB.dia[k] || {novas:0, rev:0, ok:0, err:0};
+  DB.dia[k].rev++; nota === 0 ? DB.dia[k].err++ : DB.dia[k].ok++;
+  salva();
+}
+/* peso de dificuldade: quanto mais erra, mais alto */
+function peso(id){ const c = carta(id); if (!c) return 1; return 1 + c.err*2 + c.lapses*3 + (2.5 - c.ease)*4 - Math.min(c.ok,6)*.3; }
+
+/* ---------- filas ---------- */
+function todasDoNivel(L){ return TRAILS[L].units.flatMap(u => palavras(L,u)); }
+function vencidas(lista){ const t = agora(); return lista.filter(p => { const c = carta(p.id); return c && c.s !== "new" && c.due <= t; }); }
+function novasRestantes(){ const d = DB.dia[hojeK()]; return Math.max(0, NOVAS_DIA - (d ? d.novas : 0)); }
+function montaFila(lista){
+  const venc = vencidas(lista).sort((a,b) => carta(a.id).due - carta(b.id).due);
+  const novas = lista.filter(p => !carta(p.id)).slice(0, novasRestantes());
+  return {venc, novas};
+}
+
+/* ---------- telas ---------- */
+const app = document.getElementById("app");
+function fala(t){ try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = .9; speechSynthesis.speak(u); } catch(e) {} }
+
+function home(){
+  const L = DB.nivel = NIVEIS.includes(DB.nivel) ? DB.nivel : NIVEIS[0];
+  const todas = todasDoNivel(L);
+  const {venc, novas} = montaFila(todas);
+  const dom = todas.filter(p => dominada(carta(p.id))).length;
+  const dif = todas.filter(p => carta(p.id) && carta(p.id).err > 0).sort((a,b) => peso(b.id) - peso(a.id)).slice(0,5);
+  const d = DB.dia[hojeK()] || {ok:0, err:0, rev:0};
+  app.innerHTML = `
+  <div class="top"><a href="area.html">&#8249; My area</a></div>
+  <h1>Vocabulary <span class="proto">PROTÓTIPO</span></h1>
+  <div class="niveis">${NIVEIS.map(n => `<button class="${n===L?"on":""}" data-n="${n}">${n}</button>`).join("")}</div>
+  <div class="card">
+    <div class="hoje">
+      <div><b class="c-rev">${venc.length}</b><span>Para revisar</span></div>
+      <div><b class="c-nov">${novas.length}</b><span>Novas hoje</span></div>
+      <div><b class="c-dom">${dom}</b><span>Dominadas</span></div>
+    </div>
+    <button class="big" id="estudar" ${venc.length+novas.length ? "" : "disabled"}>${venc.length+novas.length ? "Estudar agora · " + (venc.length+novas.length) + " cartas" : "Tudo em dia por hoje!"}</button>
+    ${d.rev ? `<p style="text-align:center;color:var(--mute);font-size:13px;margin:10px 0 0">Hoje: ${d.rev} respostas · ${Math.round(100*d.ok/Math.max(1,d.ok+d.err))}% de acerto</p>` : ""}
+  </div>
+  ${dif.length ? `<div class="sec">Suas mais difíceis</div><div class="card dificeis">${dif.map(p => `<div class="w"><span><b>${p.en}</b> · ${p.pt}</span><em>errou ${carta(p.id).err}x</em></div>`).join("")}</div>` : ""}
+  <div class="sec">Units</div>
+  ${TRAILS[L].units.map((u,i) => {
+    const ps = palavras(L,u), n = ps.length;
+    const dm = ps.filter(p => dominada(carta(p.id))).length;
+    const ap = ps.filter(p => carta(p.id) && !dominada(carta(p.id))).length;
+    const vc = vencidas(ps).length;
+    return `<button class="unit" data-u="${i}"><span class="n" style="background:${COR_U[i%8]}">${i+1}</span>
+      <span class="tx"><b>${u.t}</b><small>${dm} dominadas · ${ap} estudando · ${n-dm-ap} novas</small>
+      <span class="barra"><i style="width:${100*dm/n}%;background:var(--verde)"></i><i style="width:${100*ap/n}%;background:#9ad8c2"></i></span></span>
+      ${vc ? `<span class="tag">${vc} p/ revisar</span>` : ""}</button>`;
+  }).join("")}
+  <div class="dev"><b>Modo teste (só no protótipo)</b>
+    Avance o relógio pra ver as cartas voltando na hora certa.<br>
+    <button data-av="${10*MIN}">+10 min</button><button data-av="${DIA}">+1 dia</button><button data-av="${7*DIA}">+1 semana</button>
+    <button id="reset">Zerar tudo</button>
+    <div style="margin-top:6px">Relógio do teste: ${DB.offset ? "+" + fmtIvl(DB.offset) : "agora"}</div>
+  </div>`;
+  app.querySelectorAll(".niveis button").forEach(b => b.onclick = () => { DB.nivel = b.dataset.n; salva(); home(); });
+  app.querySelectorAll(".unit").forEach(b => b.onclick = () => unidade(+b.dataset.u));
+  const e = document.getElementById("estudar"); if (e) e.onclick = () => estudar(todas, "Revisão do dia");
+  app.querySelectorAll("[data-av]").forEach(b => b.onclick = () => { DB.offset += +b.dataset.av; salva(); home(); });
+  document.getElementById("reset").onclick = () => { if (confirm("Zerar todo o progresso do protótipo?")) { DB = {cartas:{}, dia:{}, offset:0, modo:"mix", nivel:L}; salva(); home(); } };
+  scrollTo(0,0);
+}
+
+function unidade(i){
+  const L = DB.nivel, u = TRAILS[L].units[i], ps = palavras(L,u);
+  const {venc, novas} = montaFila(ps);
+  const ico = {
+    flash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg>',
+    lista:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>',
+    teste:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'};
+  app.innerHTML = `
+  <div class="top"><button class="volta" id="volta">&#8249; Vocabulary</button></div>
+  <h1 style="color:${COR_U[i%8]}">${u.t}</h1>
+  <div style="color:var(--mute);font-size:14px">${L} · Unit ${i+1} · ${ps.length} palavras</div>
+  <div class="modos">
+    <button id="mflash">${ico.flash}Flashcards<small style="color:var(--mute);font-weight:500;font-size:11px">${venc.length+novas.length} hoje</small></button>
+    <button id="mteste">${ico.teste}Teste<small style="color:var(--mute);font-weight:500;font-size:11px">10 perguntas</small></button>
+    <button id="mlista">${ico.lista}Lista<small style="color:var(--mute);font-weight:500;font-size:11px">ver todas</small></button>
+  </div>
+  <div class="card lista">${ps.map(p => {
+    const c = carta(p.id), f = !c ? 0 : c.s !== "rev" ? 1 : Math.min(5, 1 + Math.floor(Math.log2(c.ivl+1)));
+    return `<div class="it">${p.img ? `<img src="${p.img}" alt="">` : ""}
+      <span class="tx"><b>${p.en}</b><small>${p.pt}</small></span>
+      <span class="forca" title="força">${[1,2,3,4,5].map(k => `<i class="${k<=f?"on":""}"></i>`).join("")}</span>
+      <button class="som" data-f="${p.en.replace(/"/g,"&quot;")}">${SOM}</button></div>`;
+  }).join("")}</div>`;
+  document.getElementById("volta").onclick = home;
+  document.getElementById("mflash").onclick = () => estudar(ps, u.t, true);
+  document.getElementById("mteste").onclick = () => teste(ps, u.t);
+  document.getElementById("mlista").onclick = () => app.querySelector(".lista").scrollIntoView({behavior:"smooth"});
+  app.querySelectorAll(".som").forEach(b => b.onclick = () => fala(b.dataset.f));
+  scrollTo(0,0);
+}
+
+/* ---------- sessão de flashcards ---------- */
+const est = document.getElementById("estudo"), palco = document.getElementById("palco"), bot = document.getElementById("botoes");
+let S = null;
+document.getElementById("sair").onclick = () => { est.classList.remove("on"); S = null; home(); };
+function estudar(lista, titulo, daUnidade){
+  let {venc, novas} = montaFila(lista);
+  if (daUnidade && !venc.length && !novas.length) {   // tudo em dia: treino extra com as mais difíceis
+    venc = lista.filter(p => carta(p.id)).sort((a,b) => peso(b.id) - peso(a.id)).slice(0,10);
+  }
+  const fila = [...venc];
+  novas.forEach((p,k) => fila.splice(Math.min(fila.length, k*3 + 2), 0, p)); // intercala novas no meio das revisões
+  S = {fila, total:fila.length, feitas:0, ok:0, err:0, titulo, novasVistas:new Set(), virada:false, ini:fila.length};
+  est.classList.add("on"); mostra();
+}
+function mostra(){
+  if (!S) return;
+  // cartas em aprendizado que vencem durante a sessão voltam para a fila
+  if (!S.fila.length) {
+    const pend = Object.entries(S.esperando || {}).sort((a,b) => carta(a[0]).due - carta(b[0]).due);
+    if (pend.length) { const [id,p] = pend[0]; delete S.esperando[id]; S.fila.push(p); }
+    else return fim();
+  }
+  const p = S.fila[0], c = carta(p.id), st = !c ? "new" : c.s;
+  const frenteEn = DB.modo === "en" || (DB.modo === "mix" ? (!c || c.s !== "rev" || (c.reps % 2 === 0)) : false);
+  S.atual = p; S.virada = false;
+  document.getElementById("barra").style.width = (100*S.feitas/Math.max(1,S.feitas+S.fila.length+Object.keys(S.esperando||{}).length)) + "%";
+  document.getElementById("cont").textContent = S.fila.length + Object.keys(S.esperando||{}).length;
+  const tipo = st === "new" ? ["t-new","Nova"] : st === "rev" ? ["t-rev","Revisão"] : ["t-learn","Aprendendo"];
+  const img = p.img ? `<img src="${p.img}" alt="">` : "";
+  const frente = frenteEn
+    ? `${img}<div class="pal">${p.en}</div><div class="dica">O que significa?</div>`
+    : `<div class="pal">${p.pt}</div><div class="dica">Como se diz em inglês?</div>`;
+  const tras = `${img}<div class="pal">${p.en}</div><hr><div class="resp">${p.pt}</div>`;
+  palco.innerHTML = `<div class="flash" id="fc">
+    <div class="face"><span class="tipo ${tipo[0]}">${tipo[1]}</span>${frenteEn ? `<button class="som" data-f="1">${SOM}</button>` : ""}${frente}</div>
+    <div class="face tras"><span class="tipo ${tipo[0]}">${tipo[1]}</span><button class="som" data-f="1">${SOM}</button>${tras}</div></div>`;
+  palco.querySelectorAll(".som").forEach(b => b.onclick = ev => { ev.stopPropagation(); fala(p.en); });
+  document.getElementById("fc").onclick = vira;
+  if (frenteEn) fala(p.en);
+  bot.innerHTML = `<button class="mostra" id="mostra">Mostrar resposta</button>`;
+  document.getElementById("mostra").onclick = vira;
+}
+function vira(){
+  if (!S || S.virada) return;
+  S.virada = true;
+  document.getElementById("fc").classList.add("virada");
+  const p = S.atual, c = carta(p.id);
+  if (!palco.querySelector(".face:first-child .som")) fala(p.en);
+  const nomes = ["Errei","Difícil","Bom","Fácil"];
+  bot.innerHTML = nomes.map((n,k) => `<button class="b${k}" data-k="${k}">${n}<small>${fmtIvl(proximo(c,k).ms)}</small></button>`).join("");
+  bot.querySelectorAll("button").forEach(b => b.onclick = () => nota(+b.dataset.k));
+}
+function nota(k){
+  const p = S.fila.shift();
+  if (!carta(p.id)) { const d = hojeK(); DB.dia[d] = DB.dia[d] || {novas:0, rev:0, ok:0, err:0}; DB.dia[d].novas++; }
+  responde(p.id, k);
+  S.feitas++; k === 0 ? S.err++ : S.ok++;
+  const c = carta(p.id);
+  if (c.due - agora() < 20*MIN) {          // volta ainda nesta sessão
+    S.esperando = S.esperando || {};
+    const pos = Math.min(S.fila.length, k === 0 ? 3 : 6);
+    if (S.fila.length > pos) S.fila.splice(pos, 0, p); else S.esperando[p.id] = p;
+  }
+  mostra();
+}
+function fim(){
+  document.getElementById("barra").style.width = "100%";
+  document.getElementById("cont").textContent = "";
+  const pct = Math.round(100*S.ok/Math.max(1,S.ok+S.err));
+  palco.innerHTML = `<div class="fim"><svg viewBox="0 0 24 24" width="74" height="74">${[0,72,144,216,288].map(r => `<path transform="rotate(${r} 12 12)" d="M12 11.5 C 7.8 10.5 7.6 2.6 12 2.4 C 16.4 2.6 16.2 10.5 12 11.5Z" fill="#1F9D74"/>`).join("")}<circle cx="12" cy="12" r="2.8" fill="#fff"/></svg>
+    <h2>Sessão concluída!</h2><div style="color:var(--mute)">${S.titulo}</div>
+    <div class="num"><div><b>${S.feitas}</b>respostas</div><div><b style="color:var(--verde)">${pct}%</b>acerto</div><div><b style="color:#E5484D">${S.err}</b>erros</div></div>
+    <div style="color:var(--mute);font-size:14px">As que você errou vão aparecer de novo mais cedo.</div></div>`;
+  bot.innerHTML = `<button class="mostra" id="ok">Voltar</button>`;
+  document.getElementById("ok").onclick = () => { est.classList.remove("on"); S = null; home(); };
+}
+
+/* ---------- teste (múltipla escolha, puxa mais as difíceis) ---------- */
+function sorteiaPorPeso(lista, n){
+  const pool = lista.map(p => ({p, w: peso(p.id) * (carta(p.id) ? 1 : .6)})), out = [];
+  while (out.length < n && pool.length) {
+    let r = Math.random() * pool.reduce((s,x) => s + x.w, 0), k = 0;
+    while ((r -= pool[k].w) > 0) k++;
+    out.push(pool.splice(k,1)[0].p);
+  }
+  return out;
+}
+function teste(lista, titulo){
+  const qs = sorteiaPorPeso(lista, Math.min(10, lista.length));
+  S = {fila:qs, feitas:0, ok:0, err:0, titulo:titulo + " · Teste", teste:true, total:qs.length};
+  est.classList.add("on"); perg();
+}
+function perg(){
+  if (!S.fila.length) return fim();
+  const p = S.fila[0], todas = todasDoNivel(DB.nivel);
+  const ptParaEn = Math.random() < .5;
+  const resp = ptParaEn ? p.en : p.pt;
+  const un = TRAILS[DB.nivel].units.find(u => u.id === p.u) || {}, ig = (un.iguais || []).find(g => g.includes(p.en)) || [];
+  const outros = todas.filter(x => x.id !== p.id && !ig.includes(x.en) && (ptParaEn ? x.en : x.pt) !== resp);
+  const mesmos = outros.filter(x => x.u === p.u).sort(() => Math.random() - .5);
+  const ops = [...new Set([resp, ...[...mesmos, ...outros.sort(() => Math.random() - .5)].map(x => ptParaEn ? x.en : x.pt)])].slice(0,4).sort(() => Math.random() - .5);
+  document.getElementById("barra").style.width = (100*S.feitas/S.total) + "%";
+  document.getElementById("cont").textContent = (S.feitas+1) + "/" + S.total;
+  palco.innerHTML = `<div class="teste-q">${!ptParaEn && p.img ? `<img src="${p.img}" alt="">` : ""}<div class="pal">${ptParaEn ? p.pt : p.en}</div>
+    <div class="dica" style="color:var(--mute);font-size:13px">${ptParaEn ? "Escolha em inglês" : "O que significa?"}</div></div>
+    <div class="opcoes">${ops.map(o => `<button>${o}</button>`).join("")}</div>`;
+  if (!ptParaEn) fala(p.en);
+  bot.innerHTML = "";
+  palco.querySelectorAll(".opcoes button").forEach(b => b.onclick = () => {
+    const certo = b.textContent === resp;
+    palco.querySelectorAll(".opcoes button").forEach(x => { x.disabled = true; if (x.textContent === resp) x.classList.add("certa"); });
+    if (!certo) b.classList.add("errada");
+    // o teste também alimenta o "radar": errou -> a carta volta para revisão agora
+    const c = carta(p.id);
+    if (c) { if (certo) c.ok++; else { c.err++; c.ease = Math.max(1.3, c.ease - .1); if (c.s === "rev") c.due = agora(); } salva(); }
+    S.feitas++; certo ? S.ok++ : S.err++;
+    if (certo) fala(p.en);
+    bot.innerHTML = `<button class="mostra" id="seg" style="background:${certo ? "var(--verde)" : "#E5484D"}">${certo ? "Isso aí! Continuar" : "Continuar"}</button>`;
+    document.getElementById("seg").onclick = () => { S.fila.shift(); perg(); };
+  });
+}
+home();
+</script>
+</body>
+</html>
