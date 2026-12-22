@@ -126,7 +126,7 @@ textarea.resp{width:100%;min-height:110px;border:2px solid #E5E5EA;border-radius
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/blooming.js?v=202612222000"></script>
 <script src="assets/menu.js?v=202612222000"></script>
-<script src="assets/trails/a1.js?v=202612222110"></script>
+<script src="assets/trails/a1.js?v=202612222230"></script>
 </head>
 <body>
 <main class="app" id="tela"><p class="muted">Loading…</p></main>
@@ -364,7 +364,7 @@ function blocoExp(b){
   if(b.h) h += `<h3>${esc(b.h)}</h3>`;
   if(b.p) h += `<p>${b.p}</p>`;
   if(b.tab) h += `<table>${b.tab.map((row, k) => `<tr>${row.map(c => k === 0 ? `<th>${c}</th>` : `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
-  if(b.ex) h += `<div class="exs">${b.ex.map(e => `<div><button class="som peq lento" style="width:32px;height:32px;border-radius:9px" data-fala="${esc(e[0])}">${IC.som}</button><b>${esc(e[0])}</b><span>${esc(e[1] || "")}</span></div>`).join("")}</div>`;
+  if(b.ex) h += `<div class="exs">${b.ex.map(e => `<div><button class="som peq lento" style="width:32px;height:32px;border-radius:9px" data-fala="${esc(e[0].replace(/\s*[\/→]\s*/g, ", "))}">${IC.som}</button><b>${esc(e[0])}</b><span>${esc(e[1] || "")}</span></div>`).join("")}</div>`;
   if(b.dica) h += `<div class="dica">${b.dica}</div>`;
   return h;
 }
