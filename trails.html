@@ -248,7 +248,7 @@ function montaLicao(u, n){
 let me = null, adm = false, prog = {}, xpDias = {}, nivel = "A1";
 const hoje = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
 function ofensiva(){ let n = 0; const d = new Date(); if(!xpDias[hoje()]) d.setDate(d.getDate() - 1); for(;;){ const k = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); if(xpDias[k] > 0){ n++; d.setDate(d.getDate() - 1); } else break; } return n; }
-const xpTotal = () => Object.values(prog).reduce((s, p) => s + (p.xp || 0), 0);
+const xpTotal = () => Object.values(xpDias).reduce((s, x) => s + (x || 0), 0);
 const NOS = ["exp", "l1", "l2", "l3", "l4", "l5", "rev"];
 function liberado(L, ui, ni){
   if(adm) return true;
