@@ -195,17 +195,18 @@ function exOuvirDig(f){ return {t:"ouvir_digitar", txt:f[0], certas:[f[0], ...(f
 function exSignif(f, frases, r){ const outros = pick(frases.filter(x => x !== f), 2, r).map(x => x[1]); return {t:"pick", q:`O que significa <b>"${esc(f[0])}"</b>?`, som:f[0], ops:shuf([f[1], ...outros], r), a:f[1]}; }
 function exGram(g, r){ return {t:"lacuna", s:g.s, pt:g.pt, ops:shuf(g.o, r), a:g.o[g.a]}; }
 function exFalar(f){ return {t:"falar", txt:f[0], pt:f[1]}; }
+function exFalarV(v){ return {t:"falar", txt:v[0], pt:v[1]}; }
 
 function montaLicao(u, n){
   const r = rng(u.id + "-" + n), V = u.vocab, F = u.frases, G = u.gram || [];
   const meio = Math.ceil(V.length / 2);
   let ex = [];
-  if(n === 1){ ex = [...exVocab(u, V.slice(0, meio), r, V), exPares(V.slice(0, meio), r), ...F.slice(0, 4).map(f => exSignif(f, F, r))]; }
-  else if(n === 2){ ex = [...exVocab(u, V.slice(meio), r, V), exPares(V.slice(meio), r), ...F.slice(0, 4).map((f, k) => k % 2 ? exMontar(f, F, r) : exSignif(f, F, r))]; }
-  else if(n === 3){ ex = [...G.slice(0, 6).map(g => exGram(g, r)), ...F.slice(2, 6).map(f => exMontar(f, F, r)), ...F.slice(6, 8).map(f => exSignif(f, F, r))]; }
-  else if(n === 4){ ex = [...F.slice(0, 7).map((f, k) => k % 3 === 2 ? exOuvirDig(f) : exMontar(f, F, r, true)), exPares(V, r), ...G.slice(6, 9).map(g => exGram(g, r))]; }
+  if(n === 1){ ex = [...exVocab(u, V.slice(0, meio), r, V), exFalarV(V[0]), exPares(V.slice(0, meio), r), ...F.slice(0, 4).map(f => exSignif(f, F, r)), exFalar(F[0])]; }
+  else if(n === 2){ ex = [...exVocab(u, V.slice(meio), r, V), exFalarV(V[meio]), exPares(V.slice(meio), r), ...F.slice(0, 4).map((f, k) => k % 2 ? exMontar(f, F, r) : exSignif(f, F, r)), exFalar(F[2])]; }
+  else if(n === 3){ ex = [...G.slice(0, 6).map(g => exGram(g, r)), ...F.slice(2, 6).map(f => exMontar(f, F, r)), ...F.slice(6, 8).map(f => exSignif(f, F, r)), exFalar(F[4])]; }
+  else if(n === 4){ ex = [...F.slice(0, 7).map((f, k) => k % 3 === 2 ? exOuvirDig(f) : exMontar(f, F, r, true)), exPares(V, r), ...G.slice(6, 9).map(g => exGram(g, r)), exFalar(F[7])]; }
   else if(n === 5){ const fs = shuf(F, r); ex = [...fs.slice(0, 4).map(exTraduz), ...fs.slice(4, 6).map(exFalar), ...shuf(G, r).slice(0, 3).map(g => exGram(g, r)), exPares(V, r), ...fs.slice(6, 8).map(f => exMontar(f, F, r, true))]; }
-  else { const fs = shuf(F, r); ex = [...fs.slice(0, 4).map(exTraduz), ...fs.slice(4, 7).map(exOuvirDig), ...shuf(G, r).slice(0, 4).map(g => exGram(g, r)), ...fs.slice(7, 10).map(f => exMontar(f, F, r, true)), exFalar(fs[fs.length - 1]), exPares(V, r)]; }
+  else { const fs = shuf(F, r); ex = [...fs.slice(0, 4).map(exTraduz), ...fs.slice(4, 7).map(exOuvirDig), ...shuf(G, r).slice(0, 4).map(g => exGram(g, r)), ...fs.slice(7, 10).map(f => exMontar(f, F, r, true)), exFalar(fs[fs.length - 1]), exFalar(fs[fs.length - 2]), exPares(V, r)]; }
   if(n !== 6 && n !== 1) ex = shuf(ex, r);
   return ex.filter(Boolean);
 }
@@ -409,7 +410,7 @@ function joga(u, ni){
     atual = fila.shift();
     render(atual);
   }
-  function somBts(txt){ return `<button class="som" data-a="1">${IC.som}</button><button class="som peq lento" data-a="2">${IC.lento}</button>`; }
+  function somBts(txt){ return `<button class="som" data-a="1">${IC.som}</button>`; }
   function ligaSom(txt){ area.querySelectorAll(".som[data-a]").forEach(b => b.onclick = () => fala(txt, b.dataset.a === "2")); }
   function render(e){
     let h = `<div class="tipo">${TIT[e.t]}</div>`;
@@ -481,7 +482,7 @@ function joga(u, ni){
     if(e.t === "pares"){ res = "ok"; }
     else if(e.t === "falar"){
       if(e.pulou) res = "skip";
-      else { const alvo = norm(e.txt); const melhor = Math.min(...e.ouvido.map(o => lev(norm(o), alvo))); res = melhor <= Math.max(2, Math.round(alvo.length * .25)) ? "ok" : "err"; certa = e.txt; }
+      else { const alvo = norm(e.txt); const melhor = Math.min(...e.ouvido.map(o => lev(norm(o), alvo))); res = melhor <= (alvo.length <= 5 ? 1 : Math.max(2, Math.round(alvo.length * .2))) ? "ok" : "err"; certa = e.txt; }
     }
     else if(["img","pick","ouvir_pick","lacuna"].includes(e.t)){ res = resposta === e.a ? "ok" : "err"; certa = e.t === "img" ? e.w : e.a; }
     else { res = confere(resposta, e.certas); certa = e.certas[0]; }
