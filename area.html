@@ -102,7 +102,7 @@ const IC = {
     <div class="passos">${passos.map((x, k) => `<a class="passo ${fez(x.k) ? "ok" : ""}" href="${x.href}"><span class="num">${fez(x.k) ? "✓" : k + 1}</span><div><b>${x.t}</b><span>${fez(x.k) ? "Done. Tap to see it again." : x.d}</span></div></a>`).join("")}</div>
   </section>` : "";
 
-  const COR = {workbook:"#D6457A", conteudo:"#450FB0", trilha:"#2F6FD6", vocab:"#F2A900", flash:"#E58A1F", jogo:"#7A45DA", video:"#D94B4B", conversa:"#2AA3B8"};
+  const COR = {workbook:"#D6457A", conteudo:"#450FB0", trilha:"#2AA3B8", vocab:"#F2A900", flash:"#E58A1F", jogo:"#7A45DA", video:"#D94B4B", conversa:"#2F6FD6"};
   const mods = [
     a.kind === "student" || a.kind === "admin" ? ["workbook","Book"] : null,
     ["conteudo","Content"], ["trilha","Trails"], ["vocab","Vocabulary"],
