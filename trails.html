@@ -384,35 +384,15 @@ function roteiro(u){
 }
 function explica(u, ui){
   abrePlayer();
-  const ondas = [...Array(34)].map((_, k) => `<i style="height:${8 + Math.round(22 * Math.abs(Math.sin(k * 1.7)))}px"></i>`).join("");
   player.innerHTML = `<div class="ptop"><button class="fechar" id="fx">${IC.x}</button><b style="color:var(--tr2)">${esc(u.t)}</b></div>
   <div class="pcorpo"><div class="pin exp">
     <div class="avbox"><div class="av"></div><div><b>Teacher Vi</b><span>Unit ${ui + 1} · ${esc(u.sub)}</span></div></div>
-    <div class="aud"><button class="play" id="play" aria-label="Ouvir explicação">${S('<path d="M7 5l12 7-12 7z" fill="currentColor"/>')}</button><div class="onda" id="onda">${ondas}</div></div>
-    <div class="vel"><button class="on" data-r="1">1x</button><button data-r=".8">0.8x</button></div>
     ${u.expl.map(blocoExp).join("")}
     <h3>Vocabulário da unit</h3><div class="exs">${u.vocab.map(v => `<div><button class="som peq lento" style="width:32px;height:32px;border-radius:9px" data-fala="${esc(v[0])}">${IC.som}</button><b>${esc(v[0])}</b><span>${esc(v[1])}</span></div>`).join("")}</div>
   </div></div>
   <div class="pbase"><div class="pbin"><button class="bt" id="ok">Entendi! Vamos praticar</button></div></div>`;
   player.querySelectorAll("[data-fala]").forEach(b => b.onclick = () => { parar(); fala(b.dataset.fala); });
-  let rate = 1, tocando = false, idx = 0;
-  const partes = roteiro(u), play = player.querySelector("#play"), barras = [...player.querySelectorAll("#onda i")];
-  const icPlay = S('<path d="M7 5l12 7-12 7z" fill="currentColor"/>'), icPause = S('<path d="M8 5v14M16 5v14"/>');
-  function marca(){ const n = Math.round(idx / partes.length * barras.length); barras.forEach((b, k) => b.classList.toggle("on", k < n)); }
-  function parar(){ tocando = false; speechSynthesis.cancel(); play.innerHTML = icPlay; }
-  function proxima(){
-    if(!tocando) return;
-    if(idx >= partes.length){ idx = 0; marca(); return parar(); }
-    const [lang, t] = partes[idx], ut = new SpeechSynthesisUtterance(t);
-    ut.lang = lang === "en" ? "en-US" : "pt-BR";
-    const v = lang === "en" ? VOZ : VOZPT; if(v) ut.voice = v;
-    ut.rate = (lang === "en" ? .9 : 1.02) * rate;
-    ut.onend = () => { idx++; marca(); proxima(); };
-    ut.onerror = () => { idx++; proxima(); };
-    speechSynthesis.speak(ut);
-  }
-  play.onclick = () => { if(!("speechSynthesis" in window)) return; if(tocando) return parar(); tocando = true; play.innerHTML = icPause; speechSynthesis.cancel(); proxima(); };
-  player.querySelectorAll(".vel button").forEach(b => b.onclick = () => { player.querySelectorAll(".vel button").forEach(x => x.classList.remove("on")); b.classList.add("on"); rate = +b.dataset.r; if(tocando){ speechSynthesis.cancel(); setTimeout(proxima, 60); } });
+  function parar(){ try{ speechSynthesis.cancel(); }catch(_){} }
   player.querySelector("#fx").onclick = () => { parar(); fechaPlayer(); };
   player.querySelector("#ok").onclick = async () => { parar(); if(!prog[nivel + ":" + u.id + ":exp"]) await salva(nivel, u.id, "exp", 5, 0, 0); fechaPlayer(); };
 }
