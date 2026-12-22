@@ -200,7 +200,7 @@ function barras(lista, total){
     const xp = lista.reduce((s, r) => s + (r.xp || 0), 0);
     const kd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
     let st = 0; const d = new Date(); if(!dias[kd(d)]) d.setDate(d.getDate() - 1); while(dias[kd(d)] > 0){ st++; d.setDate(d.getDate() - 1); }
-    const nomeNo = n => { const [u, x] = n.split(":"); return "Unit " + u.replace("u", "") + " · " + (x === "exp" ? "Explanation" : x === "rev" ? "Review" : "Lesson " + x.replace("l", "")); };
+    const nomeNo = n => { const [u, x] = n.split(":"); return "Unit " + u.replace("u", "") + " · " + (x === "exp" ? "Explanation" : x === "rev" ? "Review" : x === "salto" ? "Skip test (passed)" : "Lesson " + x.replace("l", "")); };
     boxT.innerHTML = `<h2>Trails</h2><p><b>${xp} XP</b> · streak: <b>${st} day${st === 1 ? "" : "s"}</b> · ${lista.length} steps done</p>`
       + (lista.length ? `<div class="rolar"><table><thead><tr><th>When</th><th>Level</th><th>Step</th><th>Score</th><th>XP</th></tr></thead><tbody>${lista.slice(0, 60).map(r => `<tr><td>${data(r.done_at)}</td><td>${esc(r.level)}</td><td>${esc(nomeNo(r.node))}</td><td>${r.total ? Math.round(r.acertos / r.total * 100) + "%" : "—"}</td><td>${r.xp}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">Hasn't started Trails yet.</p>`);
   } else if(boxT) boxT.remove();

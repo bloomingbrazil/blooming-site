@@ -35,6 +35,8 @@ body.trilha-bg{background:radial-gradient(circle at 12% 8%,rgba(255,255,255,.95)
 .unit{position:relative;width:100%;max-width:390px}
 .unit svg.cena{display:block;width:100%;height:auto;overflow:visible;margin-top:-4px}
 .ucab{position:relative;width:max-content;max-width:92%;margin:0 auto;text-align:center;background:rgba(255,255,255,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:18px;padding:6px 18px 8px;border-bottom:4px solid var(--c2);box-shadow:0 6px 18px -10px rgba(15,79,138,.45);z-index:2}
+.pular{display:flex;align-items:center;gap:6px;margin:10px auto 0;border:2px solid var(--c2);background:#fff;color:var(--c3);font:700 14px Poppins,sans-serif;border-radius:999px;padding:7px 16px;box-shadow:0 4px 0 var(--c1);cursor:pointer;position:relative;z-index:3}
+.pular:active{transform:translateY(2px);box-shadow:0 2px 0 var(--c1)}
 .ucab small{display:block;font-weight:700;letter-spacing:.12em;font-size:11px;color:var(--c2)}
 .ucab b{display:block;font-size:18px;line-height:1.25;color:var(--ink);white-space:normal}
 .ucab span{display:block;font-size:12.5px;color:var(--mute);white-space:normal}
@@ -255,7 +257,9 @@ function liberado(L, ui, ni){
   const us = T[L].units;
   if(ni > 0) return !!prog[L + ":" + us[ui].id + ":" + NOS[ni - 1]];
   if(ui === 0) return true;
-  return !!prog[L + ":" + us[ui - 1].id + ":rev"];
+  if(prog[L + ":" + us[ui - 1].id + ":rev"]) return true;
+  for(let j = ui; j < us.length; j++) if(prog[L + ":" + us[j].id + ":salto"]) return true;   // pulou para esta unit ou uma depois
+  return false;
 }
 async function carrega(){
   const [{ data: p }, { data: x }] = await Promise.all([
@@ -323,7 +327,7 @@ function cenaUnit(u, ui, ultimo){
   else if(er.lib) g += `${atualIdx === 6 ? `<circle class="anel" r="30" fill="none" stroke="${c1}" stroke-width="5"/>` : ""}<circle r="30" fill="#B9C3D1" stroke="${atualIdx === 6 ? c1 : "#fff"}" stroke-width="4" ${atualIdx === 6 ? `filter="url(#gl${id})"` : ""}/>${TROF}`;
   else g += `<circle r="30" fill="#C9D2DE" stroke="#fff" stroke-width="4"/>${CAD("#fff")}`;
   g += `<text class="lbl" y="${er.feito ? 0 : 0}" text-anchor="middle" opacity="0">Review</text></g></g>`;
-  return `<section class="unit" style="--c1:${c1};--c2:${c2};--c3:${c3}"><div class="ucab"><small>UNIT ${ui + 1}</small><b>${esc(u.t)}</b><span>${esc(u.sub)}</span></div>
+  return `<section class="unit" style="--c1:${c1};--c2:${c2};--c3:${c3}"><div class="ucab"><small>UNIT ${ui + 1}</small><b>${esc(u.t)}</b><span>${esc(u.sub)}</span></div>${ui > 0 && !est[0].lib ? `<button class="pular" data-pular="${ui}">${IC.pulo || ""}Pular pra cá</button>` : ""}
     <svg class="cena" viewBox="0 76 390 ${ultimo ? 316 : 394}" xmlns="http://www.w3.org/2000/svg">${g}</svg></section>`;
 }
 function desenha(){
@@ -355,6 +359,7 @@ function liga(){
     tema(ui);
     if(ni === 0) explica(u, ui); else joga(u, ni);
   }));
+  tela.querySelectorAll("[data-pular]").forEach(b => b.onclick = ev => { ev.stopPropagation(); const ui = +b.dataset.pular; tema(ui); joga(T[nivel].units[ui], "teste", { ui }); });
 }
 function tema(ui){ const [c1, c2, c3] = corU(ui); player.style.setProperty("--tr", c2); player.style.setProperty("--tr2", c3); player.style.setProperty("--tr-soft", c1 + "33"); }
 
@@ -404,8 +409,19 @@ function explica(u, ui){
 
 /* ---------- jogador de lição ---------- */
 const TIT = {img:"Selecione a imagem certa", pick:"Escolha a opção correta", ouvir_pick:"O que você ouviu?", pares:"Toque nos pares", montar:"Escreva em inglês", ouvir_montar:"Toque no que você ouvir", digitar:"Escreva em inglês", ouvir_digitar:"Digite o que você ouvir", lacuna:"Complete a frase", falar:"Fale esta frase"};
-function joga(u, ni){
-  const fila = montaLicao(u, ni).map(e => Object.assign({}, e, {tent:0}));
+/* teste para pular: exercícios das units anteriores, das mais recentes para as mais antigas */
+function montaTeste(L, ui){
+  const us = T[L].units, r = rng("salto-" + us[ui].id + "-" + Date.now());
+  const pools = [];
+  for(let k = ui - 1; k >= 0; k--) pools.push({ k, ex: shuf([...montaLicao(us[k], 6), ...montaLicao(us[k], 4)].filter(e => e && e.t !== "falar" && e.t !== "pares"), r) });
+  const out = [], alvo = Math.min(15, Math.max(8, ui * 3));
+  for(let volta = 0; out.length < alvo && volta < 10; volta++)
+    for(const p of pools){ if(out.length >= alvo) break; const e = p.ex[volta]; if(e) out.push(Object.assign({}, e, { origem: p.k })); }
+  return shuf(out, r);
+}
+function joga(u, ni, teste){
+  const fila = (teste ? montaTeste(nivel, teste.ui) : montaLicao(u, ni)).map(e => Object.assign({}, e, {tent:0}));
+  const errosU = {};
   const total = fila.length;
   let feitos = 0, erros = 0, atual = null, resposta = null; const errados = new Set();
   abrePlayer();
@@ -527,7 +543,7 @@ function joga(u, ni){
     else { res = confere(resposta, e.certas); certa = e.certas[0]; }
     if(res === "quase") res = "ok-quase";
     const ok = res.startsWith("ok") || res === "skip";
-    if(ok){ feitos++; } else { erros++; errados.add(e); e.tent++; if(e.t === "pares" || e.tent < 2) fila.push(e); else feitos++; }
+    if(ok){ feitos++; } else if(teste){ erros++; errados.add(e); feitos++; errosU[e.origem] = (errosU[e.origem] || 0) + 1; } else { erros++; errados.add(e); e.tent++; if(e.t === "pares" || e.tent < 2) fila.push(e); else feitos++; }
     if(!ok && e.tent >= 2) {}
     base.className = "pbase " + (ok ? "ok" : "err");
     fb.hidden = false;
@@ -539,6 +555,7 @@ function joga(u, ni){
   }
   async function fim(){
     player.querySelector("#barra").style.width = "100%";
+    if(teste) return fimTeste();
     const tot = total, acertos = tot - errados.size;
     const pct = Math.round(acertos / tot * 100);
     const xp = (ni === 6 ? 20 : 10) + (erros === 0 ? 5 : 0);
@@ -550,7 +567,31 @@ function joga(u, ni){
     base.className = "pbase"; fb.hidden = true; bt.disabled = false; bt.textContent = "Continuar"; bt.onclick = fechaPlayer;
     B.track("Trails", nivel + " " + u.t + " · " + (ni === 6 ? "Review" : "Lesson " + ni), {acertos, total:tot});
   }
-  proximo();
+  async function fimTeste(){
+    const tot = total, acertos = tot - errados.size, pct = Math.round(acertos / tot * 100), passou = pct >= 80;
+    const us = T[nivel].units;
+    area.className = "pin fim";
+    base.className = "pbase"; fb.hidden = true; bt.disabled = false;
+    if(passou){
+      let ganho = 15; try{ ganho = await salva(nivel, u.id, "salto", 15, acertos, tot); }catch(err){}
+      area.innerHTML = `<h2>Unit ${teste.ui + 1} desbloqueada!</h2><p class="muted" style="text-align:center">Você mandou bem no teste e já pode seguir daqui.</p>
+        <div class="caixas"><div class="caixa" style="--c:#F2B705"><small>XP</small><b>+${ganho}</b></div><div class="caixa" style="--c:#58CC02"><small>ACERTOS</small><b>${pct}%</b></div></div>`;
+      bt.textContent = "Continuar"; bt.onclick = () => { fechaPlayer(); };
+    } else {
+      let ir = -1, mx = -1;
+      for(let k = 0; k < teste.ui; k++) if(!prog[nivel + ":" + us[k].id + ":rev"]){ ir = k; break; }   // a próxima unit que ainda não terminou
+      if(ir < 0) for(let k = 0; k < teste.ui; k++){ const n = errosU[k] || 0; if(n > mx){ mx = n; ir = k; } }
+      area.innerHTML = `<h2>Quase lá!</h2><p style="text-align:center">Parece que você ainda não está preparado para a Unit ${teste.ui + 1}.<br>Tente ir para a <b>Unit ${ir + 1} · ${esc(us[ir].t)}</b>.</p>
+        <div class="caixas"><div class="caixa" style="--c:#58CC02"><small>ACERTOS</small><b>${pct}%</b></div><div class="caixa" style="--c:#FF9600"><small>PRECISA</small><b>80%</b></div></div>`;
+      bt.textContent = "Ir para a Unit " + (ir + 1); bt.onclick = () => { fechaPlayer(); const sec = tela.querySelectorAll(".unit")[ir]; if(sec) sec.scrollIntoView({ behavior: "smooth", block: "center" }); };
+    }
+    B.track("Trails", nivel + " · teste para pular para a Unit " + (teste.ui + 1), { acertos, total: tot, passou });
+  }
+  if(teste){
+    area.className = "pin fim";
+    area.innerHTML = `<h2>Pular para a Unit ${teste.ui + 1}?</h2><p style="text-align:center">Vamos fazer um teste rapidinho com o que foi visto nas units anteriores.<br>Acertando <b>80%</b>, a Unit ${teste.ui + 1} é desbloqueada.</p>`;
+    bt.disabled = false; bt.textContent = "Começar o teste"; bt.onclick = () => { area.className = "pin"; proximo(); };
+  } else proximo();
 }
 
 (async () => {
