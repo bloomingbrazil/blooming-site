@@ -15,6 +15,7 @@ TRAILS.A1 = { units: [
     {h:"Despedir-se", ex:[["Goodbye!","Tchau! / Adeus!"],["Bye!","Tchau! (informal)"],["See you later!","Até mais!"],["See you tomorrow!","Até amanhã!"]]},
     {dica:"Contrações: <b>I'm</b> = I am · <b>What's</b> = What is. Na fala, as contrações são muito mais comuns."}
   ],
+  parecidas:[["good morning","good afternoon","good evening","good night"]],
   vocab:[["hello","olá","a1/u1_hello"],["hi","oi"],["good morning","bom dia","a1/u1_morning"],["good afternoon","boa tarde","a1/u1_afternoon"],["good evening","boa noite (ao chegar)","a1/u1_evening"],["good night","boa noite (ao sair)","a1/u1_night"],["goodbye","tchau","a1/u1_goodbye"],["name","nome","a1/u1_name"],["friend","amigo","a1/u1_friend"],["thanks","obrigado"],["fine","bem"],["see you later","até mais"]],
   frases:[
     ["Hello! I'm Ana.","Olá! Eu sou a Ana.",["Hello, I'm Ana.","Hello! I am Ana."]],

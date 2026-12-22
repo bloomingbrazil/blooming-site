@@ -178,7 +178,8 @@ function exVocab(u, itens, r, todas){
   itens.forEach((v, k) => {
     const outros = todas.filter(x => x !== v);
     if(v[2] && k % 2 === 0){
-      const dis = pick(outros.filter(x => x[2]), 3, r);
+      const grupo = (u.parecidas || []).find(g => g.includes(v[0])) || [];
+      const dis = pick(outros.filter(x => x[2] && !grupo.includes(x[0])), 3, r);
       if(dis.length === 3){ out.push({t:"img", w:v[0], pt:v[1], ops:shuf([v, ...dis], r).map(x => ({img:x[2], en:x[0]})), a:v[0]}); return; }
     }
     if(k % 3 === 1) out.push({t:"ouvir_pick", txt:v[0], ops:shuf([v[0], ...pick(outros, 3, r).map(x => x[0])], r), a:v[0]});
