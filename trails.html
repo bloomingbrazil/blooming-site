@@ -485,13 +485,39 @@ function joga(u, ni){
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = area.querySelector("#mic"), ouvi = area.querySelector("#ouvi");
       area.querySelector("#pul").onclick = () => { atual.pulou = true; pronto("pulou"); bt.click(); };
       if(!SR){ mic.disabled = true; mic.style.opacity = .4; ouvi.textContent = "Seu navegador não reconhece voz. Toque em \"Não posso falar agora\"."; return; }
+      const MSG = {"no-speech":"Não ouvi nada. Toque no microfone e fale logo em seguida, pertinho do aparelho.",
+        "not-allowed":"O microfone está bloqueado. Toque no ícone ao lado do endereço do site e permita o microfone.",
+        "service-not-allowed":"O reconhecimento de voz está desativado neste aparelho. Ative o \"Google\" como serviço de voz nas configurações.",
+        "audio-capture":"Não achei o microfone. Veja se outro app está usando ele.",
+        "network":"O reconhecimento de voz precisa de internet. Confira a conexão e tente de novo.",
+        "language-not-supported":"Este aparelho não reconhece inglês por voz. Instale o pacote de inglês no reconhecimento de voz do Google."};
+      let ouvindo = false;
       mic.onclick = () => {
-        const rec = new SR(); rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 3;
-        mic.classList.add("ouvindo"); ouvi.textContent = "Ouvindo…";
-        rec.onresult = ev => { const alts = [...ev.results[0]].map(x => x.transcript); ouvi.textContent = "\"" + alts[0] + "\""; atual.ouvido = alts; pronto("falou"); };
-        rec.onerror = () => { ouvi.textContent = "Não consegui ouvir. Tente de novo."; };
-        rec.onend = () => mic.classList.remove("ouvindo");
-        rec.start();
+        if(ouvindo) return;
+        try{ speechSynthesis.cancel(); }catch(_){}
+        const rec = new SR(); rec.lang = "en-US"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 5;
+        let parcial = "", deu = false, tentou = 0;
+        const fim = alts => { if(deu) return; deu = true; ouvi.textContent = "\"" + alts[0] + "\""; atual.ouvido = alts; pronto("falou"); };
+        mic.classList.add("ouvindo"); ouvi.textContent = "Ouvindo… pode falar"; ouvindo = true;
+        rec.onresult = ev => {
+          const r = ev.results[ev.results.length - 1];
+          const alts = [...r].map(x => x.transcript.trim()).filter(Boolean);
+          if(!alts.length) return;
+          if(r.isFinal) fim(alts); else { parcial = alts[0]; ouvi.textContent = "\"" + parcial + "…\""; }
+        };
+        rec.onerror = ev => {
+          if(ev.error === "aborted") return;
+          if(ev.error === "no-speech" && !parcial && tentou < 1){ tentou++; return; }
+          deu = deu || !!parcial;
+          if(!parcial) ouvi.textContent = (MSG[ev.error] || "Não consegui ouvir. Tente de novo.") + " (" + ev.error + ")";
+        };
+        rec.onend = () => {
+          if(!deu && parcial) fim([parcial]);
+          else if(!deu && tentou === 1 && ouvi.textContent.startsWith("Ouvindo")){ tentou = 2; try{ rec.start(); return; }catch(_){} }
+          ouvindo = false; mic.classList.remove("ouvindo");
+          if(!deu && ouvi.textContent.startsWith("Ouvindo")) ouvi.textContent = "Não ouvi nada. Toque no microfone e fale de novo.";
+        };
+        try{ rec.start(); }catch(err){ ouvindo = false; mic.classList.remove("ouvindo"); ouvi.textContent = "Não consegui ligar o microfone (" + err.name + ")."; }
       };
     }
   }
