@@ -185,7 +185,7 @@ function confere(resp, certas){
 
 /* ---------- voz ---------- */
 let VOZ = null;
-function escolheVoz(){ const vs = speechSynthesis.getVoices(); VOZ = vs.find(v => /en-US/i.test(v.lang) && /Samantha|Google US|Jenny|Aria|Ava/i.test(v.name)) || vs.find(v => /en-US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; }
+function escolheVoz(){ const vs = speechSynthesis.getVoices(); VOZ = vs.find(v => /en.US/i.test(v.lang) && /Google US|Samantha|Jenny|Aria|Ava/i.test(v.name)) || vs.find(v => /en-US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; }
 if("speechSynthesis" in window){ escolheVoz(); speechSynthesis.onvoiceschanged = escolheVoz; }
 function fala(txt, lento){ if(!("speechSynthesis" in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = "en-US"; if(VOZ) u.voice = VOZ; u.rate = lento ? .6 : .92; speechSynthesis.speak(u); }
 
@@ -307,15 +307,15 @@ function cenaUnit(u, ui, ultimo){
     const ni = k + 1, e = est[ni], ang = k * 72, atual = ni === atualIdx;
     let pet;
     if(e.feito) pet = `<path d="${PET}" fill="url(#pf${id})" stroke="${c1}" stroke-width="2" filter="url(#gl${id})"/><path d="M0 -14 C -9 -30,-10 -54,0 -72" stroke="rgba(255,255,255,.6)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-    else if(e.lib) pet = `<path class="${atual ? "atualp" : ""}" d="${PET}" fill="url(#pa${id})" stroke="#fff" stroke-width="3" ${atual ? `filter="url(#gl${id})"` : ""}/>${atual ? `<path d="${PET}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 7"/>` : ""}`;
+    else if(e.lib) pet = `<path class="${atual ? "atualp" : ""}" d="${PET}" fill="#CFD6E1" stroke="${atual ? c1 : "#fff"}" stroke-width="3" ${atual ? `filter="url(#gl${id})"` : ""}/>${atual ? `<path d="${PET}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 7"/>` : ""}`;
     else pet = `<path d="${PET}" fill="#DCE3EE" opacity=".6" stroke="#fff" stroke-width="2.5"/>`;
-    const ic = e.feito ? "" : e.lib ? `<text y="7" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="19" fill="#fff">${ni}</text>` : CAD("#9AA6B8");
+    const ic = e.feito ? "" : e.lib ? `<text y="7" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="19" fill="${atual ? c2 : "#fff"}">${ni}</text>` : CAD("#9AA6B8");
     g += `<g data-u="${ui}" data-no="${ni}" class="${e.lib ? "" : "trav"}" transform="rotate(${ang})" role="button" aria-label="Lesson ${ni}">${pet}<g transform="translate(0 -50) rotate(${-ang})">${ic}</g></g>`;
   }
   const er = est[6];
   g += `<g data-u="${ui}" data-no="6" class="${er.lib ? "" : "trav"}" role="button" aria-label="Review">`;
   if(er.feito) g += `<circle r="30" fill="url(#mioloG)" stroke="#fff" stroke-width="4" filter="url(#mioloF)"/>` + [...Array(7)].map((_, k) => `<circle cx="${(15*Math.cos(k*.9)).toFixed(1)}" cy="${(15*Math.sin(k*.9)).toFixed(1)}" r="2.2" fill="#FFF3B0"/>`).join("");
-  else if(er.lib) g += `${atualIdx === 6 ? `<circle class="anel" r="30" fill="none" stroke="${c1}" stroke-width="5"/>` : ""}<circle r="30" fill="${c2}" stroke="#fff" stroke-width="4" filter="url(#gl${id})"/>${TROF}`;
+  else if(er.lib) g += `${atualIdx === 6 ? `<circle class="anel" r="30" fill="none" stroke="${c1}" stroke-width="5"/>` : ""}<circle r="30" fill="#B9C3D1" stroke="${atualIdx === 6 ? c1 : "#fff"}" stroke-width="4" ${atualIdx === 6 ? `filter="url(#gl${id})"` : ""}/>${TROF}`;
   else g += `<circle r="30" fill="#C9D2DE" stroke="#fff" stroke-width="4"/>${CAD("#fff")}`;
   g += `<text class="lbl" y="${er.feito ? 0 : 0}" text-anchor="middle" opacity="0">Review</text></g></g>`;
   return `<section class="unit" style="--c1:${c1};--c2:${c2};--c3:${c3}"><div class="ucab"><small>UNIT ${ui + 1}</small><b>${esc(u.t)}</b><span>${esc(u.sub)}</span></div>
@@ -367,7 +367,7 @@ function abrePlayer(){ player.hidden = false; document.body.style.overflow = "hi
 function fechaPlayer(){ player.hidden = true; document.body.style.overflow = ""; speechSynthesis && speechSynthesis.cancel(); desenha(); }
 /* roteiro falado: português com voz pt-BR, exemplos em inglês com voz en-US */
 let VOZPT = null;
-function escolhePT(){ const vs = speechSynthesis.getVoices(); VOZPT = vs.find(v => /pt-BR/i.test(v.lang) && /Luciana|Francisca|Thalita|Google/i.test(v.name)) || vs.find(v => /pt-BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null; }
+function escolhePT(){ const vs = speechSynthesis.getVoices(); VOZPT = vs.find(v => /pt.BR/i.test(v.lang) && /Google/i.test(v.name)) || vs.find(v => /pt.BR/i.test(v.lang) && /Francisca|Thalita|Luciana/i.test(v.name)) || vs.find(v => /pt.BR/i.test(v.lang) && !v.localService) || vs.find(v => /pt-BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null; }
 if("speechSynthesis" in window){ escolhePT(); speechSynthesis.addEventListener("voiceschanged", escolhePT); }
 const txt = h => String(h || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 function roteiro(u){
