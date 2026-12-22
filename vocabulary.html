@@ -345,7 +345,7 @@ function fim(){
   document.getElementById("barra").style.width = "100%";
   document.getElementById("cont").textContent = "";
   const pct = Math.round(100*S.ok/Math.max(1,S.ok+S.err));
-  palco.innerHTML = `<div class="fim"><svg viewBox="0 0 24 24" width="74" height="74">${[0,72,144,216,288].map(r => `<path transform="rotate(${r} 12 12)" d="M12 11.5 C 7.8 10.5 7.6 2.6 12 2.4 C 16.4 2.6 16.2 10.5 12 11.5Z" fill="#1F9D74"/>`).join("")}<circle cx="12" cy="12" r="2.8" fill="#fff"/></svg>
+  palco.innerHTML = `<div class="fim"><svg viewBox="0 0 24 24" width="74" height="74" fill="none" stroke="#1F9D74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg>
     <h2>Sessão concluída!</h2><div style="color:var(--mute)">${S.titulo}</div>
     <div class="num"><div><b>${S.feitas}</b>respostas</div><div><b style="color:var(--verde)">${pct}%</b>acerto</div><div><b style="color:#E5484D">${S.err}</b>erros</div></div>
     <div style="color:var(--mute);font-size:14px">As que você errou vão aparecer de novo mais cedo.</div></div>`;

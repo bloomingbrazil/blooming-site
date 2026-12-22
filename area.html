@@ -48,15 +48,7 @@
 .mod b{font-size:15px;font-weight:600}
 .mod small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:-6px}
 .boasvindas{position:relative}
-.trstats{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}
-@media(min-width:720px){.trstats{position:absolute;top:22px;right:22px;margin:0}}
-.trstats a{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #ECE7F5;border-radius:999px;padding:7px 18px 7px 12px;font-weight:800;font-size:19px;color:#1E1B2E;text-decoration:none}
-.trstats svg{width:34px;height:34px;overflow:visible}
-.trstats .fogo{box-shadow:0 6px 18px -8px rgba(255,140,30,.45)}
-.trstats .raio{box-shadow:0 6px 18px -8px rgba(255,190,0,.5)}
-.trstats .fogo svg{filter:drop-shadow(0 0 6px rgba(255,140,0,.85)) drop-shadow(0 0 12px rgba(255,90,0,.5));animation:brilho 2.4s ease-in-out infinite}
-.trstats .raio svg{filter:drop-shadow(0 0 6px rgba(255,200,0,.9)) drop-shadow(0 0 12px rgba(255,170,0,.5));animation:brilho 2.4s ease-in-out infinite .6s}
-@keyframes brilho{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media(min-width:720px){@keyframes brilho{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/blooming.js?v=202612082052"></script>
@@ -70,8 +62,7 @@ const IC = {
   workbook:S_('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6M9 11h6"/>'),
   conteudo:S_('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.5 8z"/>'),
   trilha:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path transform="rotate(0 12 12)" d="M12 11.5 C 7.8 10.5 7.6 2.6 12 2.4 C 16.4 2.6 16.2 10.5 12 11.5Z"/><path transform="rotate(72 12 12)" d="M12 11.5 C 7.8 10.5 7.6 2.6 12 2.4 C 16.4 2.6 16.2 10.5 12 11.5Z"/><path transform="rotate(144 12 12)" d="M12 11.5 C 7.8 10.5 7.6 2.6 12 2.4 C 16.4 2.6 16.2 10.5 12 11.5Z"/><path transform="rotate(216 12 12)" d="M12 11.5 C 7.8 10.5 7.6 2.6 12 2.4 C 16.4 2.6 16.2 10.5 12 11.5Z"/><path transform="rotate(288 12 12)" d="M12 11.5 C 7.8 10.5 7.6 2.6 12 2.4 C 16.4 2.6 16.2 10.5 12 11.5Z"/><circle cx="12" cy="12" r="2.8" style="fill:var(--c)"/></svg>',
-  vocab:S_('<path d="M3 19l5-14 5 14"/><path d="M5 14h6"/><path d="M15 13a3 3 0 1 1 6 0v6"/><path d="M21 16h-3a3 3 0 1 0 0 3"/>'),
-  flash:S_('<rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/>'),
+  vocab:S_('<rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/>'),
   jogo:S_('<rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18" cy="13.5" r=".8"/>'),
   video:S_('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>'),
   conversa:S_('<path d="M4 5h16v11H9l-5 4z"/>')
@@ -96,14 +87,7 @@ const IC = {
   else if(a.kind === "pending"){ pil = "Waiting for approval"; txt = ["We got your registration. As soon as our team approves it, you'll have full, unlimited access.","Recebemos o seu cadastro. Assim que a equipe aprovar, o seu acesso fica completo e sem prazo."]; }
   else if(a.kind === "blocked"){ pil = "Access paused"; txt = ["Your access is paused. Talk to us and we'll sort it out.","O seu acesso está pausado. Fale com a gente que a gente resolve."]; botoes = `<a class="btn cheio" href="${B.zap("Oi! Meu acesso à Blooming está pausado, pode me ajudar?")}" target="_blank" rel="noopener">Talk on WhatsApp</a>`; }
   else { pil = "Free trial ended"; txt = ["Did you like it? With Blooming classes you get unlimited access to everything and material made just for you.","Gostou? Com as aulas da Blooming você tem acesso a tudo, sem prazo, e um material feito só pra você."]; botoes = `<a class="btn cheio" href="${B.zap("Oi! Fiz o teste grátis da plataforma Blooming e quero saber das aulas")}" target="_blank" rel="noopener">I want classes</a>`; }
-  let trs = "";
-  if(a.full){
-    const { data: xs } = await B.sb.from("trail_xp").select("day,xp").eq("profile_id", p.id);
-    const dias = {}; let tot = 0; (xs || []).forEach(r => { dias[r.day] = r.xp; tot += r.xp || 0; });
-    const k = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
-    let of = 0; const d = new Date(); if(!dias[k(d)]) d.setDate(d.getDate() - 1); while(dias[k(d)] > 0){ of++; d.setDate(d.getDate() - 1); }
-    trs = `<div class="trstats"><a class="fogo" href="trails.html" title="Day streak"><svg viewBox="0 0 24 24"><path fill="#FF9600" d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 2 1 3 2 3.2C11 8 11 5 12 2z"/></svg>${of}</a><a class="raio" href="trails.html" title="Total XP"><svg viewBox="0 0 24 24"><path fill="#F2B705" d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${tot} XP</a></div>`;
-  }
+  const trs = "";
   const topo = `<section class="boasvindas">${trs}<span class="pilula">${pil}</span><h1>Welcome, ${nome}!</h1><p>${txt[0]}</p><details class="trad"><summary>Translate</summary><p>Bem-vindo(a), ${nome}! ${txt[1]}</p></details>${botoes ? `<div class="nav">${botoes}</div>` : ""}<p class="msg" id="msg" role="status"></p></section>`;
 
   const passos = [
@@ -118,12 +102,12 @@ const IC = {
     <div class="passos">${passos.map((x, k) => `<a class="passo ${fez(x.k) ? "ok" : ""}" href="${x.href}"><span class="num">${fez(x.k) ? "✓" : k + 1}</span><div><b>${x.t}</b><span>${fez(x.k) ? "Done. Tap to see it again." : x.d}</span></div></a>`).join("")}</div>
   </section>` : "";
 
-  const COR = {workbook:"#D6457A", conteudo:"#450FB0", trilha:"#2F6FD6", vocab:"#1F9D74", flash:"#E58A1F", jogo:"#7A45DA", video:"#D94B4B", conversa:"#2AA3B8"};
+  const COR = {workbook:"#D6457A", conteudo:"#450FB0", trilha:"#2F6FD6", vocab:"#F2A900", flash:"#E58A1F", jogo:"#7A45DA", video:"#D94B4B", conversa:"#2AA3B8"};
   const mods = [
     a.kind === "student" || a.kind === "admin" ? ["workbook","Book"] : null,
     ["conteudo","Content"], ["trilha","Trails"], ["vocab","Vocabulary"],
     ["jogo","Games"], ["video","Videos"], ["conversa","AI Talk"]].filter(Boolean);
-  const plataforma = a.full ? `<section class="secao"><div class="mods">${mods.map(m => (m[0] === "workbook" || m[0] === "conteudo" || m[0] === "trilha" ? `<a class="mod" href="${m[0] === "workbook" ? "workbook.html" : m[0] === "trilha" ? "trails.html" : "livros.html"}"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b></a>` : `<div class="mod breve"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b><small>Soon</small></div>`)).join("")}</div></section>` : "";
+  const plataforma = a.full ? `<section class="secao"><div class="mods">${mods.map(m => (m[0] === "workbook" || m[0] === "conteudo" || m[0] === "trilha" || (m[0] === "vocab" && a.kind === "admin") ? `<a class="mod" href="${m[0] === "workbook" ? "workbook.html" : m[0] === "trilha" ? "trails.html" : m[0] === "vocab" ? "vocabulary.html" : "livros.html"}"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b></a>` : `<div class="mod breve"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b><small>Soon</small></div>`)).join("")}</div></section>` : "";
 
   tela.innerHTML = topo + prim + plataforma;
 
