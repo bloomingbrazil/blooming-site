@@ -121,7 +121,7 @@ textarea.resp{width:100%;min-height:110px;border:2px solid #E5E5EA;border-radius
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/blooming.js?v=202612222000"></script>
 <script src="assets/menu.js?v=202612222000"></script>
-<script src="assets/trails/a1.js?v=202612222050"></script>
+<script src="assets/trails/a1.js?v=202612222110"></script>
 </head>
 <body>
 <main class="app" id="tela"><p class="muted">Loading…</p></main>
@@ -194,7 +194,8 @@ const IMG = n => n.includes("/") ? "assets/trails/img/" + n.split("/")[1] + ".pn
 function exVocab(u, itens, r, todas){
   const out = [];
   itens.forEach((v, k) => {
-    const outros = todas.filter(x => x !== v);
+    const ig = (u.iguais || []).find(g => g.includes(v[0])) || [];
+    const outros = todas.filter(x => x !== v && !ig.includes(x[0]));
     if(v[2] && k % 2 === 0){
       const grupo = (u.parecidas || []).find(g => g.includes(v[0])) || [];
       const dis = pick(outros.filter(x => x[2] && !grupo.includes(x[0])), 3, r);
@@ -205,7 +206,16 @@ function exVocab(u, itens, r, todas){
   });
   return out;
 }
-function exPares(lista, r){ const p = pick(lista, Math.min(5, lista.length), r); return {t:"pares", pares:p.map(x => [x[0], x[1]])}; }
+function exPares(lista, r, u){
+  const grupos = (u && u.iguais) || [], p = [];
+  for(const x of shuf(lista, r)){
+    if(p.length >= 5) break;
+    const g = grupos.find(g => g.includes(x[0]));
+    if(g && p.some(y => g.includes(y[0]))) continue;
+    p.push(x);
+  }
+  return {t:"pares", pares:p.map(x => [x[0], x[1]])};
+}
 function distr(f, frases, r){ const meus = new Set(words(f[0]).map(w => w.toLowerCase())); const pool = [...new Set(frases.flatMap(x => words(x[0])))].filter(w => !meus.has(w.toLowerCase())); return pick(pool, Math.min(3, pool.length), r); }
 function exMontar(f, frases, r, ouvir){ return {t:ouvir ? "ouvir_montar" : "montar", pt:f[1], txt:f[0], fichas:shuf([...words(f[0]), ...distr(f, frases, r)], r), certas:[f[0], ...(f[2] || [])]}; }
 function exTraduz(f){ return {t:"digitar", pt:f[1], certas:[f[0], ...(f[2] || [])]}; }
@@ -219,12 +229,12 @@ function montaLicao(u, n){
   const r = rng(u.id + "-" + n), V = u.vocab, F = u.frases, G = u.gram || [];
   const meio = Math.ceil(V.length / 2);
   let ex = [];
-  if(n === 1){ ex = [...exVocab(u, V.slice(0, meio), r, V), exFalarV(V[0]), exPares(V.slice(0, meio), r), ...F.slice(0, 4).map(f => exSignif(f, F, r)), exFalar(F[0])]; }
-  else if(n === 2){ ex = [...exVocab(u, V.slice(meio), r, V), exFalarV(V[meio]), exPares(V.slice(meio), r), ...F.slice(0, 4).map((f, k) => k % 2 ? exMontar(f, F, r) : exSignif(f, F, r)), exFalar(F[2])]; }
+  if(n === 1){ ex = [...exVocab(u, V.slice(0, meio), r, V), exFalarV(V[0]), exPares(V.slice(0, meio), r, u), ...F.slice(0, 4).map(f => exSignif(f, F, r)), exFalar(F[0])]; }
+  else if(n === 2){ ex = [...exVocab(u, V.slice(meio), r, V), exFalarV(V[meio]), exPares(V.slice(meio), r, u), ...F.slice(0, 4).map((f, k) => k % 2 ? exMontar(f, F, r) : exSignif(f, F, r)), exFalar(F[2])]; }
   else if(n === 3){ ex = [...G.slice(0, 6).map(g => exGram(g, r)), ...F.slice(2, 6).map(f => exMontar(f, F, r)), ...F.slice(6, 8).map(f => exSignif(f, F, r)), exFalar(F[4])]; }
-  else if(n === 4){ ex = [...F.slice(0, 7).map((f, k) => k % 3 === 2 ? exOuvirDig(f) : exMontar(f, F, r, true)), exPares(V, r), ...G.slice(6, 9).map(g => exGram(g, r)), exFalar(F[7])]; }
-  else if(n === 5){ const fs = shuf(F, r); ex = [...fs.slice(0, 4).map(exTraduz), ...fs.slice(4, 6).map(exFalar), ...shuf(G, r).slice(0, 3).map(g => exGram(g, r)), exPares(V, r), ...fs.slice(6, 8).map(f => exMontar(f, F, r, true))]; }
-  else { const fs = shuf(F, r); ex = [...fs.slice(0, 4).map(exTraduz), ...fs.slice(4, 7).map(exOuvirDig), ...shuf(G, r).slice(0, 4).map(g => exGram(g, r)), ...fs.slice(7, 10).map(f => exMontar(f, F, r, true)), exFalar(fs[fs.length - 1]), exFalar(fs[fs.length - 2]), exPares(V, r)]; }
+  else if(n === 4){ ex = [...F.slice(0, 7).map((f, k) => k % 3 === 2 ? exOuvirDig(f) : exMontar(f, F, r, true)), exPares(V, r, u), ...G.slice(6, 9).map(g => exGram(g, r)), exFalar(F[7])]; }
+  else if(n === 5){ const fs = shuf(F, r); ex = [...fs.slice(0, 4).map(exTraduz), ...fs.slice(4, 6).map(exFalar), ...shuf(G, r).slice(0, 3).map(g => exGram(g, r)), exPares(V, r, u), ...fs.slice(6, 8).map(f => exMontar(f, F, r, true))]; }
+  else { const fs = shuf(F, r); ex = [...fs.slice(0, 4).map(exTraduz), ...fs.slice(4, 7).map(exOuvirDig), ...shuf(G, r).slice(0, 4).map(g => exGram(g, r)), ...fs.slice(7, 10).map(f => exMontar(f, F, r, true)), exFalar(fs[fs.length - 1]), exFalar(fs[fs.length - 2]), exPares(V, r, u)]; }
   if(n !== 6 && n !== 1) ex = shuf(ex, r);
   return ex.filter(Boolean);
 }

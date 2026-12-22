@@ -11,10 +11,12 @@ TRAILS.A1 = { units: [
     {dica:"<b>Good night</b> é só para despedida ou na hora de dormir. Chegou num lugar à noite? Diga <b>Good evening</b>."},
     {h:"Apresentar-se", p:"Para dizer seu nome, use <b>I'm</b> (= I am, eu sou) ou <b>My name is</b>. Para perguntar o nome: <b>What's your name?</b>",
      ex:[["Hi! I'm Ana.","Oi! Eu sou a Ana."],["My name is Leo.","Meu nome é Leo."],["What's your name?","Qual é o seu nome?"],["Nice to meet you!","Prazer em te conhecer!"]]},
+    {h:"Apresentar alguém", p:"Para apresentar outra pessoa, use <b>This is</b> (= este é / esta é).", ex:[["This is my friend Tom.","Este é o meu amigo Tom."],["This is Sara.","Esta é a Sara."]]},
     {h:"Perguntar como a pessoa está", ex:[["How are you?","Como você está?"],["I'm fine, thanks. And you?","Estou bem, obrigado(a). E você?"],["I'm great!","Estou ótimo(a)!"]]},
     {h:"Despedir-se", ex:[["Goodbye!","Tchau! / Adeus!"],["Bye!","Tchau! (informal)"],["See you later!","Até mais!"],["See you tomorrow!","Até amanhã!"]]},
-    {dica:"Contrações: <b>I'm</b> = I am · <b>What's</b> = What is. Na fala, as contrações são muito mais comuns."}
+    {dica:"Contrações: <b>I'm</b> = I am · <b>What's</b> = What is · <b>My name's</b> = My name is. Na fala, as contrações são muito mais comuns."}
   ],
+  iguais:[["hello","hi"]],
   parecidas:[["good morning","good afternoon","good evening","good night"]],
   vocab:[["hello","olá","a1/u1_hello"],["hi","oi"],["good morning","bom dia","a1/u1_morning"],["good afternoon","boa tarde","a1/u1_afternoon"],["good evening","boa noite (ao chegar)","a1/u1_evening"],["good night","boa noite (ao sair)","a1/u1_night"],["goodbye","tchau","a1/u1_goodbye"],["name","nome","a1/u1_name"],["friend","amigo","a1/u1_friend"],["thanks","obrigado"],["fine","bem"],["see you later","até mais"]],
   frases:[
@@ -25,7 +27,7 @@ TRAILS.A1 = { units: [
     ["How are you?","Como você está?"],
     ["I'm fine, thanks.","Estou bem, obrigado.",["I am fine, thanks.","I'm fine, thank you.","I am fine, thank you."]],
     ["Good morning, Sara!","Bom dia, Sara!"],
-    ["Good night, Mom.","Boa noite, mãe.",["Good night, mom."]],
+    ["Good night, Leo.","Boa noite, Leo."],
     ["See you later!","Até mais!",["See you later."]],
     ["And you?","E você?"],
     ["This is my friend Tom.","Este é o meu amigo Tom.",["This is my friend, Tom."]],
@@ -38,8 +40,8 @@ TRAILS.A1 = { units: [
     {s:"How ___ you?", o:["are","is","am"], a:0, pt:"Como você está?"},
     {s:"I'm fine, ___.", o:["thanks","hello","night"], a:0, pt:"Estou bem, obrigado."},
     {s:"Nice to ___ you.", o:["meet","see","name"], a:0, pt:"Prazer em te conhecer."},
-    {s:"It's 9 p.m. and I'm going to bed. Good ___!", o:["night","evening","morning"], a:0, pt:"São 21h e vou dormir."},
-    {s:"It's 8 a.m. Good ___!", o:["morning","afternoon","night"], a:0, pt:"São 8h da manhã."},
+    {s:"Bye! Good ___! (indo dormir)", o:["night","evening","morning"], a:0, pt:"Tchau! Boa noite!"},
+    {s:"Good ___! (às 8h da manhã)", o:["morning","afternoon","night"], a:0, pt:"Bom dia!"},
     {s:"See you ___!", o:["later","fine","name"], a:0, pt:"Até mais!"}
   ]
 }
