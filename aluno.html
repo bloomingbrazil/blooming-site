@@ -178,6 +178,7 @@ function barras(lista, total){
   <section class="card"><h2>Games, lessons and videos</h2>
     <p class="muted" style="font-size:14px">How many times each one was opened and for how long.</p>
     ${porItem.length ? barras(porItem) : `<p class="muted">Nothing opened yet. As each part of the platform goes live, every game and lesson will show up here.</p>`}</section>
+  <section class="card" id="trilhas"><h2>Trails</h2><p class="muted">Loading…</p></section>
   <section class="card"><h2>Tests and forms</h2>
     ${subs.length ? subs.map(x => `<details class="card" style="padding:14px"><summary style="cursor:pointer"><b>${KIND[x.kind] || x.kind}</b> · ${data(x.created_at)}${x.result && x.result.label ? ` · <span class="tag ok">${esc(x.result.label)}</span>` : ""}</summary>${x.kind === "speaking_test" ? `<div data-spk="${x.id}"><p class="muted">Loading the audio…</p></div>` : `<pre class="resp">${esc((x.result && x.result.text) || JSON.stringify(x.answers, null, 2))}</pre>`}${x.notes ? `<p class="note">${esc(x.notes)}</p>` : ""}</details>`).join("") : `<p class="muted">No tests taken with this account yet.</p>`}</section>
   <section class="card"><h2>Activity history</h2>
@@ -187,6 +188,22 @@ function barras(lista, total){
 
   tela.innerHTML = `<a class="voltar" href="painel.html">Dashboard</a>` + cab + ligar + espaco + uso
     + (t ? `<div class="nav"><button class="btn ghost" id="apagat" style="color:#b3261e">Delete this student button</button></div>` : "");
+
+  // Trails: progresso, XP e ofensiva
+  const boxT = document.getElementById("trilhas");
+  if(boxT && p){
+    const [{ data: tp }, { data: tx }] = await Promise.all([
+      B.sb.from("trail_progress").select("*").eq("profile_id", p.id).order("done_at", {ascending:false}),
+      B.sb.from("trail_xp").select("*").eq("profile_id", p.id)
+    ]);
+    const lista = tp || [], dias = {}; (tx || []).forEach(r => dias[r.day] = r.xp);
+    const xp = lista.reduce((s, r) => s + (r.xp || 0), 0);
+    const kd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    let st = 0; const d = new Date(); if(!dias[kd(d)]) d.setDate(d.getDate() - 1); while(dias[kd(d)] > 0){ st++; d.setDate(d.getDate() - 1); }
+    const nomeNo = n => { const [u, x] = n.split(":"); return "Unit " + u.replace("u", "") + " · " + (x === "exp" ? "Explanation" : x === "rev" ? "Review" : "Lesson " + x.replace("l", "")); };
+    boxT.innerHTML = `<h2>Trails</h2><p><b>${xp} XP</b> · streak: <b>${st} day${st === 1 ? "" : "s"}</b> · ${lista.length} steps done</p>`
+      + (lista.length ? `<div class="rolar"><table><thead><tr><th>When</th><th>Level</th><th>Step</th><th>Score</th><th>XP</th></tr></thead><tbody>${lista.slice(0, 60).map(r => `<tr><td>${data(r.done_at)}</td><td>${esc(r.level)}</td><td>${esc(nomeNo(r.node))}</td><td>${r.total ? Math.round(r.acertos / r.total * 100) + "%" : "—"}</td><td>${r.xp}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">Hasn't started Trails yet.</p>`);
+  } else if(boxT) boxT.remove();
 
   // links do Meet: um por horário de aula
   let meets = (t && Array.isArray(t.meets) && t.meets.length) ? t.meets : (meet ? [{label:"", url:meet}] : []);
