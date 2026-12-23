@@ -94,3 +94,38 @@ body.gbg{background:radial-gradient(circle at 10% 6%,rgba(255,255,255,.95) 0,rgb
 .estrelas svg{width:46px;height:46px}
 .estrelas .on{filter:drop-shadow(0 0 8px rgba(242,183,5,.9))}
 @media (max-width:520px){.cols{gap:8px}.tile{font-size:15px;padding:10px}.letras .tile{width:44px;height:50px;font-size:20px}}
+/* arcade */
+.arena{position:relative;width:100%;height:min(62vh,560px);border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#CFE8FF,#EAF4FF 60%,#F6FBFF);box-shadow:inset 0 0 0 2px rgba(122,69,218,.12),0 10px 26px -18px rgba(91,45,184,.5);touch-action:none;user-select:none;-webkit-user-select:none}
+.arena.grama{background:linear-gradient(180deg,#BFE8B5,#8FD47F)}
+.arena.noite{background:radial-gradient(circle at 80% 15%,#3b2a7a,#1d1442 70%)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vidas{display:flex;gap:4px}.vidas svg{width:24px;height:24px}
+.toca{position:absolute;width:30%;height:28%;display:flex;align-items:flex-end;justify-content:center}
+.toca .buraco{position:absolute;bottom:4%;width:86%;height:30%;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#3a2a1a,#5b4430 70%);box-shadow:inset 0 6px 10px rgba(0,0,0,.5)}
+.toupeira{position:absolute;bottom:14%;width:62%;height:62%;opacity:0;border-radius:46% 46% 30% 30%;background:radial-gradient(circle at 40% 30%,#B98A63,#8A5D3B);display:flex;align-items:center;justify-content:center;transform:translateY(80%);transition:transform .2s,opacity .2s;cursor:pointer;clip-path:inset(0 0 0 0)}
+.toupeira.up{transform:translateY(0);opacity:1}
+.toupeira span:empty{display:none}
+.toupeira span{background:#fff;color:var(--ink);font-weight:700;font-size:clamp(11px,2.8vw,15px);border-radius:10px;padding:3px 7px;max-width:94%;text-align:center;line-height:1.15;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.toupeira.ok{background:radial-gradient(circle at 40% 30%,#6EE7A8,#22B573)}
+.toupeira.err{background:radial-gradient(circle at 40% 30%,#ff9a9d,#E5484D)}
+.voa{position:absolute;display:flex;align-items:center;justify-content:center;cursor:pointer;will-change:transform}
+.balao2{width:clamp(78px,20vw,110px);height:clamp(94px,24vw,132px);border-radius:50% 50% 48% 48%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:clamp(12px,3vw,15px);text-align:center;padding:8px;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12),0 0 16px rgba(255,255,255,.4);position:relative;line-height:1.15}
+.balao2::after{content:"";position:absolute;bottom:-26px;left:50%;width:2px;height:26px;background:rgba(0,0,0,.25)}
+.fruta{width:clamp(80px,20vw,104px);height:clamp(80px,20vw,104px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(12px,3vw,15px);color:#fff;text-align:center;padding:8px;line-height:1.15;box-shadow:inset -8px -10px 0 rgba(0,0,0,.15)}
+.nuvem{background:#fff;color:var(--ink);font-weight:700;border-radius:40px;padding:12px 18px;box-shadow:0 6px 16px rgba(0,60,120,.15);font-size:clamp(13px,3.2vw,16px);white-space:nowrap}
+.aviao{position:absolute;left:4%;width:clamp(56px,13vw,78px);transition:top .12s linear}
+.pop{animation:pop .3s forwards}@keyframes pop{to{transform:scale(1.6);opacity:0}}
+.cai{position:absolute;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#7A45DA,#B57BF0);color:#fff;font-weight:800;border-radius:16px;padding:10px 16px;font-size:clamp(15px,4vw,20px);box-shadow:0 0 22px rgba(181,123,240,.7);white-space:nowrap}
+.digita{display:flex;gap:8px}
+.digita input{flex:1;min-width:0;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font:600 17px Poppins,sans-serif}
+.digita input:focus{outline:0;border-color:var(--g);box-shadow:0 0 14px rgba(122,69,218,.35)}
+.labi{position:relative;width:100%;aspect-ratio:1;max-width:520px;margin:0 auto;background:#1d1442;border-radius:20px;overflow:hidden;box-shadow:0 0 26px rgba(122,69,218,.4)}
+.labi .p{position:absolute;background:#5b3fb8;border-radius:4px;box-shadow:0 0 8px rgba(181,123,240,.7)}
+.labi .alvo{position:absolute;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:clamp(10px,2.6vw,13px);text-align:center;border-radius:10px;line-height:1.1;padding:2px}
+.labi .eu,.labi .fant{position:absolute;border-radius:50%;transition:left .14s linear,top .14s linear}
+.labi .eu{background:#F2B705;box-shadow:0 0 14px #F2B705}
+.labi .fant{background:#E5484D;box-shadow:0 0 14px #E5484D;border-radius:50% 50% 20% 20%}
+.setas{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,52px);gap:6px;justify-content:center}
+.setas button{all:unset;cursor:pointer;background:#fff;border-radius:14px;display:grid;place-items:center;box-shadow:inset 0 -3px 0 #E5E0F0,0 4px 10px -6px rgba(91,45,184,.5);color:var(--g2)}
+.setas button svg{width:26px;height:26px}
+.setas .cima{grid-column:2}.setas .esq{grid-column:1;grid-row:2}.setas .baixo{grid-column:2;grid-row:2}.setas .dir{grid-column:3;grid-row:2}

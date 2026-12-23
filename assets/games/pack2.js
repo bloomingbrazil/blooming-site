@@ -1,0 +1,228 @@
+/* Pacote 2 · Arcade */
+(function(){
+const {shuf, esc, norm, fala} = G.util;
+const S = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const CORES = ["#7A45DA","#D6457A","#2AA3B8","#E58A1F","#22B573","#2F6FD6","#E5484D"];
+const CORACAO = c => `<svg viewBox="0 0 24 24"><path fill="${c}" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>`;
+
+/* alvos sem palavras equivalentes repetidas */
+function alvos(ws, n){ const g = new Set(), p = new Set(), out = []; for (const w of shuf(ws)) { if (g.has(w.grupo) || p.has(norm(w.pt))) continue; g.add(w.grupo); p.add(norm(w.pt)); out.push(w); if (out.length >= n) break; } return out; }
+function prompt(w){ return `${w.img ? `<img src="${w.img}" alt="" style="max-height:64px;vertical-align:middle;margin-right:10px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.25))">` : ""}${esc(w.pt)}`; }
+/* laço de animação que para sozinho quando o jogo acaba */
+function laco(c, fn){ let ult = performance.now(), vivo = true; c.aoParar(() => vivo = false); const f = t => { if (!vivo || !c.vivo()) return; const dt = Math.min(50, t - ult) / 1000; ult = t; fn(dt, t); requestAnimationFrame(f); }; requestAnimationFrame(f); return () => vivo = false; }
+/* base para jogos de "toque no certo": controla o alvo atual e o fim */
+function base(c, n, tempoMax){
+  const ts = alvos(c.words, Math.min(n, c.words.length)), total = ts.length;
+  const st = {ts, total, i:0, alvo:ts[0], t:0, fim:false};
+  st.certo = w => w.grupo === st.alvo.grupo;
+  st.distrator = () => { const ds = c.words.filter(w => w.grupo !== st.alvo.grupo); return ds[Math.floor(Math.random() * ds.length)] || st.alvo; };
+  st.sorteia = (p = .42) => Math.random() < p ? st.alvo : st.distrator();
+  st.acertou = (onNovo) => { c.acerto(); fala(st.alvo.en); st.i++; c.prog(st.i / total); if (st.i >= total) { st.fim = true; setTimeout(() => c.fim(total), 500); } else { st.alvo = ts[st.i]; onNovo && onNovo(); } };
+  st.tick = dt => { st.t += dt; if (tempoMax && st.t > tempoMax && !st.fim) { st.fim = true; c.fim(total); } };
+  return st;
+}
+
+/* 1 · Whack-a-mole */
+G.add({id:"whack", pack:"arcade", nome:"Whack-a-mole", desc:"Bata só nas toupeiras certas", cor:"#8A5D3B",
+  ic:S('<path d="M4 20h16"/><path d="M7 20v-6a5 5 0 0 1 10 0v6"/><circle cx="10" cy="13" r=".8"/><circle cx="14" cy="13" r=".8"/><path d="M14 3l5 5M17 2l4 4-3 3-4-4z"/>'),
+  pode: d => d.words.length >= 4,
+  joga(c){
+    const st = base(c, 10, 90);
+    c.el.innerHTML = `<div class="prompt" id="pr"></div><div class="arena grama" id="ar"></div>`;
+    const ar = c.el.querySelector("#ar"), pr = c.el.querySelector("#pr");
+    const mostra = () => pr.innerHTML = prompt(st.alvo); mostra();
+    const tocas = [];
+    for (let k = 0; k < 9; k++) {
+      const d = document.createElement("div"); d.className = "toca"; d.style.left = (2 + (k % 3) * 33) + "%"; d.style.top = (4 + Math.floor(k / 3) * 32) + "%";
+      d.innerHTML = `<div class="buraco"></div><div class="toupeira"><span></span></div>`; ar.appendChild(d);
+      const m = d.querySelector(".toupeira"); const t = {m, w:null, ate:0};
+      m.onpointerdown = () => {
+        if (!t.w || st.fim) return; const w = t.w; t.w = null;
+        if (st.certo(w)) { m.classList.add("ok"); st.acertou(mostra); } else { m.classList.add("err"); c.erro(); }
+        setTimeout(() => { m.classList.remove("up", "ok", "err"); }, 300);
+      };
+      tocas.push(t);
+    }
+    let prox = 0;
+    laco(c, (dt, now) => {
+      st.tick(dt);
+      tocas.forEach(t => { if (t.w && now > t.ate) { t.w = null; t.m.classList.remove("up"); } });
+      if (now > prox) {
+        const livres = tocas.filter(t => !t.w && !t.m.classList.contains("up")); if (livres.length) {
+          const t = livres[Math.floor(Math.random() * livres.length)], w = st.sorteia();
+          t.w = w; t.m.querySelector("span").textContent = w.en; t.m.classList.add("up"); t.ate = now + Math.max(1100, 1900 - st.t * 8);
+        }
+        prox = now + Math.max(550, 1000 - st.t * 5);
+      }
+    });
+  }
+});
+
+/* objetos que voam pela arena (balões, frutas) */
+function voadores(c, st, ar, cria, mover, intervalo){
+  const objs = []; let prox = 0;
+  laco(c, (dt, now) => {
+    st.tick(dt);
+    const W = ar.clientWidth, H = ar.clientHeight;
+    if (now > prox) { const w = st.sorteia(); const o = cria(w, W, H); o.w = w; ar.appendChild(o.el); objs.push(o);
+      o.el.onpointerdown = () => { if (o.morto || st.fim) return; o.morto = true; o.el.classList.add("pop"); setTimeout(() => o.el.remove(), 300);
+        if (st.certo(o.w)) st.acertou(); else c.erro(); };
+      prox = now + intervalo(st.t); }
+    for (let k = objs.length - 1; k >= 0; k--) { const o = objs[k]; if (o.morto) { objs.splice(k, 1); continue; }
+      if (!mover(o, dt, W, H)) { o.el.remove(); objs.splice(k, 1); } else o.el.style.transform = `translate(${o.x}px,${o.y}px)`; }
+  });
+}
+
+/* 2 · Balloon pop */
+G.add({id:"balloon", pack:"arcade", nome:"Balloon pop", desc:"Estoure os balões certos", cor:"#E5484D",
+  ic:S('<path d="M12 3a6 6 0 0 1 6 6c0 4-3.5 7-6 7s-6-3-6-7a6 6 0 0 1 6-6z"/><path d="M12 16l-1 2h2zM12 18c0 2-2 2-2 4"/>'),
+  pode: d => d.words.length >= 4,
+  joga(c){
+    const st = base(c, 10, 120);
+    c.el.innerHTML = `<div class="prompt" id="pr"></div><div class="arena" id="ar"></div>`;
+    const ar = c.el.querySelector("#ar"), pr = c.el.querySelector("#pr");
+    const mostra = () => pr.innerHTML = prompt(st.alvo); mostra();
+    const acertou0 = st.acertou; st.acertou = () => acertou0(mostra);
+    voadores(c, st, ar, (w, W, H) => { const el = document.createElement("div"); el.className = "voa";
+      el.innerHTML = `<div class="balao2" style="background:radial-gradient(circle at 35% 28%,#fff6,transparent 40%),${CORES[Math.floor(Math.random()*CORES.length)]}">${esc(w.en)}</div>`;
+      return {el, x: Math.random() * Math.max(10, W - 110), y: H + 10, v: 55 + Math.random() * 30 + st.t * .6}; },
+      (o, dt) => { o.y -= o.v * dt; o.x += Math.sin((o.y + o.v) / 40) * .4; return o.y > -160; },
+      t => Math.max(700, 1300 - t * 6));
+  }
+});
+
+/* 3 · Flying fruit */
+G.add({id:"fruit", pack:"arcade", nome:"Flying fruit", desc:"Pegue as frutas certas no ar", cor:"#22B573",
+  ic:S('<circle cx="12" cy="14" r="7"/><path d="M12 7c0-2 1-4 3-4M12 7c-2-2-5-2-6 0"/>'),
+  pode: d => d.words.length >= 4,
+  joga(c){
+    const st = base(c, 10, 120), FR = ["#E5484D","#F29A2E","#F2B705","#22B573","#9B59D0"];
+    c.el.innerHTML = `<div class="prompt" id="pr"></div><div class="arena" id="ar" style="background:linear-gradient(180deg,#FFF3D6,#FFE2EC)"></div>`;
+    const ar = c.el.querySelector("#ar"), pr = c.el.querySelector("#pr");
+    const mostra = () => pr.innerHTML = prompt(st.alvo); mostra();
+    const acertou0 = st.acertou; st.acertou = () => acertou0(mostra);
+    voadores(c, st, ar, (w, W, H) => { const el = document.createElement("div"); el.className = "voa"; const esq = Math.random() < .5;
+      el.innerHTML = `<div class="fruta" style="background:radial-gradient(circle at 32% 28%,#fff8,transparent 38%),${FR[Math.floor(Math.random()*FR.length)]}">${esc(w.en)}</div>`;
+      return {el, x: esq ? -110 : W + 10, y: H * (.15 + Math.random() * .5), vx: (esq ? 1 : -1) * (90 + Math.random() * 40 + st.t), vy: -60 - Math.random() * 40, esq}; },
+      (o, dt, W, H) => { o.x += o.vx * dt; o.vy += 45 * dt; o.y += o.vy * dt; return o.esq ? o.x < W + 20 : o.x > -130; },
+      t => Math.max(650, 1200 - t * 6));
+  }
+});
+
+/* 4 · Airplane */
+G.add({id:"airplane", pack:"arcade", nome:"Airplane", desc:"Voe pelas nuvens certas", cor:"#2F6FD6",
+  ic:S('<path d="M2 16l20-8-6 12-3-5-5 3z"/><path d="M13 15l3-7"/>'),
+  pode: d => d.words.length >= 4,
+  joga(c){
+    const st = base(c, 10, 150), LN = 5;
+    let vidas = 3;
+    c.el.innerHTML = `<div class="hud"><div class="prompt" id="pr" style="flex:1"></div><div class="vidas" id="vi"></div></div>
+      <div class="arena" id="ar"><svg class="aviao" id="av" viewBox="0 0 64 40"><path d="M4 20 L46 14 Q60 14 60 20 Q60 26 46 26 Z" fill="#fff" stroke="#2F6FD6" stroke-width="3"/><path d="M26 16 L18 2 L30 2 L38 16 Z M26 24 L18 38 L30 38 L38 24 Z" fill="#7A45DA"/><path d="M6 20 L2 10 L10 10 L14 18Z" fill="#7A45DA"/><circle cx="50" cy="19" r="2.5" fill="#2F6FD6"/></svg></div>
+      <p class="jdica" style="text-align:center;margin:0">Toque em cima ou embaixo (ou use as setas) para subir e descer.</p>`;
+    const ar = c.el.querySelector("#ar"), pr = c.el.querySelector("#pr"), av = c.el.querySelector("#av"), vi = c.el.querySelector("#vi");
+    const mostra = () => pr.innerHTML = prompt(st.alvo); mostra();
+    const vid = () => vi.innerHTML = [0,1,2].map(k => CORACAO(k < vidas ? "#E5484D" : "#E3DDEE")).join(""); vid();
+    let lane = 2; const yLane = l => (ar.clientHeight / LN) * (l + .5);
+    const poe = () => av.style.top = (yLane(lane) - av.clientHeight / 2) + "px"; setTimeout(poe, 30);
+    const mexe = d => { lane = Math.max(0, Math.min(LN - 1, lane + d)); poe(); };
+    ar.onpointerdown = e => { const r = ar.getBoundingClientRect(); mexe(e.clientY - r.top < yLane(lane) ? -1 : 1); };
+    const tecla = e => { if (e.key === "ArrowUp") { mexe(-1); e.preventDefault(); } if (e.key === "ArrowDown") { mexe(1); e.preventDefault(); } };
+    addEventListener("keydown", tecla); c.aoParar(() => removeEventListener("keydown", tecla));
+    const nuvens = []; let prox = 0, temCerta = false;
+    laco(c, (dt, now) => {
+      st.tick(dt);
+      const W = ar.clientWidth;
+      if (now > prox) {
+        const usadas = new Set(nuvens.filter(n => n.x > W - 200).map(n => n.l));
+        const livres = [...Array(LN).keys()].filter(l => !usadas.has(l));
+        if (livres.length) { const l = livres[Math.floor(Math.random() * livres.length)];
+          const w = !temCerta || Math.random() < .35 ? st.alvo : st.distrator(); if (w === st.alvo) temCerta = true;
+          const el = document.createElement("div"); el.className = "voa nuvem"; el.textContent = w.en; ar.appendChild(el);
+          nuvens.push({el, w, l, x: W + 10}); }
+        prox = now + Math.max(800, 1400 - st.t * 5);
+      }
+      const ax = av.offsetLeft + av.clientWidth * .8;
+      for (let k = nuvens.length - 1; k >= 0; k--) { const n = nuvens[k]; n.x -= (120 + st.t * 1.2) * dt;
+        n.el.style.transform = `translate(${n.x}px,${yLane(n.l) - n.el.clientHeight / 2}px)`;
+        if (n.l === lane && n.x < ax && n.x + n.el.clientWidth > av.offsetLeft) {
+          n.el.remove(); nuvens.splice(k, 1);
+          if (st.certo(n.w)) { temCerta = false; st.acertou(mostra); nuvens.forEach(m => { if (m.w.grupo !== st.alvo.grupo) return; }); }
+          else { c.erro(); vidas--; vid(); if (vidas <= 0 && !st.fim) { st.fim = true; c.fim(st.total); } }
+          continue; }
+        if (n.x < -220) { if (st.certo(n.w)) temCerta = false; n.el.remove(); nuvens.splice(k, 1); }
+      }
+    });
+  }
+});
+
+/* 5 · Gravity (estilo Quizlet): digite antes de cair */
+G.add({id:"gravity", pack:"arcade", nome:"Gravity", desc:"Digite a palavra antes que caia", cor:"#3b2a7a",
+  ic:S('<circle cx="12" cy="7" r="4"/><path d="M12 11v4M8 19h8M10 15h4"/><path d="M4 4l2 2M20 4l-2 2"/>'),
+  pode: d => d.words.length >= 3,
+  joga(c){
+    const ts = alvos(c.words, Math.min(10, c.words.length)), total = ts.length; let i = 0, y = 0, vel = 26, pausa = false;
+    c.el.innerHTML = `<div class="arena noite" id="ar"><div class="cai" id="cai"></div></div>
+      <form class="digita" id="fm"><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Digite em inglês"><button class="btn-g">OK</button></form><div class="fb" id="fb"></div>`;
+    const ar = c.el.querySelector("#ar"), cai = c.el.querySelector("#cai"), inp = c.el.querySelector("#in"), fb = c.el.querySelector("#fb");
+    const mostra = () => { const w = ts[i]; cai.innerHTML = esc(w.pt); y = 0; inp.value = ""; inp.focus(); };
+    const aceita = w => [w.en, ...c.words.filter(x => x.grupo === w.grupo).map(x => x.en)].map(norm);
+    const proximo = () => { i++; c.prog(i / total); if (i >= total) { pausa = true; setTimeout(() => c.fim(total), 600); } else { vel += 3; setTimeout(() => { pausa = false; mostra(); }, 900); } };
+    c.el.querySelector("#fm").onsubmit = e => { e.preventDefault(); if (pausa) return; const w = ts[i];
+      if (aceita(w).includes(norm(inp.value))) { pausa = true; c.acerto(); fala(w.en); fb.className = "fb ok"; fb.textContent = "Isso aí!"; cai.style.boxShadow = "0 0 30px #22B573"; proximo(); }
+      else { c.erro(); fb.className = "fb err"; fb.textContent = "Tente de novo"; inp.select(); } };
+    mostra();
+    laco(c, dt => { if (pausa) return; y += vel * dt; const H = ar.clientHeight - cai.clientHeight - 8; cai.style.top = Math.min(y, H) + "px"; cai.style.boxShadow = "";
+      if (y >= H) { pausa = true; c.erro(); fb.className = "fb err"; fb.textContent = "Era: " + ts[i].en; proximo(); } });
+  }
+});
+
+/* 6 · Maze chase */
+const MAPA = ["###########","#A...#...B#","#.#.###.#.#","#.#.....#.#","#...#.#...#","###.....###","#...#.#...#","#.#.....#.#","#.#.###.#.#","#C...#...D#","###########"];
+G.add({id:"maze", pack:"arcade", nome:"Maze chase", desc:"Corra até a resposta certa", cor:"#5b3fb8",
+  ic:S('<path d="M3 3h18v18H3z"/><path d="M7 3v6h4M17 21v-6h-4M3 13h6M21 9h-4v4"/>'),
+  pode: d => d.words.length >= 4,
+  joga(c){
+    const ts = alvos(c.words, Math.min(8, c.words.length)), total = ts.length; let i = 0, vidas = 3, ops = [], trava = false;
+    const N = MAPA.length, cel = 100 / N, livre = (x, y) => MAPA[y] && MAPA[y][x] && MAPA[y][x] !== "#";
+    const cantos = {}; MAPA.forEach((l, y) => [...l].forEach((ch, x) => { if ("ABCD".includes(ch)) cantos[ch] = [x, y]; }));
+    c.el.innerHTML = `<div class="hud"><div class="prompt" id="pr" style="flex:1"></div><div class="vidas" id="vi"></div></div><div class="labi" id="lb"></div>
+      <div class="setas"><button class="cima" data-d="0,-1">${S('<path d="M12 19V5M5 12l7-7 7 7"/>')}</button><button class="esq" data-d="-1,0">${S('<path d="M19 12H5M12 5l-7 7 7 7"/>')}</button><button class="baixo" data-d="0,1">${S('<path d="M12 5v14M5 12l7 7 7-7"/>')}</button><button class="dir" data-d="1,0">${S('<path d="M5 12h14M12 5l7 7-7 7"/>')}</button></div>`;
+    const lb = c.el.querySelector("#lb"), pr = c.el.querySelector("#pr"), vi = c.el.querySelector("#vi");
+    MAPA.forEach((l, y) => [...l].forEach((ch, x) => { if (ch === "#") lb.insertAdjacentHTML("beforeend", `<div class="p" style="left:${x*cel+.4}%;top:${y*cel+.4}%;width:${cel-.8}%;height:${cel-.8}%"></div>`); }));
+    const alvosEl = {}; "ABCD".split("").forEach((k, n) => { const [x, y] = cantos[k]; const el = document.createElement("div"); el.className = "alvo";
+      el.style.cssText = `left:${(x - (x > 5 ? 1 : 0)) * cel}%;top:${(y - (y > 5 ? 1 : 0)) * cel}%;width:${cel*2}%;height:${cel*2}%;background:${CORES[n]};box-shadow:0 0 14px ${CORES[n]}`; lb.appendChild(el); alvosEl[k] = el; });
+    const eu = document.createElement("div"), fan = document.createElement("div"); eu.className = "eu"; fan.className = "fant";
+    [eu, fan].forEach(e => { e.style.width = e.style.height = (cel * .7) + "%"; lb.appendChild(e); });
+    let P = [5, 5], F = [5, 7];
+    const poe = (el, [x, y]) => { el.style.left = (x + .15) * cel + "%"; el.style.top = (y + .15) * cel + "%"; };
+    const vid = () => vi.innerHTML = [0,1,2].map(k => CORACAO(k < vidas ? "#E5484D" : "#E3DDEE")).join("");
+    function rodada(){
+      const w = ts[i]; pr.innerHTML = prompt(w);
+      const ds = shuf(c.words.filter(x => x.grupo !== w.grupo)).filter((x, k, a) => a.findIndex(y => norm(y.en) === norm(x.en)) === k).slice(0, 3);
+      ops = shuf([w, ...ds]); "ABCD".split("").forEach((k, n) => alvosEl[k].textContent = ops[n] ? ops[n].en : "");
+      P = [5, 5]; F = [5, 7]; poe(eu, P); poe(fan, F); trava = false; espera = 2.5;
+    }
+    function anda(dx, dy){
+      if (trava || !c.vivo()) return; const nx = P[0] + dx, ny = P[1] + dy; if (!livre(nx, ny)) return; P = [nx, ny]; poe(eu, P);
+      const ch = MAPA[ny][nx]; const perto = Object.entries(cantos).find(([k, [x, y]]) => Math.abs(x - nx) <= 1 && Math.abs(y - ny) <= 1 && ((x > 5) === (nx > 5)) && ((y > 5) === (ny > 5)) && Math.abs(x - nx) + Math.abs(y - ny) <= 1);
+      if (perto) { trava = true; const o = ops["ABCD".indexOf(perto[0])], w = ts[i];
+        if (o && o.grupo === w.grupo) { c.acerto(); fala(w.en); alvosEl[perto[0]].style.outline = "4px solid #fff"; }
+        else { c.erro(); alvosEl[perto[0]].style.opacity = .35; }
+        setTimeout(() => { alvosEl[perto[0]].style.outline = ""; alvosEl[perto[0]].style.opacity = 1; i++; c.prog(i / total); i < total ? rodada() : c.fim(total); }, 900); }
+    }
+    c.el.querySelectorAll(".setas button").forEach(b => b.onpointerdown = e => { e.preventDefault(); const [dx, dy] = b.dataset.d.split(",").map(Number); anda(dx, dy); });
+    const tecla = e => { const m = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0]}[e.key]; if (m) { e.preventDefault(); anda(...m); } };
+    addEventListener("keydown", tecla); c.aoParar(() => removeEventListener("keydown", tecla));
+    let sx = 0, sy = 0; lb.ontouchstart = e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; };
+    lb.ontouchend = e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return; Math.abs(dx) > Math.abs(dy) ? anda(Math.sign(dx), 0) : anda(0, Math.sign(dy)); };
+    /* fantasma: anda um passo pelo caminho mais curto até o jogador */
+    function passo(){ const fila = [[...F]], de = {[F]: null}; while (fila.length) { const a = fila.shift(); if (a[0] === P[0] && a[1] === P[1]) break;
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const b = [a[0]+dx, a[1]+dy]; if (livre(...b) && !(b in de)) { de[b] = a; fila.push(b); } } }
+      let cur = P; if (!(cur in de)) return; while (de[cur] && (de[cur][0] !== F[0] || de[cur][1] !== F[1])) cur = de[cur]; F = [...cur]; poe(fan, F); }
+    let acc = 0, espera = 2.5; vid(); rodada();
+    laco(c, dt => { if (trava) return; if (espera > 0) { espera -= dt; return; } acc += dt; if (acc > .75) { acc = 0; passo();
+        if (F[0] === P[0] && F[1] === P[1]) { vidas--; vid(); c.erro(); trava = true;
+          if (vidas <= 0) { c.fim(total); return; } setTimeout(() => { P = [5, 5]; F = [5, 7]; poe(eu, P); poe(fan, F); trava = false; espera = 2; }, 700); } } });
+  }
+});
+})();
