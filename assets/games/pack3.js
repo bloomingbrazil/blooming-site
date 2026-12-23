@@ -16,14 +16,14 @@ function teclado(el, aoTeclar, extra){
 /* 1 · Hangman */
 G.add({id:"hangman", pack:"palavras", nome:"Hangman", desc:"Adivinhe a palavra letra por letra", cor:"#5b3fb8",
   ic:S('<path d="M4 21h10M7 21V3h9v3"/><circle cx="16" cy="8.5" r="2.5"/><path d="M16 11v5M14 13h4M16 16l-2 3M16 16l2 3"/>'),
-  pode: d => simples(d.words, 3, 12).length >= 2,
+  pode: d => simples(d.words.filter(w => w.cat), 3, 12).length >= 2,
   joga(c){
-    const ws = simples(c.words, 3, 12).slice(0, 6), total = ws.length; let n = 0, tira = null;
+    const ws = simples(c.words.filter(w => w.cat), 3, 12).slice(0, 6), total = ws.length; let n = 0, tira = null;
     c.aoParar(() => tira && tira());
     const partes = ['<circle cx="70" cy="38" r="12"/>','<path d="M70 50v38"/>','<path d="M70 60l-16 14"/>','<path d="M70 60l16 14"/>','<path d="M70 88l-14 22"/>','<path d="M70 88l14 22"/>'];
     function prox(){
       const w = ws[n], alvo = w.en.toLowerCase(), achadas = new Set(); let erros = 0, acabou = false;
-      c.el.innerHTML = `<h2 class="jtit">Qual é a palavra?</h2><div class="forca"><svg viewBox="0 0 120 130" fill="none" stroke="#5b3fb8" stroke-width="5" stroke-linecap="round"><path d="M10 124h60M30 124V8h40v18" stroke="#B57BF0"/><g id="boneco"></g></svg>${dica(w)}</div>
+      c.el.innerHTML = `<div class="forca"><svg viewBox="0 0 120 130" fill="none" stroke="#5b3fb8" stroke-width="5" stroke-linecap="round"><path d="M10 124h60M30 124V8h40v18" stroke="#B57BF0"/><g id="boneco"></g></svg><div class="fcat"><small>Categoria</small><b>${esc(w.cat)}</b><span>${alvo.length} letras · ${6 - 0} chances</span></div></div>
         <div class="slots" id="sl">${[...alvo].map(() => "<i></i>").join("")}</div><div class="fb" id="fb"></div><div class="teclado" id="tc"></div>`;
       const sl = [...c.el.querySelectorAll("#sl i")], bon = c.el.querySelector("#boneco"), fb = c.el.querySelector("#fb");
       tira && tira();
@@ -112,9 +112,9 @@ G.add({id:"crossword", pack:"palavras", nome:"Crossword", desc:"Palavras cruzada
     coloc.sort((a, b) => a.y - b.y || a.x - b.x).forEach((o, i) => o.num = i + 1);
     const cell = {}; coloc.forEach(o => [...o.p].forEach((ch, i) => { const key = (o.x + o.dx*i) + "," + (o.y + o.dy*i); cell[key] = cell[key] || {ch, nums: []}; if (i === 0) cell[key].nums.push(o.num); }));
     c.el.innerHTML = `<h2 class="jtit">Palavras cruzadas</h2>
-      <div class="cruz" style="grid-template-columns:repeat(${W},1fr);max-width:${Math.min(560, W * 46)}px">${Array.from({length: H}, (_, y) => Array.from({length: W}, (_, x) => { const ce = cell[x + "," + y];
+      <div class="czw" style="--ar:${W / H}"><div class="cruz" style="grid-template-columns:repeat(${W},1fr);max-width:${Math.min(560, W * 46)}px">${Array.from({length: H}, (_, y) => Array.from({length: W}, (_, x) => { const ce = cell[x + "," + y];
         return ce ? `<div>${ce.nums.length ? `<small>${ce.nums.join("/")}</small>` : ""}<input maxlength="1" data-k="${x},${y}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>` : "<div></div>"; }).join("")).join("")}</div>
-      <div class="pistas"><div>${coloc.filter(o => o.dx).map(o => `<p><b>${o.num}→</b> ${esc(o.w.pt)} <span class="muted">(${o.p.length})</span></p>`).join("")}</div><div>${coloc.filter(o => o.dy).map(o => `<p><b>${o.num}↓</b> ${esc(o.w.pt)} <span class="muted">(${o.p.length})</span></p>`).join("")}</div></div>
+      <div class="pistas"><div>${coloc.filter(o => o.dx).map(o => `<p><b>${o.num}→</b> ${esc(o.w.pt)} <span class="muted">(${o.p.length})</span></p>`).join("")}</div><div>${coloc.filter(o => o.dy).map(o => `<p><b>${o.num}↓</b> ${esc(o.w.pt)} <span class="muted">(${o.p.length})</span></p>`).join("")}</div></div></div>
       <div class="acoes"><button class="btn-g" id="conf">Conferir</button></div>`;
     const inp = k => c.el.querySelector(`.cruz input[data-k="${k}"]`);
     let dir = [1, 0];

@@ -165,19 +165,20 @@ G.add({id:"airplane", pack:"arcade", nome:"Airplane", desc:"Voe pelas nuvens cer
     const nuvens = []; let prox = 0, x1 = 0, x2 = 0, x3 = 0;
     laco(c, (dt, now) => {
       st.tick(dt);
-      const {W, H} = area(), vel = 110 + st.t * 1.2;
+      const {W, H} = area(), vel = 85 + Math.min(40, st.t * .8);
       x1 = (x1 - vel * .15 * dt) % W; x2 = (x2 - vel * .35 * dt) % W; x3 = (x3 - vel * .6 * dt) % W;
       f1.style.transform = `translateX(${x1}px)`; f2.style.transform = `translateX(${x2}px)`; mo.style.backgroundPositionX = x3 + "px";
       const dy = yAlvo - y; y += dy * Math.min(1, dt * 10);
       const aw = av.clientWidth, ah = av.clientHeight, ax = W * .05;
       av.style.transform = `translate(${ax}px,${y - ah / 2}px) rotate(${Math.max(-14, Math.min(14, dy * .25))}deg)`;
       if (now > prox) {
-        const ocupadas = new Set(nuvens.filter(n => n.x > W - 240).map(n => n.l)), livres = [...Array(LN).keys()].filter(l => !ocupadas.has(l));
-        if (livres.length) {
-          const temCerta = nuvens.some(n => st.certo(n.w));
-          const l = livres[Math.floor(Math.random() * livres.length)], w = temCerta ? st.distrator() : (Math.random() < .5 ? st.alvo : st.distrator());
-          const el = document.createElement("div"); el.className = "voa nuvem2"; el.innerHTML = `${NUVEM}<span>${esc(w.en)}</span>`; ar.appendChild(el);
-          nuvens.push({el, w, l, x: W + 20});
+        /* uma coluna por vez, com 2 nuvens em faixas não vizinhas e muito espaço até a próxima coluna */
+        if (!nuvens.some(n => n.x > W * .5)) {
+          const l1 = Math.floor(Math.random() * LN), opc = [...Array(LN).keys()].filter(l => Math.abs(l - l1) >= 2), l2 = opc[Math.floor(Math.random() * opc.length)];
+          const temCerta = nuvens.some(n => st.certo(n.w)), poeCerta = !temCerta && Math.random() < .75, qual = Math.random() < .5 ? 0 : 1;
+          [l1, l2].forEach((l, k) => { if (l == null) return; const w = poeCerta && k === qual ? st.alvo : st.distrator();
+            const el = document.createElement("div"); el.className = "voa nuvem2"; el.innerHTML = `${NUVEM}<span>${esc(w.en)}</span>`; ar.appendChild(el);
+            nuvens.push({el, w, l, x: W + 20}); });
         }
         prox = now + Math.max(750, 1300 - st.t * 5);
       }
@@ -203,18 +204,18 @@ G.add({id:"gravity", pack:"arcade", nome:"Gravity", desc:"Digite a palavra antes
   ic:S('<circle cx="12" cy="7" r="4"/><path d="M12 11v4M8 19h8M10 15h4"/><path d="M4 4l2 2M20 4l-2 2"/>'),
   pode: d => d.words.length >= 3,
   joga(c){
-    const ts = alvos(c.words, Math.min(10, c.words.length)), total = ts.length; let i = 0, y = 0, vel = 26, pausa = false;
+    const ts = alvos(c.words, Math.min(10, c.words.length)), total = ts.length; let i = 0, y = 0, vel = 0, pausa = false;
     c.el.innerHTML = `<div class="arena noite" id="ar"><div class="cai" id="cai"></div></div>
       <form class="digita" id="fm"><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Digite em inglês"><button class="btn-g">OK</button></form><div class="fb" id="fb"></div>`;
     const ar = c.el.querySelector("#ar"), cai = c.el.querySelector("#cai"), inp = c.el.querySelector("#in"), fb = c.el.querySelector("#fb");
     const mostra = () => { const w = ts[i]; cai.innerHTML = esc(w.pt); y = 0; inp.value = ""; inp.focus(); };
     const aceita = w => [...G.aceitas(w, c.todas)];
-    const proximo = () => { i++; c.prog(i / total); if (i >= total) { pausa = true; setTimeout(() => c.fim(total), 600); } else { vel += 3; setTimeout(() => { pausa = false; mostra(); }, 900); } };
+    const proximo = () => { i++; c.prog(i / total); if (i >= total) { pausa = true; setTimeout(() => c.fim(total), 600); } else { setTimeout(() => { pausa = false; mostra(); }, 900); } };
     c.el.querySelector("#fm").onsubmit = e => { e.preventDefault(); if (pausa) return; const w = ts[i];
       if (aceita(w).includes(norm(inp.value))) { pausa = true; c.acerto(); fala(w.en); fb.className = "fb ok"; fb.textContent = "Isso aí!"; cai.style.boxShadow = "0 0 30px #22B573"; proximo(); }
       else { c.erro(); fb.className = "fb err"; fb.textContent = "Tente de novo"; inp.select(); } };
     mostra();
-    laco(c, dt => { if (pausa) return; y += vel * dt; const H = ar.clientHeight - cai.clientHeight - 8; cai.style.top = Math.min(y, H) + "px"; cai.style.boxShadow = "";
+    laco(c, dt => { if (pausa) return; const H = ar.clientHeight - cai.clientHeight - 8; vel = H / Math.max(16, 26 - i); y += vel * dt; cai.style.top = Math.min(y, H) + "px"; cai.style.boxShadow = "";
       if (y >= H) { pausa = true; c.erro(); fb.className = "fb err"; fb.textContent = "Era: " + ts[i].en; proximo(); } });
   }
 });

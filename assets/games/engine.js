@@ -40,7 +40,7 @@ function dados(L, ui, mix){
   const us = TRAILS[L].units, sel = mix === "banco" ? us : mix ? us.slice(0, ui + 1) : [us[ui]];
   const words = [], frases = [], gram = [], units = [];
   sel.forEach((u, k) => {
-    const ws = u.vocab.map(v => ({en:v[0], pt:v[1], img:IMG(v[2]), u:u.id, ut:u.t}));
+    const ws = u.vocab.map(v => ({en:v[0], pt:v[1], img:IMG(v[2]), u:u.id, ut:u.t, cat:u.sub}));
     const ig = u.iguais || [];
     ws.forEach(w => { w.grupo = (ig.find(g => g.includes(w.en)) || [w.en]).join("|"); });
     words.push(...ws);
@@ -220,4 +220,25 @@ addEventListener("DOMContentLoaded", async () => {
   await carregaXP();
   desenhaHub();
 });
+})();
+
+/* encaixe automático: se um jogo não couber na altura da tela, ele encolhe até caber (rede de segurança para todos os jogos) */
+(function(){
+  let agendado = false;
+  function encaixa(){
+    agendado = false;
+    const ar = document.getElementById("jarea"), corpo = ar && ar.parentElement; if (!ar || !corpo || document.getElementById("jogo").hidden) return;
+    ar.style.zoom = 1;
+    const cs = getComputedStyle(corpo), disp = corpo.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const precisa = ar.scrollHeight;
+    if (precisa > disp + 2) ar.style.zoom = Math.max(.55, Math.floor(disp / precisa * 100) / 100);
+  }
+  const pede = () => { if (!agendado) { agendado = true; requestAnimationFrame(encaixa); } };
+  document.addEventListener("DOMContentLoaded", () => {
+    const ar = document.getElementById("jarea"); if (!ar) return;
+    new MutationObserver(ms => { if (ms.some(m => !(m.target.closest && m.target.closest(".arena,.labi,.fliper")))) pede(); }).observe(ar, {childList: true, subtree: true});
+    addEventListener("resize", pede);
+    if (window.visualViewport) visualViewport.addEventListener("resize", pede);
+  });
+  G.encaixa = pede;
 })();
