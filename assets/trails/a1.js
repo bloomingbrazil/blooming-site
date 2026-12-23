@@ -725,6 +725,7 @@ TRAILS.A1 = { units: [
 },
 
 { id:"u19", t:"Shopping", sub:"Preços, números até 100 e compras",
+  parecidas:[["cheap", "expensive", "size"]],
   expl:[
     {h:"Números de 21 a 99", p:"Junte a dezena e o número com hífen: <b>twenty-one</b> 21 · <b>twenty-five</b> 25 · <b>thirty-five</b> 35 · <b>forty-nine</b> 49 · <b>fifty-two</b> 52 · <b>seventy-eight</b> 78 · <b>ninety-nine</b> 99 · <b>one hundred</b> 100"},
     {h:"Quanto custa?", p:"<b>How much is</b> para uma coisa, <b>How much are</b> para várias. O preço é em <b>dollars</b>.",
@@ -733,7 +734,7 @@ TRAILS.A1 = { units: [
     {h:"Na loja", ex:[["Can I help you?","Posso ajudar?"],["I'm looking for a jacket.","Estou procurando uma jaqueta."],["What size are you?","Qual é o seu tamanho?"],["Small, medium or large?","Pequeno, médio ou grande?"],["Medium, please.","Médio, por favor."],["Can I try it on?","Posso experimentar?"],["The fitting room is behind you.","O provador fica atrás de você."],["I'd like this dress, please.","Eu gostaria deste vestido, por favor."]]},
     {dica:"Para preço, use <b>How much</b>, nunca \"How many\". E fale o número antes de <b>dollars</b>: <b>twenty dollars</b>, mesmo escrevendo $20."}
   ],
-  vocab:[["how much","quanto custa"],["dollars","dólares"],["cheap","barato"],["expensive","caro"],["size","tamanho"],["medium","médio"],["large","grande (tamanho)"],["fitting room","provador","a1/u12_fitting"],["twenty-five","vinte e cinco"],["forty-nine","quarenta e nove"],["ninety-nine","noventa e nove"],["one hundred","cem"]],
+  vocab:[["how much","quanto custa"],["dollars","dólares"],["cheap","barato","x/a1_cheap"],["expensive","caro","x/a1_expensive"],["size","tamanho","x/a1_size"],["medium","médio"],["large","grande (tamanho)"],["fitting room","provador","a1/u12_fitting"],["twenty-five","vinte e cinco"],["forty-nine","quarenta e nove"],["ninety-nine","noventa e nove"],["one hundred","cem"]],
   frases:[
     ["How much is this T-shirt?","Quanto custa esta camiseta?"],
     ["It's twenty dollars.","Custa vinte dólares.",["It is twenty dollars.","It's 20 dollars."]],

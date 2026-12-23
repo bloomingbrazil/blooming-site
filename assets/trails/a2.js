@@ -12,7 +12,7 @@ TRAILS.A2 = { units: [
     {dica:"Errado: \"I'm knowing\" ou \"I'm wanting\". Certo: <b>I know</b>, <b>I want</b>."},
     {h:"Personalidade", ex:[["friendly","simpático"],["shy","tímido"],["funny","engraçado"],["kind","gentil"],["lazy","preguiçoso"],["hard-working","trabalhador"],["outgoing","extrovertido"],["honest","honesto"]]}
   ],
-  vocab:[["friendly","simpático"],["shy","tímido"],["funny","engraçado"],["kind","gentil"],["lazy","preguiçoso"],["hard-working","trabalhador"],["outgoing","extrovertido"],["honest","honesto"],["usually","geralmente"],["at the moment","no momento"],["these days","nestes dias"],["understand","entender"]],
+  vocab:[["friendly","simpático","x/a2_friendly"],["shy","tímido","x/a2_shy"],["funny","engraçado","x/a2_funny"],["kind","gentil"],["lazy","preguiçoso","x/a2_lazy"],["hard-working","trabalhador","x/a2_hard-working"],["outgoing","extrovertido"],["honest","honesto"],["usually","geralmente"],["at the moment","no momento"],["these days","nestes dias"],["understand","entender"]],
   frases:[
     ["She usually works from home.","Ela geralmente trabalha de casa."],
     ["Today she's working at the office.","Hoje ela está trabalhando no escritório.",["Today she is working at the office."]],
@@ -89,7 +89,7 @@ TRAILS.A2 = { units: [
     {h:"Viagem", ex:[["trip","viagem"],["flight","voo"],["hotel","hotel"],["passport","passaporte"],["suitcase","mala"],["sightseeing","passeio turístico"],["vacation","férias"]]},
     {h:"Mostrando interesse", ex:[["Really?","Sério?"],["That sounds great!","Que legal!"],["How was it?","Como foi?"],["Lucky you!","Que sorte a sua!"]]}
   ],
-  vocab:[["trip","viagem"],["flight","voo"],["passport","passaporte"],["suitcase","mala"],["sightseeing","passeio turístico"],["vacation","férias"],["happened","aconteceu"],["How long","Quanto tempo"],["Really?","Sério?"],["Lucky you!","Que sorte a sua!"],["stay","ficar / hospedar-se"],["get there","chegar lá"]],
+  vocab:[["trip","viagem","x/a2_trip"],["flight","voo","x/a2_flight"],["passport","passaporte","x/a2_passport"],["suitcase","mala","x/a2_suitcase"],["sightseeing","passeio turístico"],["vacation","férias"],["happened","aconteceu"],["How long","Quanto tempo"],["Really?","Sério?"],["Lucky you!","Que sorte a sua!"],["stay","ficar / hospedar-se"],["get there","chegar lá"]],
   frases:[
     ["Where did you go on vacation?","Aonde você foi nas férias?"],
     ["What did you do there?","O que você fez lá?"],
@@ -118,6 +118,7 @@ TRAILS.A2 = { units: [
 },
 
 { id:"u4", t:"When I Was a Child", sub:"could / couldn't e Me too",
+  parecidas:[["childhood", "grow up"]],
   expl:[
     {h:"could: habilidade no passado", p:"<b>could</b> é o passado de can. É igual para todos e vem com o verbo normal.",
      ex:[["I could swim when I was five.","Eu sabia nadar quando tinha cinco anos."],["She couldn't read at three.","Ela não sabia ler aos três anos."],["Could you ride a bike?","Você sabia andar de bicicleta?"],["Yes, I could. / No, I couldn't.","Sim, sabia. / Não, não sabia."]]},
@@ -126,7 +127,7 @@ TRAILS.A2 = { units: [
      ex:[["I love chocolate. – Me too!","Eu amo chocolate. – Eu também!"],["I grew up in a small town. – So did I.","Cresci numa cidade pequena. – Eu também."],["I can't cook. – Me neither.","Eu não sei cozinhar. – Nem eu."]]},
     {dica:"Para \"eu também não\", o inglês usa <b>Me neither</b>, nunca \"Me too not\"."}
   ],
-  vocab:[["could","sabia / conseguia"],["couldn't","não sabia / não conseguia"],["childhood","infância"],["toy","brinquedo"],["grow up","crescer"],["neighborhood","bairro"],["climb trees","subir em árvores"],["Me too","Eu também"],["Me neither","Nem eu"],["So did I","Eu também (passado)"],["when I was a child","quando eu era criança"],["favorite","favorito"]],
+  vocab:[["could","sabia / conseguia"],["couldn't","não sabia / não conseguia"],["childhood","infância","x/a2_childhood"],["toy","brinquedo","x/a2_toy"],["grow up","crescer","x/a2_grow-up"],["neighborhood","bairro","x/a2_neighborhood"],["climb trees","subir em árvores","x/a2_climb-trees"],["Me too","Eu também"],["Me neither","Nem eu"],["So did I","Eu também (passado)"],["when I was a child","quando eu era criança"],["favorite","favorito"]],
   frases:[
     ["I could swim when I was five.","Eu sabia nadar quando tinha cinco anos."],
     ["She couldn't read at three.","Ela não sabia ler aos três anos.",["She could not read at three."]],
@@ -163,7 +164,7 @@ TRAILS.A2 = { units: [
     {dica:"Duas ações longas ao mesmo tempo usam <b>while</b> com as duas no continuous: <b>While I was cooking, he was cleaning.</b>"},
     {h:"Acidentes e acontecimentos", ex:[["drop","deixar cair"],["break","quebrar (broke)"],["fall","cair (fell)"],["hurt","machucar"],["lose","perder (lost)"],["ring","tocar (rang)"]]}
   ],
-  vocab:[["was having","estava jantando / comendo"],["were watching","estavam assistindo"],["when","quando"],["while","enquanto"],["drop","deixar cair"],["broke","quebrou"],["fell","caiu"],["hurt","machucar"],["rang","tocou"],["started","começou"],["lost","perdeu"],["happen","acontecer"]],
+  vocab:[["was having","estava jantando / comendo"],["were watching","estavam assistindo"],["when","quando"],["while","enquanto"],["drop","deixar cair","x/a2_drop"],["broke","quebrou"],["fell","caiu"],["hurt","machucar","x/a2_hurt"],["rang","tocou"],["started","começou"],["lost","perdeu"],["happen","acontecer"]],
   frases:[
     ["At eight o'clock, I was having dinner.","Às oito, eu estava jantando.",["At eight, I was having dinner."]],
     ["They were watching TV.","Eles estavam assistindo TV."],
@@ -201,7 +202,7 @@ TRAILS.A2 = { units: [
     {dica:"Regras de escrita: <b>big → bigger</b> (dobra a consoante), <b>easy → easier</b> (y vira i), <b>nice → nicer</b>."},
     {h:"as … as, too e enough", ex:[["My city isn't as big as yours.","Minha cidade não é tão grande quanto a sua."],["This coffee is too hot.","Este café está quente demais."],["I'm not old enough to drive.","Não tenho idade suficiente para dirigir."]]}
   ],
-  vocab:[["bigger","maior"],["smaller","menor"],["cheaper","mais barato"],["more expensive","mais caro"],["better","melhor"],["worse","pior"],["the best","o melhor"],["the worst","o pior"],["crowded","lotado"],["as big as","tão grande quanto"],["too","demais"],["enough","suficiente"]],
+  vocab:[["bigger","maior"],["smaller","menor"],["cheaper","mais barato"],["more expensive","mais caro"],["better","melhor"],["worse","pior"],["the best","o melhor"],["the worst","o pior"],["crowded","lotado","x/a2_crowded"],["as big as","tão grande quanto"],["too","demais"],["enough","suficiente"]],
   frases:[
     ["Tokyo is bigger than Paris.","Tóquio é maior que Paris."],
     ["This book is more interesting than the movie.","Este livro é mais interessante que o filme."],
@@ -239,7 +240,7 @@ TRAILS.A2 = { units: [
      ex:[["Which color do you want, red or blue?","Qual cor você quer, vermelha ou azul?"],["What's your favorite color?","Qual é sua cor favorita?"]]},
     {h:"Dinheiro", ex:[["cash","dinheiro vivo"],["credit card","cartão de crédito"],["price","preço"],["discount","desconto"],["receipt","nota fiscal"],["pay","pagar (paid)"]]}
   ],
-  vocab:[["how many","quantos"],["how much","quanto"],["a few","alguns / poucos"],["a little","um pouco"],["a lot of","muito(s)"],["which","qual (entre opções)"],["cash","dinheiro vivo"],["credit card","cartão de crédito"],["price","preço"],["discount","desconto"],["receipt","nota fiscal"],["pay","pagar"]],
+  vocab:[["how many","quantos"],["how much","quanto"],["a few","alguns / poucos"],["a little","um pouco"],["a lot of","muito(s)"],["which","qual (entre opções)"],["cash","dinheiro vivo","x/a2_cash"],["credit card","cartão de crédito","x/a2_credit-card"],["price","preço","x/a2_price"],["discount","desconto","x/a2_discount"],["receipt","nota fiscal","x/a2_receipt"],["pay","pagar"]],
   frases:[
     ["How many apples do you need?","Quantas maçãs você precisa?"],
     ["How much money do you have?","Quanto dinheiro você tem?"],
@@ -350,7 +351,7 @@ TRAILS.A2 = { units: [
      ex:[["I'm going to visit my aunt someday.","Vou visitar minha tia algum dia."],["I'm visiting my aunt on Sunday at two.","Vou visitar minha tia domingo às duas."]]},
     {h:"Metas", ex:[["goal","meta"],["save money","economizar dinheiro"],["get fit","entrar em forma"],["learn","aprender"],["someday","algum dia"],["next year","ano que vem"]]}
   ],
-  vocab:[["goal","meta"],["save money","economizar dinheiro"],["get fit","entrar em forma"],["learn","aprender"],["change jobs","mudar de emprego"],["someday","algum dia"],["next year","ano que vem"],["clouds","nuvens"],["be careful","tenha cuidado"],["plan","plano"],["future","futuro"],["probably","provavelmente"]],
+  vocab:[["goal","meta","x/a2_goal"],["save money","economizar dinheiro"],["get fit","entrar em forma"],["learn","aprender"],["change jobs","mudar de emprego"],["someday","algum dia","x/a2_someday"],["next year","ano que vem"],["clouds","nuvens"],["be careful","tenha cuidado"],["plan","plano"],["future","futuro"],["probably","provavelmente"]],
   frases:[
     ["I'm going to learn Spanish next year.","Vou aprender espanhol ano que vem.",["I am going to learn Spanish next year."]],
     ["She's going to change jobs.","Ela vai mudar de emprego.",["She is going to change jobs."]],
@@ -389,7 +390,7 @@ TRAILS.A2 = { units: [
      ex:[["If it rains, we'll stay home.","Se chover, vamos ficar em casa."],["If you study, you'll pass the test.","Se você estudar, vai passar na prova."]]},
     {dica:"Depois de <b>if</b>, não use will: errado \"If it will rain\". Certo: <b>If it rains</b>."}
   ],
-  vocab:[["will","vai (futuro)"],["won't","não vai"],["might","talvez"],["probably","provavelmente"],["definitely","com certeza"],["promise","prometer"],["help out","dar uma força"],["answer","atender / responder"],["if","se"],["pass the test","passar na prova"],["win","ganhar"],["offer","oferecer"]],
+  vocab:[["will","vai (futuro)"],["won't","não vai"],["might","talvez"],["probably","provavelmente"],["definitely","com certeza"],["promise","prometer","x/a2_promise"],["help out","dar uma força","x/a2_help-out"],["answer","atender / responder"],["if","se"],["pass the test","passar na prova"],["win","ganhar"],["offer","oferecer"]],
   frases:[
     ["The phone is ringing. I'll answer it.","O telefone está tocando. Eu atendo.",["The phone is ringing. I will answer it."]],
     ["I'll help you with your bags.","Eu te ajudo com as malas.",["I will help you with your bags."]],
@@ -418,6 +419,7 @@ TRAILS.A2 = { units: [
 },
 
 { id:"u12", t:"You Should See a Doctor", sub:"should, have to e must",
+  parecidas:[["cough", "sore throat", "headache", "fever"]],
   expl:[
     {h:"Saúde", ex:[["headache","dor de cabeça"],["stomachache","dor de barriga"],["sore throat","dor de garganta"],["a cold","um resfriado"],["fever","febre"],["cough","tosse"],["medicine","remédio"],["rest","descansar"]]},
     {h:"should: conselho", p:"<b>should</b> + verbo (shouldn't na negativa).",
@@ -428,7 +430,7 @@ TRAILS.A2 = { units: [
      ex:[["You must wear a seat belt.","Você deve usar cinto de segurança."],["You mustn't smoke here.","É proibido fumar aqui."]]},
     {dica:"Cuidado: <b>mustn't</b> é proibido; <b>don't have to</b> é só não ser obrigatório."}
   ],
-  vocab:[["headache","dor de cabeça"],["sore throat","dor de garganta"],["a cold","um resfriado"],["fever","febre"],["cough","tosse"],["medicine","remédio"],["rest","descansar"],["should","deveria"],["have to","ter que"],["don't have to","não precisar"],["must","dever (obrigação)"],["mustn't","não pode (proibido)"]],
+  vocab:[["headache","dor de cabeça","x/a2_headache"],["sore throat","dor de garganta","x/a2_sore-throat"],["a cold","um resfriado"],["fever","febre","x/a2_fever"],["cough","tosse","x/a2_cough"],["medicine","remédio","x/a2_medicine"],["rest","descansar","x/a2_rest"],["should","deveria"],["have to","ter que"],["don't have to","não precisar"],["must","dever (obrigação)"],["mustn't","não pode (proibido)"]],
   frases:[
     ["You should see a doctor.","Você deveria ir ao médico."],
     ["You shouldn't eat so much sugar.","Você não deveria comer tanto açúcar.",["You should not eat so much sugar."]],
@@ -466,7 +468,7 @@ TRAILS.A2 = { units: [
      ex:[["He has been to Paris.","Ele já foi a Paris (e voltou)."],["He has gone to Paris.","Ele foi para Paris (e está lá)."]]},
     {dica:"Com data ou tempo terminado (yesterday, in 2020), use o past simple: <b>I went to Japan in 2020.</b>"}
   ],
-  vocab:[["have been","já fui / estive"],["eaten","comido"],["seen","visto"],["tried","experimentado"],["written","escrito"],["ever","alguma vez"],["never","nunca"],["experience","experiência"],["gone","ido (e está lá)"],["met","conhecido"],["done","feito"],["bucket list","lista de desejos"]],
+  vocab:[["have been","já fui / estive"],["eaten","comido"],["seen","visto"],["tried","experimentado"],["written","escrito"],["ever","alguma vez"],["never","nunca"],["experience","experiência"],["gone","ido (e está lá)"],["met","conhecido"],["done","feito"],["bucket list","lista de desejos","x/a2_bucket-list"]],
   frases:[
     ["I have been to Japan.","Eu já fui ao Japão.",["I've been to Japan."]],
     ["She has eaten sushi.","Ela já comeu sushi.",["She's eaten sushi."]],
@@ -502,7 +504,7 @@ TRAILS.A2 = { units: [
     {h:"Tarefas de casa", ex:[["do the dishes","lavar a louça"],["do the laundry","lavar a roupa"],["make the bed","arrumar a cama"],["take out the trash","tirar o lixo"],["vacuum","aspirar"],["clean the bathroom","limpar o banheiro"]]},
     {h:"do ou make?", p:"<b>do</b> para tarefas e trabalho: do homework, do the dishes, do the laundry. <b>make</b> para criar ou produzir: make dinner, make a cake, make the bed, make a mistake."}
   ],
-  vocab:[["just","acabou de"],["already","já"],["yet","ainda / já (neg. e perg.)"],["do the dishes","lavar a louça"],["do the laundry","lavar a roupa"],["make the bed","arrumar a cama"],["take out the trash","tirar o lixo"],["vacuum","aspirar"],["make a mistake","cometer um erro"],["finished","terminado"],["chores","tarefas de casa"],["to-do list","lista de tarefas"]],
+  vocab:[["just","acabou de"],["already","já"],["yet","ainda / já (neg. e perg.)"],["do the dishes","lavar a louça","x/a2_do-the-dishes"],["do the laundry","lavar a roupa","x/a2_do-the-laundry"],["make the bed","arrumar a cama","x/a2_make-the-bed"],["take out the trash","tirar o lixo","x/a2_take-out-the-trash"],["vacuum","aspirar","x/a2_vacuum"],["make a mistake","cometer um erro"],["finished","terminado"],["chores","tarefas de casa"],["to-do list","lista de tarefas","x/a2_to-do-list"]],
   frases:[
     ["I've just finished my homework.","Acabei de terminar minha lição.",["I have just finished my homework."]],
     ["She has already cleaned the kitchen.","Ela já limpou a cozinha.",["She's already cleaned the kitchen."]],
@@ -540,7 +542,7 @@ TRAILS.A2 = { units: [
      ex:[["I'm good at solving problems.","Sou bom em resolver problemas."],["I'm interested in learning more.","Tenho interesse em aprender mais."],["Thank you for calling.","Obrigado por ligar."]]},
     {h:"Entrevista", ex:[["apply for","candidatar-se a"],["job interview","entrevista de emprego"],["résumé","currículo"],["salary","salário"],["experience","experiência"],["hire","contratar"]]}
   ],
-  vocab:[["enjoy","gostar de / curtir"],["finish","terminar"],["mind","importar-se"],["decide","decidir"],["hope","esperar (ter esperança)"],["apply for","candidatar-se a"],["job interview","entrevista de emprego"],["résumé","currículo"],["salary","salário"],["hire","contratar"],["good at","bom em"],["interested in","interessado em"]],
+  vocab:[["enjoy","gostar de / curtir"],["finish","terminar"],["mind","importar-se"],["decide","decidir"],["hope","esperar (ter esperança)"],["apply for","candidatar-se a"],["job interview","entrevista de emprego","x/a2_job-interview"],["résumé","currículo"],["salary","salário"],["hire","contratar"],["good at","bom em"],["interested in","interessado em"]],
   frases:[
     ["I enjoy working with people.","Eu gosto de trabalhar com pessoas."],
     ["She finished writing the report.","Ela terminou de escrever o relatório."],

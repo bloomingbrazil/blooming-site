@@ -10,7 +10,7 @@ TRAILS.B2 = { units: [
     {dica:"<b>see</b> = understand / perceive, but <b>I'm seeing someone</b> = I'm dating someone."},
     {h:"Personality", ex:[["outgoing","extrovertido"],["easygoing","tranquilo"],["stubborn","teimoso"],["self-confident","autoconfiante"],["down-to-earth","pé no chão"],["open-minded","de mente aberta"]]}
   ],
-  vocab:[["outgoing","extrovertido"],["easygoing","tranquilo"],["stubborn","teimoso"],["self-confident","autoconfiante"],["down-to-earth","pé no chão"],["open-minded","de mente aberta"],["talented","talentoso"],["skill","habilidade"],["be thinking about","estar pensando em"],["taste","ter gosto / provar"],["see someone","sair com alguém"],["lately","ultimamente"]],
+  vocab:[["outgoing","extrovertido"],["easygoing","tranquilo","x/b2_easygoing"],["stubborn","teimoso"],["self-confident","autoconfiante"],["down-to-earth","pé no chão"],["open-minded","de mente aberta"],["talented","talentoso"],["skill","habilidade"],["be thinking about","estar pensando em"],["taste","ter gosto / provar","x/b2_taste"],["see someone","sair com alguém"],["lately","ultimamente"]],
   frases:[
     ["I'm working on a new project.","Estou trabalhando num projeto novo.",["I am working on a new project."]],
     ["I've worked here since 2019.","Trabalho aqui desde 2019.",["I have worked here since 2019."]],
@@ -46,7 +46,7 @@ TRAILS.B2 = { units: [
     {dica:"<b>forget / remember + -ing</b> = past memory. <b>forget / remember + to</b> = something you need to do."},
     {h:"Challenges", ex:[["challenge","desafio"],["setback","contratempo"],["give it a go","tentar"],["step out of your comfort zone","sair da zona de conforto"],["struggle","ter dificuldade"]]}
   ],
-  vocab:[["worth","vale a pena"],["It's no use","Não adianta"],["It takes time","Leva tempo"],["challenge","desafio"],["setback","contratempo"],["give it a go","tentar"],["comfort zone","zona de conforto"],["struggle","ter dificuldade"],["regret","arrepender-se"],["goal","meta"],["give up","desistir"],["keep going","continuar"]],
+  vocab:[["worth","vale a pena"],["It's no use","Não adianta"],["It takes time","Leva tempo"],["challenge","desafio"],["setback","contratempo"],["give it a go","tentar"],["comfort zone","zona de conforto"],["struggle","ter dificuldade"],["regret","arrepender-se"],["goal","meta","x/b2_goal"],["give up","desistir"],["keep going","continuar"]],
   frases:[
     ["It's worth trying.","Vale a pena tentar.",["It is worth trying."]],
     ["It's no use complaining.","Não adianta reclamar.",["It is no use complaining."]],
@@ -83,7 +83,7 @@ TRAILS.B2 = { units: [
     {dica:"Wrong: \"I'm used to wake up\". After <b>be / get used to</b>, use <b>-ing</b>: <b>I'm used to waking up</b>."},
     {h:"Family", ex:[["ancestor","antepassado"],["relative","parente"],["siblings","irmãos"],["bring up","criar (filhos)"],["take after","puxar a (parecer com)"],["bond","laço / vínculo"]]}
   ],
-  vocab:[["had been waiting","estava esperando (havia)"],["be used to","estar acostumado a"],["get used to","acostumar-se a"],["ancestor","antepassado"],["relative","parente"],["siblings","irmãos"],["bring up","criar"],["take after","puxar a"],["bond","laço"],["generation","geração"],["fall out with","brigar com"],["look after","cuidar de"]],
+  vocab:[["had been waiting","estava esperando (havia)"],["be used to","estar acostumado a"],["get used to","acostumar-se a"],["ancestor","antepassado"],["relative","parente"],["siblings","irmãos"],["bring up","criar"],["take after","puxar a"],["bond","laço"],["generation","geração"],["fall out with","brigar com"],["look after","cuidar de","x/b2_look-after"]],
   frases:[
     ["She had been waiting for an hour when he arrived.","Ela estava esperando havia uma hora quando ele chegou."],
     ["They were tired because they had been driving all day.","Eles estavam cansados porque tinham dirigido o dia todo."],
@@ -156,7 +156,7 @@ TRAILS.B2 = { units: [
     {dica:"Past: <b>He is thought to have left</b> (Acredita-se que ele tenha ido embora)."},
     {h:"Education", ex:[["enroll in","matricular-se em"],["drop out","abandonar (curso)"],["scholarship","bolsa de estudos"],["degree","diploma"],["tuition","mensalidade"],["graduate","formar-se"]]}
   ],
-  vocab:[["is being","está sendo"],["has been","foi (perfect)"],["will be","será"],["It is said","Dizem que"],["believed","acreditado"],["enroll in","matricular-se em"],["drop out","abandonar"],["scholarship","bolsa de estudos"],["tuition","mensalidade"],["graduate","formar-se"],["deadline","prazo"],["submit","entregar"]],
+  vocab:[["is being","está sendo"],["has been","foi (perfect)"],["will be","será"],["It is said","Dizem que"],["believed","acreditado"],["enroll in","matricular-se em"],["drop out","abandonar"],["scholarship","bolsa de estudos"],["tuition","mensalidade"],["graduate","formar-se","x/b2_graduate"],["deadline","prazo"],["submit","entregar"]],
   frases:[
     ["The results are being analyzed.","Os resultados estão sendo analisados."],
     ["The course has been canceled.","O curso foi cancelado.",["The course has been cancelled."]],
@@ -193,7 +193,7 @@ TRAILS.B2 = { units: [
     {h:"What if, suppose, in case", ex:[["What if it rains?","E se chover?"],["Suppose you lost your job. What would you do?","Suponha que você perdesse o emprego. O que faria?"],["Take an umbrella in case it rains.","Leve um guarda-chuva caso chova."]]},
     {dica:"<b>in case</b> = as a precaution. It's different from <b>if</b>: <b>Take an umbrella in case it rains</b> (take it now, just in case)."}
   ],
-  vocab:[["would have","teria"],["had studied","tivesse estudado"],["What if…?","E se…?"],["suppose","suponha"],["in case","caso / por precaução"],["miss the train","perder o trem"],["crash","bater (carro)"],["turning point","momento decisivo"],["luckily","felizmente"],["otherwise","senão"],["outcome","resultado"],["take a risk","arriscar"]],
+  vocab:[["would have","teria"],["had studied","tivesse estudado"],["What if…?","E se…?"],["suppose","suponha"],["in case","caso / por precaução"],["miss the train","perder o trem"],["crash","bater (carro)","x/b2_crash"],["turning point","momento decisivo"],["luckily","felizmente"],["otherwise","senão"],["outcome","resultado"],["take a risk","arriscar"]],
   frases:[
     ["If I had studied, I would have passed.","Se eu tivesse estudado, teria passado.",["If I'd studied, I would have passed."]],
     ["If we hadn't missed the train, we wouldn't have been late.","Se não tivéssemos perdido o trem, não teríamos chegado atrasados.",["If we had not missed the train, we would not have been late."]],

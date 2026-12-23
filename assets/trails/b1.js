@@ -46,7 +46,7 @@ TRAILS.B1 = { units: [
     {dica:"Wrong: \"turn off it\". Right: <b>turn it off</b>, <b>pick her up</b>."},
     {h:"make, do, have, take", ex:[["make breakfast / make a decision","fazer o café / tomar uma decisão"],["do homework / do exercise","fazer lição / fazer exercício"],["have a shower / have lunch","tomar banho / almoçar"],["take a break / take the bus","fazer uma pausa / pegar o ônibus"]]}
   ],
-  vocab:[["work out","malhar"],["go out","sair"],["pick up","buscar"],["drop off","deixar"],["put on","vestir"],["turn off","desligar"],["run out of","ficar sem"],["make a decision","tomar uma decisão"],["take a break","fazer uma pausa"],["have a shower","tomar banho"],["do exercise","fazer exercício"],["stay up late","ficar acordado até tarde"]],
+  vocab:[["work out","malhar"],["go out","sair","x/b1_go-out"],["pick up","buscar","x/b1_pick-up"],["drop off","deixar","x/b1_drop-off"],["put on","vestir"],["turn off","desligar"],["run out of","ficar sem"],["make a decision","tomar uma decisão"],["take a break","fazer uma pausa"],["have a shower","tomar banho"],["do exercise","fazer exercício"],["stay up late","ficar acordado até tarde"]],
   frases:[
     ["I work out three times a week.","Eu malho três vezes por semana."],
     ["Can you pick me up at six?","Você pode me buscar às seis?"],
@@ -83,7 +83,7 @@ TRAILS.B1 = { units: [
      ex:[["I've just arrived.","Acabei de chegar."],["She's already left.","Ela já saiu."],["Have you finished yet?","Você já terminou?"],["We still haven't decided.","Ainda não decidimos."]]},
     {h:"Experiences and travel", ex:[["achievement","conquista"],["once in a lifetime","única na vida"],["abroad","no exterior"],["homesick","com saudade de casa"],["itinerary","roteiro"]]}
   ],
-  vocab:[["achievement","conquista"],["abroad","no exterior"],["homesick","com saudade de casa"],["itinerary","roteiro"],["once in a lifetime","única na vida"],["twice","duas vezes"],["still","ainda"],["just","acabou de"],["already","já"],["yet","ainda / já"],["How long","Há quanto tempo"],["bucket list","lista de desejos"]],
+  vocab:[["achievement","conquista"],["abroad","no exterior","x/b1_abroad"],["homesick","com saudade de casa"],["itinerary","roteiro"],["once in a lifetime","única na vida"],["twice","duas vezes"],["still","ainda"],["just","acabou de"],["already","já"],["yet","ainda / já"],["How long","Há quanto tempo"],["bucket list","lista de desejos","x/b1_bucket-list"]],
   frases:[
     ["I went to Peru in 2019.","Fui ao Peru em 2019."],
     ["I've been to Peru twice.","Já fui ao Peru duas vezes.",["I have been to Peru twice."]],
@@ -120,7 +120,7 @@ TRAILS.B1 = { units: [
     {dica:"State verbs (know, like, want, believe) don't go in the continuous: <b>I've known her for years</b>, not \"I've been knowing\"."},
     {h:"Home and hobbies", ex:[["renovate","reformar"],["paint","pintar"],["fix","consertar"],["take up","começar (um hobby)"],["give up","desistir / largar"],["get into","começar a curtir"]]}
   ],
-  vocab:[["renovate","reformar"],["paint","pintar"],["fix","consertar"],["take up","começar (hobby)"],["give up","desistir"],["get into","começar a curtir"],["all day","o dia todo"],["lately","ultimamente"],["recently","recentemente"],["tired","cansado"],["DIY","faça você mesmo"],["hobby","passatempo"]],
+  vocab:[["renovate","reformar"],["paint","pintar"],["fix","consertar","x/b1_fix"],["take up","começar (hobby)","x/b1_take-up"],["give up","desistir"],["get into","começar a curtir"],["all day","o dia todo"],["lately","ultimamente"],["recently","recentemente"],["tired","cansado","x/b1_tired"],["DIY","faça você mesmo"],["hobby","passatempo"]],
   frases:[
     ["I've been studying for three hours.","Estou estudando há três horas.",["I have been studying for three hours."]],
     ["It's been raining all day.","Está chovendo o dia todo.",["It has been raining all day."]],
@@ -158,7 +158,7 @@ TRAILS.B1 = { units: [
      ex:[["I was so tired.","Eu estava tão cansado."],["It was such a long day.","Foi um dia tão longo."],["They're such nice people.","Eles são pessoas tão legais."]]},
     {h:"Feelings", ex:[["embarrassed","envergonhado"],["relieved","aliviado"],["anxious","ansioso"],["grateful","grato"],["annoyed","irritado"],["confused","confuso"]]}
   ],
-  vocab:[["bored","entediado"],["boring","chato"],["excited","animado"],["exciting","emocionante"],["embarrassed","envergonhado"],["relieved","aliviado"],["anxious","ansioso"],["grateful","grato"],["annoyed","irritado"],["exhausted","exausto"],["furious","furioso"],["such","tão (com substantivo)"]],
+  vocab:[["bored","entediado"],["boring","chato"],["excited","animado","x/b1_excited"],["exciting","emocionante"],["embarrassed","envergonhado"],["relieved","aliviado"],["anxious","ansioso"],["grateful","grato"],["annoyed","irritado"],["exhausted","exausto"],["furious","furioso"],["such","tão (com substantivo)"]],
   frases:[
     ["I'm bored.","Estou entediado.",["I am bored."]],
     ["The movie is boring.","O filme é chato."],
@@ -187,6 +187,7 @@ TRAILS.B1 = { units: [
 },
 
 { id:"u6", t:"Back in the Day", sub:"used to, would and past simple",
+  parecidas:[["childhood", "grow up"]],
   expl:[
     {h:"used to", p:"Past habits and states that are not true now. Works with action and state verbs.",
      ex:[["I used to live in a small town.","Eu morava numa cidade pequena."],["She used to have long hair.","Ela tinha cabelo comprido."],["Did you use to walk to school?","Você ia a pé para a escola?"]]},
@@ -196,7 +197,7 @@ TRAILS.B1 = { units: [
     {h:"Past simple", p:"For a single action or a specific time: <b>I moved to London in 2015.</b> (Mudei para Londres em 2015.)"},
     {h:"Prefixes and suffixes", ex:[["un- / dis- / im-","unhappy / dislike / impossible"],["-ful / -less","careful / careless"],["-ness / -ment","happiness / enjoyment"],["upbringing","criação"],["nostalgic","nostálgico"]]}
   ],
-  vocab:[["used to","costumava"],["would","costumava (ações)"],["upbringing","criação"],["nostalgic","nostálgico"],["grow up","crescer"],["back in the day","antigamente"],["childhood","infância"],["degree","diploma"],["only child","filho único"],["careful","cuidadoso"],["careless","descuidado"],["unhappy","infeliz"]],
+  vocab:[["used to","costumava"],["would","costumava (ações)"],["upbringing","criação"],["nostalgic","nostálgico"],["grow up","crescer","x/b1_grow-up"],["back in the day","antigamente"],["childhood","infância","x/b1_childhood"],["degree","diploma"],["only child","filho único"],["careful","cuidadoso"],["careless","descuidado"],["unhappy","infeliz"]],
   frases:[
     ["I used to live in a small town.","Eu morava numa cidade pequena."],
     ["She used to have long hair.","Ela tinha cabelo comprido."],
@@ -270,7 +271,7 @@ TRAILS.B1 = { units: [
      ex:[["I use this app to learn English.","Uso este app para aprender inglês."],["This cable is for charging.","Este cabo é para carregar."],["I saved the file so that I wouldn't lose it.","Salvei o arquivo para não perdê-lo."]]},
     {h:"Tech", ex:[["device","aparelho"],["charger","carregador"],["battery","bateria"],["download","baixar"],["update","atualizar"],["password","senha"]]}
   ],
-  vocab:[["device","aparelho"],["charger","carregador"],["battery","bateria"],["download","baixar"],["update","atualizar"],["password","senha"],["screen","tela"],["afford","ter dinheiro para"],["manage to","conseguir"],["can't stand","não suportar"],["so that","para que"],["wireless","sem fio"]],
+  vocab:[["device","aparelho"],["charger","carregador","x/b1_charger"],["battery","bateria"],["download","baixar"],["update","atualizar"],["password","senha"],["screen","tela"],["afford","ter dinheiro para","x/b1_afford"],["manage to","conseguir"],["can't stand","não suportar"],["so that","para que"],["wireless","sem fio"]],
   frases:[
     ["Scrolling all night is bad for you.","Ficar rolando a tela a noite toda faz mal."],
     ["I can't stand waiting.","Não suporto esperar.",["I cannot stand waiting."]],
@@ -306,7 +307,7 @@ TRAILS.B1 = { units: [
     {dica:"Wrong: \"when I will get home\". Right: <b>when I get home</b>."},
     {h:"Healthy living", ex:[["healthy","saudável"],["take care of yourself","cuidar de si"],["get enough sleep","dormir o suficiente"],["cut down on","diminuir"],["stress","estresse"]]}
   ],
-  vocab:[["as soon as","assim que"],["until","até"],["before","antes"],["after","depois"],["timetable","horário"],["arrangement","combinado"],["healthy","saudável"],["cut down on","diminuir"],["get enough sleep","dormir o suficiente"],["stress","estresse"],["take care of","cuidar de"],["leave","sair / partir"]],
+  vocab:[["as soon as","assim que"],["until","até"],["before","antes"],["after","depois"],["timetable","horário"],["arrangement","combinado"],["healthy","saudável"],["cut down on","diminuir"],["get enough sleep","dormir o suficiente"],["stress","estresse"],["take care of","cuidar de"],["leave","sair / partir","x/b1_leave"]],
   frases:[
     ["I'll call you when I get home.","Te ligo quando chegar em casa.",["I will call you when I get home."]],
     ["As soon as I finish, I'll help you.","Assim que eu terminar, te ajudo.",["As soon as I finish, I will help you."]],
@@ -343,7 +344,7 @@ TRAILS.B1 = { units: [
     {h:"Polite requests", ex:[["Could you open the window?","Você poderia abrir a janela?"],["Would you mind helping me?","Você se importaria de me ajudar?"],["May I come in?","Posso entrar?"]]},
     {h:"Health", ex:[["symptom","sintoma"],["sore","dolorido"],["dizzy","tonto"],["allergic","alérgico"],["prescription","receita médica"]]}
   ],
-  vocab:[["might","pode ser que"],["may","talvez / posso (formal)"],["must be","deve ser"],["can't be","não pode ser"],["Would you mind…?","Você se importaria…?"],["symptom","sintoma"],["dizzy","tonto"],["allergic","alérgico"],["prescription","receita médica"],["sore","dolorido"],["probably","provavelmente"],["polite","educado"]],
+  vocab:[["might","pode ser que"],["may","talvez / posso (formal)"],["must be","deve ser"],["can't be","não pode ser"],["Would you mind…?","Você se importaria…?"],["symptom","sintoma"],["dizzy","tonto","x/b1_dizzy"],["allergic","alérgico"],["prescription","receita médica","x/b1_prescription"],["sore","dolorido"],["probably","provavelmente"],["polite","educado"]],
   frases:[
     ["It might rain later.","Pode ser que chova mais tarde."],
     ["She may be at the gym.","Ela talvez esteja na academia."],
@@ -418,7 +419,7 @@ TRAILS.B1 = { units: [
     {dica:"In the second conditional, use <b>were</b> for all persons: <b>If I were</b>, <b>if she were</b>."},
     {h:"Money and business", ex:[["make money","ganhar dinheiro"],["save up","juntar dinheiro"],["budget","orçamento"],["afford","ter condições de pagar"],["loan","empréstimo"],["invest","investir"]]}
   ],
-  vocab:[["unless","a menos que"],["would","(futuro do pretérito)"],["If I were you","Se eu fosse você"],["win the lottery","ganhar na loteria"],["make money","ganhar dinheiro"],["save up","juntar dinheiro"],["budget","orçamento"],["afford","ter condições de pagar"],["loan","empréstimo"],["invest","investir"],["business","negócio"],["profit","lucro"]],
+  vocab:[["unless","a menos que"],["would","(futuro do pretérito)"],["If I were you","Se eu fosse você"],["win the lottery","ganhar na loteria"],["make money","ganhar dinheiro"],["save up","juntar dinheiro","x/b1_save-up"],["budget","orçamento"],["afford","ter condições de pagar","x/b1_afford"],["loan","empréstimo"],["invest","investir"],["business","negócio"],["profit","lucro"]],
   frases:[
     ["If I get the job, I'll move to Lisbon.","Se eu conseguir a vaga, vou me mudar para Lisboa.",["If I get the job, I will move to Lisbon."]],
     ["I won't go unless you come with me.","Não vou a menos que você venha comigo.",["I will not go unless you come with me."]],
@@ -455,7 +456,7 @@ TRAILS.B1 = { units: [
     {dica:"You can omit who/which/that when it's the object: <b>The book (that) I read</b>. Not when it's the subject: <b>The man who called</b>."},
     {h:"Personal qualities", ex:[["inspiring","inspirador"],["generous","generoso"],["determined","determinado"],["reliable","confiável"],["brave","corajoso"],["patient","paciente"]]}
   ],
-  vocab:[["who","que (pessoas)"],["which","que (coisas)"],["where","onde"],["whose","cujo"],["inspiring","inspirador"],["generous","generoso"],["determined","determinado"],["reliable","confiável"],["brave","corajoso"],["patient","paciente"],["role model","modelo, exemplo"],["look up to","admirar"]],
+  vocab:[["who","que (pessoas)"],["which","que (coisas)"],["where","onde"],["whose","cujo"],["inspiring","inspirador"],["generous","generoso","x/b1_generous"],["determined","determinado"],["reliable","confiável"],["brave","corajoso"],["patient","paciente"],["role model","modelo, exemplo"],["look up to","admirar"]],
   frases:[
     ["She's the teacher who inspired me.","Ela é a professora que me inspirou.",["She is the teacher who inspired me.","She's the teacher that inspired me."]],
     ["This is the book which changed my life.","Este é o livro que mudou minha vida.",["This is the book that changed my life."]],
@@ -492,7 +493,7 @@ TRAILS.B1 = { units: [
     {h:"Time expressions", ex:[["once upon a time","era uma vez"],["suddenly","de repente"],["meanwhile","enquanto isso"],["in the end","no fim"],["by the time","quando / até o momento em que"]]},
     {h:"Storytelling", ex:[["plot","enredo"],["main character","personagem principal"],["ending","final"],["twist","reviravolta"]]}
   ],
-  vocab:[["had started","tinha começado"],["had lost","tinha perdido"],["once upon a time","era uma vez"],["suddenly","de repente"],["meanwhile","enquanto isso"],["in the end","no fim"],["by the time","quando / até"],["plot","enredo"],["main character","personagem principal"],["ending","final"],["twist","reviravolta"],["knock","bater (na porta)"]],
+  vocab:[["had started","tinha começado"],["had lost","tinha perdido"],["once upon a time","era uma vez"],["suddenly","de repente"],["meanwhile","enquanto isso"],["in the end","no fim"],["by the time","quando / até"],["plot","enredo","x/b1_plot"],["main character","personagem principal","x/b1_main-character"],["ending","final","x/b1_ending"],["twist","reviravolta"],["knock","bater (na porta)"]],
   frases:[
     ["When I arrived, the movie had already started.","Quando cheguei, o filme já tinha começado."],
     ["She was sad because she had lost her keys.","Ela estava triste porque tinha perdido as chaves."],
@@ -529,7 +530,7 @@ TRAILS.B1 = { units: [
     {h:"Reporting verbs", ex:[["explain","explicar"],["promise","prometer"],["admit","admitir"],["deny","negar"],["warn","alertar"]]},
     {h:"News and media", ex:[["headline","manchete"],["article","artigo"],["go viral","viralizar"],["witness","testemunha"],["suspect","suspeito"]]}
   ],
-  vocab:[["said","disse"],["told","contou / disse a"],["explain","explicar"],["promise","prometer"],["admit","admitir"],["deny","negar"],["warn","alertar"],["headline","manchete"],["article","artigo"],["go viral","viralizar"],["witness","testemunha"],["suspect","suspeito"]],
+  vocab:[["said","disse"],["told","contou / disse a"],["explain","explicar"],["promise","prometer","x/b1_promise"],["admit","admitir"],["deny","negar"],["warn","alertar"],["headline","manchete"],["article","artigo"],["go viral","viralizar"],["witness","testemunha"],["suspect","suspeito"]],
   frases:[
     ["She said she was tired.","Ela disse que estava cansada.",["She said that she was tired."]],
     ["He said he would call me.","Ele disse que me ligaria.",["He said that he would call me."]],

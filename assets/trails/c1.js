@@ -267,7 +267,7 @@ TRAILS.C1 = { units: [
     {h:"Money", ex:[["afford","ter condições"],["budget","orçamento"],["debt","dívida"],["savings","economias"],["bankruptcy","falência"],["income","renda"],["invest","investir"]]},
     {dica:"<b>be about to</b> + verb = in a moment. <b>be due to</b> + verb = scheduled."}
   ],
-  vocab:[["be to","deve (oficial)"],["be about to","estar prestes a"],["on the verge of","à beira de"],["be due to","estar previsto para"],["debt","dívida"],["savings","economias"],["bankruptcy","falência"],["income","renda"],["budget","orçamento"],["afford","ter condições"],["invest","investir"],["make ends meet","fechar as contas"]],
+  vocab:[["be to","deve (oficial)"],["be about to","estar prestes a"],["on the verge of","à beira de"],["be due to","estar previsto para"],["debt","dívida"],["savings","economias"],["bankruptcy","falência"],["income","renda"],["budget","orçamento"],["afford","ter condições","x/c1_afford"],["invest","investir"],["make ends meet","fechar as contas"]],
   frases:[
     ["The minister is to visit Japan next week.","O ministro deve visitar o Japão semana que vem."],
     ["You are not to leave the building.","Você não deve sair do prédio."],
