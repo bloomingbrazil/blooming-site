@@ -51,11 +51,38 @@ function dados(L, ui, mix){
   // sem palavras repetidas (mesmo en)
   if (mix === "banco" && window.BANCO && BANCO[L]) BANCO[L].trim().split("\n").forEach(l => { const [en, pt] = l.split("|"); words.push({en, pt, img:null, u:"banco", ut:"Banco", grupo:en}); });
   const vistos = new Set(), w2 = words.filter(w => !vistos.has(norm(w.en)) && vistos.add(norm(w.en)));
+  agrupa(w2);
   return {words:w2, frases, gram, units, L, ui, mix};
 }
 
+/* palavras com o mesmo sentido em português ficam no mesmo grupo: nunca aparecem como distratoras
+   umas das outras e todas são aceitas como resposta */
+const sentidos = pt => String(pt).toLowerCase().replace(/\([^)]*\)/g, "").split(/[,;/]| ou /).map(x => norm(x)).filter(Boolean);
+function agrupa(ws){
+  const pai = {}, acha = x => pai[x] === x ? x : (pai[x] = acha(pai[x])), une = (a, b) => { pai[acha(a)] = acha(b); };
+  ws.forEach(w => { pai[w.grupo] = pai[w.grupo] || w.grupo; });
+  const porSentido = {};
+  ws.forEach(w => sentidos(w.pt).forEach(t => { if (porSentido[t]) une(w.grupo, porSentido[t]); else porSentido[t] = w.grupo; }));
+  ws.forEach(w => { w.grupo = acha(w.grupo); });
+}
+/* equivalentes extras aceitos quando o aluno DIGITA a resposta */
+const EXTRA = {"bem":["well","fine","good","ok","okay","alright","all right"], "bom":["good","nice","great","fine"], "oi":["hi","hello","hey"], "ola":["hi","hello","hey"],
+  "tchau":["bye","goodbye","see you"], "obrigado":["thanks","thank you"], "obrigada":["thanks","thank you"], "grande":["big","large","huge"], "pequeno":["small","little","tiny"],
+  "bonito":["beautiful","pretty","handsome","nice","lovely"], "feliz":["happy","glad"], "triste":["sad","unhappy"], "rapido":["fast","quick"], "dificil":["difficult","hard"],
+  "carro":["car"], "filme":["movie","film"], "loja":["shop","store"], "lixo":["trash","garbage","rubbish"], "ferias":["vacation","holiday","holidays"], "outono":["fall","autumn"],
+  "calca":["pants","trousers"], "apartamento":["apartment","flat"], "celular":["phone","cell phone","mobile phone","cellphone"], "escada":["stairs","ladder"],
+  "comecar":["start","begin"], "terminar":["finish","end"], "falar":["speak","talk","say"], "olhar":["look","look at","watch"], "ver":["see","watch","look"],
+  "gostar":["like","enjoy"], "amigo":["friend","buddy","pal"], "crianca":["child","kid"], "criancas":["children","kids"], "doente":["sick","ill"], "cansado":["tired"],
+  "lindo":["beautiful","gorgeous","lovely"], "esperto":["smart","clever","intelligent"], "inteligente":["smart","intelligent","clever"], "caro":["expensive"], "barato":["cheap"]};
+function aceitasF(w, pool){
+  const out = new Set([norm(w.en)]);
+  (pool || []).forEach(x => { if (x.grupo === w.grupo) out.add(norm(x.en)); });
+  sentidos(w.pt).forEach(t => (EXTRA[t] || []).forEach(e => out.add(norm(e))));
+  return out;
+}
+
 /* ---------- registro ---------- */
-const G = window.G = {jogos:[], add(j){ this.jogos.push(j); }, util:{shuf, esc, norm, fala, bip, IMG}, me:() => ME, adm:() => ADM, dados:() => dados(PREF.L, PREF.u, PREF.mix)};
+const G = window.G = {aceitas: aceitasF, jogos:[], add(j){ this.jogos.push(j); }, util:{shuf, esc, norm, fala, bip, IMG}, me:() => ME, adm:() => ADM, dados:() => dados(PREF.L, PREF.u, PREF.mix)};
 let ADM = false;
 let ME = null, XP = 0, REC = {};
 

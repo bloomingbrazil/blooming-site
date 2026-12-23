@@ -208,7 +208,7 @@ G.add({id:"gravity", pack:"arcade", nome:"Gravity", desc:"Digite a palavra antes
       <form class="digita" id="fm"><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Digite em inglês"><button class="btn-g">OK</button></form><div class="fb" id="fb"></div>`;
     const ar = c.el.querySelector("#ar"), cai = c.el.querySelector("#cai"), inp = c.el.querySelector("#in"), fb = c.el.querySelector("#fb");
     const mostra = () => { const w = ts[i]; cai.innerHTML = esc(w.pt); y = 0; inp.value = ""; inp.focus(); };
-    const aceita = w => [w.en, ...c.words.filter(x => x.grupo === w.grupo).map(x => x.en)].map(norm);
+    const aceita = w => [...G.aceitas(w, c.todas)];
     const proximo = () => { i++; c.prog(i / total); if (i >= total) { pausa = true; setTimeout(() => c.fim(total), 600); } else { vel += 3; setTimeout(() => { pausa = false; mostra(); }, 900); } };
     c.el.querySelector("#fm").onsubmit = e => { e.preventDefault(); if (pausa) return; const w = ts[i];
       if (aceita(w).includes(norm(inp.value))) { pausa = true; c.acerto(); fala(w.en); fb.className = "fb ok"; fb.textContent = "Isso aí!"; cai.style.boxShadow = "0 0 30px #22B573"; proximo(); }
