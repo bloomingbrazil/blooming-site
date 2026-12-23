@@ -226,3 +226,15 @@ body.gbg{background:radial-gradient(circle at 10% 6%,rgba(255,255,255,.95) 0,rgb
 .entrar{display:flex;flex-direction:column;gap:12px;max-width:380px;margin:0 auto;width:100%}
 .entrar input{border:2px solid var(--line);border-radius:16px;padding:14px;font:800 30px Poppins,sans-serif;text-align:center;letter-spacing:.2em}
 .faseb{align-self:center;background:var(--gs);color:var(--g2);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:4px 14px;box-shadow:0 0 12px rgba(122,69,218,.25)}
+/* Press the Button: painel de fliperama */
+.fliper{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,3vw,22px);padding:clamp(16px,4vw,30px);border-radius:28px;background:linear-gradient(180deg,#2b1b5e,#160d33);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -8px 0 rgba(0,0,0,.35),0 14px 30px -14px rgba(22,13,51,.8);background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(180deg,#2b1b5e,#160d33);background-size:14px 14px,auto}
+.bt{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 60%,#0b0718 55%,#3a2c66 56%,#1a1236 70%);display:grid;place-items:center;box-shadow:inset 0 3px 6px rgba(0,0,0,.6)}
+.bt .cap{all:unset;cursor:pointer;width:80%;height:80%;border-radius:50%;display:grid;place-items:center;position:relative;
+  background:radial-gradient(circle at 38% 30%,color-mix(in srgb,var(--b) 35%,#fff) 0,var(--b) 45%,color-mix(in srgb,var(--b) 70%,#000) 100%);
+  filter:saturate(.45) brightness(.6);box-shadow:0 8px 0 color-mix(in srgb,var(--b) 55%,#000),0 10px 10px rgba(0,0,0,.45);transform:translateY(-6px);transition:transform .08s,box-shadow .08s,filter .15s;-webkit-tap-highlight-color:transparent}
+.bt.on .cap{filter:none;box-shadow:0 8px 0 color-mix(in srgb,var(--b) 55%,#000),0 0 26px var(--b),0 0 50px color-mix(in srgb,var(--b) 60%,transparent)}
+.bt.aperta .cap{transform:translateY(0);box-shadow:0 2px 0 color-mix(in srgb,var(--b) 55%,#000),0 3px 6px rgba(0,0,0,.4)}
+.bt .cap span{color:#fff;font-weight:800;font-size:clamp(11px,3vw,16px);text-align:center;line-height:1.1;padding:0 6px;text-shadow:0 2px 3px rgba(0,0,0,.45);max-width:90%}
+.bt.ok .cap{--b:#22B573;filter:none}
+.bt.err .cap{--b:#9a95a8;filter:none;animation:treme .3s}
+.fliper{max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}

@@ -22,37 +22,35 @@ function base(c, n, tempoMax){
   return st;
 }
 
-/* 1 · Whack-a-mole */
-G.add({id:"whack", pack:"arcade", nome:"Whack-a-mole", desc:"Bata só nas toupeiras certas", cor:"#8A5D3B",
-  ic:S('<path d="M4 20h16"/><path d="M7 20v-6a5 5 0 0 1 10 0v6"/><circle cx="10" cy="13" r=".8"/><circle cx="14" cy="13" r=".8"/><path d="M14 3l5 5M17 2l4 4-3 3-4-4z"/>'),
+/* 1 · Press the Button (fliperama) */
+G.add({id:"whack", pack:"arcade", nome:"Press the Button", desc:"Aperte o botão com a palavra certa", cor:"#E5484D",
+  ic:S('<ellipse cx="12" cy="15" rx="8" ry="3.5"/><path d="M4 15v2c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5v-2"/><ellipse cx="12" cy="11" rx="5" ry="2.2"/><path d="M7 11v2.5M17 11v2.5"/>'),
   pode: d => d.words.length >= 4,
   joga(c){
     const st = base(c, 10, 90);
-    c.el.innerHTML = `<div class="prompt" id="pr"></div><div class="arena grama" id="ar"></div>`;
-    const ar = c.el.querySelector("#ar"), pr = c.el.querySelector("#pr");
+    const CB = ["#E5484D","#2F6FD6","#F2B705","#22B573","#9B59D0","#F28C28","#2AA3B8","#E8508F","#7AC943"];
+    c.el.innerHTML = `<div class="prompt" id="pr"></div><div class="fliper" id="ar">${CB.map((cor, k) => `<div class="bt" style="--b:${cor}" data-k="${k}"><button class="cap"><span></span></button></div>`).join("")}</div>`;
+    const pr = c.el.querySelector("#pr");
     const mostra = () => pr.innerHTML = prompt(st.alvo); mostra();
-    const tocas = [];
-    for (let k = 0; k < 9; k++) {
-      const d = document.createElement("div"); d.className = "toca"; d.style.left = (2 + (k % 3) * 33) + "%"; d.style.top = (4 + Math.floor(k / 3) * 32) + "%";
-      d.innerHTML = `<div class="buraco"></div><div class="toupeira"><span></span></div>`; ar.appendChild(d);
-      const m = d.querySelector(".toupeira"); const t = {m, w:null, ate:0};
-      m.onpointerdown = () => {
-        if (!t.w || st.fim) return; const w = t.w; t.w = null;
-        if (st.certo(w)) { m.classList.add("ok"); st.acertou(mostra); } else { m.classList.add("err"); c.erro(); }
-        setTimeout(() => { m.classList.remove("up", "ok", "err"); }, 300);
-      };
-      tocas.push(t);
-    }
+    const bts = [...c.el.querySelectorAll(".bt")].map(el => ({el, cap: el.querySelector(".cap"), lb: el.querySelector("span"), w: null, ate: 0}));
+    bts.forEach(t => t.cap.onpointerdown = e => {
+      e.preventDefault(); t.el.classList.add("aperta"); setTimeout(() => t.el.classList.remove("aperta"), 140);
+      if (!t.w || st.fim) return; const w = t.w; t.w = null;
+      if (st.certo(w)) { t.el.classList.add("ok"); st.acertou(mostra); } else { t.el.classList.add("err"); c.erro(); }
+      setTimeout(() => { t.el.classList.remove("on", "ok", "err"); t.lb.textContent = ""; }, 320);
+    });
     let prox = 0;
     laco(c, (dt, now) => {
       st.tick(dt);
-      tocas.forEach(t => { if (t.w && now > t.ate) { t.w = null; t.m.classList.remove("up"); } });
+      bts.forEach(t => { if (t.w && now > t.ate) { t.w = null; t.el.classList.remove("on"); t.lb.textContent = ""; } });
       if (now > prox) {
-        const livres = tocas.filter(t => !t.w && !t.m.classList.contains("up")); if (livres.length) {
-          const t = livres[Math.floor(Math.random() * livres.length)], w = st.sorteia();
-          t.w = w; t.m.querySelector("span").textContent = w.en; t.m.classList.add("up"); t.ate = now + Math.max(1100, 1900 - st.t * 8);
+        const livres = bts.filter(t => !t.w && !t.el.classList.contains("on"));
+        const temCerta = bts.some(t => t.w && st.certo(t.w));
+        if (livres.length) {
+          const t = livres[Math.floor(Math.random() * livres.length)], w = temCerta ? st.distrator() : st.sorteia(.5);
+          t.w = w; t.lb.textContent = w.en; t.el.classList.add("on"); t.ate = now + Math.max(1300, 2300 - st.t * 8);
         }
-        prox = now + Math.max(550, 1000 - st.t * 5);
+        prox = now + Math.max(500, 900 - st.t * 4);
       }
     });
   }
