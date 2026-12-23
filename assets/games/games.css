@@ -637,5 +637,5 @@ body.games-bg{background:radial-gradient(circle at 12% 8%,rgba(255,255,255,.95) 
 .podio .pd i{font-style:normal;width:100%;display:grid;place-items:center;font-size:28px;font-weight:800;border-radius:16px 16px 0 0;border:2px solid var(--c);border-bottom:0;background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:0 0 20px color-mix(in srgb,var(--c) 50%,transparent);color:var(--c)}
 .podio .p1{--c:#FBBF24}.podio .p1 i{height:130px}.podio .p2{--c:#22D3EE}.podio .p2 i{height:95px}.podio .p3{--c:#F472B6}.podio .p3 i{height:70px}
 .neon .entrar input{background:rgba(255,255,255,.06);color:#fff;border:2px solid #22D3EE;box-shadow:0 0 18px rgba(34,211,238,.4)}
-.mu #esq .tile{text-align:left}.mu #dir .tile{text-align:right}
+.mu .tile,.mu #esq .tile,.mu #dir .tile{justify-content:center;text-align:center;padding-left:14px;padding-right:14px}
 .mu .tile{line-height:1.2;padding-top:10px;padding-bottom:10px}
