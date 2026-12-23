@@ -97,33 +97,68 @@ async function carregaXP(){
 /* ---------- hub ---------- */
 const hub = document.getElementById("hub");
 const ESTRELA = '<svg viewBox="0 0 24 24"><path fill="#F2B705" d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z"/></svg>';
+const PAL = [["#8B5CF6","#5B21B6"],["#EC5AA4","#BE2F7C"],["#0EA5E9","#1D4ED8"],["#F59E0B","#C2410C"],["#10B981","#047857"],["#F43F5E","#9F1239"],["#06B6D4","#0E7490"],["#A855F7","#7E22CE"],["#FB923C","#C2410C"],["#22C55E","#15803D"],["#6366F1","#3730A3"],["#E879F9","#A21CAF"]];
+const PACKCOR = {classicos:["#8B5CF6","#5B21B6"], arcade:["#EC5AA4","#BE2F7C"], palavras:["#0EA5E9","#1D4ED8"], memoria:["#F59E0B","#C2410C"], aula:["#10B981","#047857"]};
+const PACKNOME = {classicos:"Clássicos", arcade:"Arcade", palavras:"Palavras", memoria:"Memória", aula:"Em aula"};
+const PACKICO = {classicos:'<path d="M4 7h7M4 12h7M4 17h7M15 7l5 5-5 5"/>', arcade:'<rect x="3" y="7" width="18" height="10" rx="4"/><path d="M7 12h3M8.5 10.5v3"/><circle cx="16" cy="12" r="1"/>', palavras:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>', memoria:'<rect x="3" y="4" width="8" height="11" rx="2"/><rect x="13" y="9" width="8" height="11" rx="2"/>', aula:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'};
+const svgI = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const hoje = () => { const d = new Date(); return d.getFullYear() * 1000 + Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); };
+function jogoDoDia(d){
+  const ok = G.jogos.filter(j => j.pack !== "aula" && (!j.pode || j.pode(d)));
+  if (!ok.length) return null;
+  return ok[(hoje() * 7919) % ok.length];
+}
+G.doDia = null;
+const CONT = "bl_games_cont";
+const leCont = () => { try { return JSON.parse(localStorage.getItem(CONT)) || []; } catch(e) { return []; } };
+function salvaCont(id, fase, nf){ try { const l = leCont().filter(x => x.id !== id); l.unshift({id, fase, nf}); localStorage.setItem(CONT, JSON.stringify(l.slice(0, 3))); } catch(e) {} }
+function tiraCont(id){ try { localStorage.setItem(CONT, JSON.stringify(leCont().filter(x => x.id !== id))); } catch(e) {} }
+const FECH = "bl_games_fech";
+let fechadas = {}; try { fechadas = JSON.parse(localStorage.getItem(FECH)) || {}; } catch(e) {}
+
 function desenhaHub(){
   if (!NIVEIS.includes(PREF.L)) PREF.L = NIVEIS[0];
   const us = TRAILS[PREF.L].units; if (PREF.u >= us.length) PREF.u = 0;
   const d = dados(PREF.L, PREF.u, PREF.mix);
+  const dia = G.doDia = jogoDoDia(d);
+  const fim = new Date(); fim.setHours(24, 0, 0, 0); const falta = Math.max(0, fim - Date.now()), fh = Math.floor(falta / 36e5), fm = Math.floor(falta % 36e5 / 6e4);
+  const cont = leCont().map(c => ({...c, j: G.jogos.find(j => j.id === c.id)})).filter(c => c.j);
+  let k = 0;
   hub.innerHTML = `
-  <a class="gvolta" href="area.html">&#8249; My area</a>
-  <div class="ghead"><h1>Games</h1><div class="gxp" title="Games XP">${ESTRELA}${XP} XP</div></div>
-  <p class="gsub">Escolha o nível e o conteúdo. A cada partida as palavras vêm em ordem diferente, e no Banco do nível são 10 fases com palavras novas.</p>
-  <div class="gfiltro">
-    <div class="lin"><label>Nível</label>${NIVEIS.map(n => `<button class="chip ${n===PREF.L?"on":""}" data-n="${n}">${n}</button>`).join("")}</div>
-    <div class="lin" ${PREF.mix==="banco"?'style="opacity:.45;pointer-events:none"':""}><label>Unit</label><select class="gsel" id="selu">${us.map((u,i) => `<option value="${i}" ${i===PREF.u?"selected":""}>Unit ${i+1} · ${esc(u.t)}</option>`).join("")}</select></div>
-    <div class="lin"><label>Conteúdo</label><button class="chip ${PREF.mix===false?"on":""}" data-mix="0">Só esta unit</button><button class="chip ${PREF.mix===true?"on":""}" data-mix="1">Esta + anteriores</button><button class="chip ${PREF.mix==="banco"?"on":""}" data-mix="banco">Banco do nível (+${(window.BANCO && BANCO[PREF.L] ? BANCO[PREF.L].trim().split("\n").length : 0) + new Set(us.flatMap(u => u.vocab.map(v => v[0]))).size} palavras)</button></div>
+  <div class="h2top"><div><h1>Games</h1><p>Pratique jogando, no seu nível</p></div>
+    <div class="h2xp"><span class="st">${ESTRELA}</span><div><small>XP DOS GAMES</small><b>${XP.toLocaleString("pt-BR")}</b></div><span class="lv">${PREF.L}</span></div></div>
+  <div class="h2filtro">
+    <div class="lin">${NIVEIS.map(n => `<button class="chip ${n===PREF.L?"on":""}" data-n="${n}">${n}</button>`).join("")}</div>
+    <div class="lin"><button class="chip ${PREF.mix==="banco"?"on":""}" data-mix="banco">Banco do nível</button><button class="chip ${PREF.mix===true?"on":""}" data-mix="1">Unit + anteriores</button><button class="chip ${PREF.mix===false?"on":""}" data-mix="0">Só a unit</button>
+    <select class="gsel" id="selu" ${PREF.mix==="banco"?"disabled":""}>${us.map((u,i) => `<option value="${i}" ${i===PREF.u?"selected":""}>Unit ${i+1} · ${esc(u.t)}</option>`).join("")}</select></div>
   </div>
-  ${PACKS.map(([id, nome, sub]) => {
+  <div class="h2row">
+    ${dia ? `<div class="h2dia" style="--c:${PAL[0][0]}"><small>JOGO DO DIA · XP EM DOBRO</small><h2>${dia.nome}</h2><p>${esc(dia.desc)}</p>
+      <div class="lin"><button class="h2play" data-j="${dia.id}">&#9654; Jogar agora</button><span>Troca em ${fh}h ${fm}min</span></div>
+      <div class="art">${svgI(dia.ic.replace(/^<svg[^>]*>|<\/svg>$/g, ""))}</div></div>` : ""}
+    <div class="h2cont"><h3>Continuar jogando</h3>
+      ${cont.length ? cont.map((c, i) => { const [a, b] = PAL[(i * 4) % PAL.length]; return `<button class="it" data-j="${c.id}" data-f="${c.fase}" style="--c:${a};--d:${b}"><span class="ic">${c.j.ic}</span><span class="tx"><b>${c.j.nome}</b><small>Fase ${c.fase + 1} de ${c.nf}</small></span><span class="ring" style="--w:${Math.round(100 * c.fase / c.nf)}%"><i>&#9654;</i></span></button>`; }).join("")
+        : `<p class="vazio">Os jogos que você começar aparecem aqui, pra continuar de onde parou.</p>`}
+    </div>
+  </div>
+  <h3 class="h2t">Escolha um tipo de jogo</h3>
+  <div class="h2packs">${PACKS.map(([id]) => { const [a, b] = PACKCOR[id]; const n = G.jogos.filter(j => j.pack === id).length; return `<button class="pk" data-ir="${id}" style="--c:${a};--d:${b}"><b>${PACKNOME[id]}</b><span>${id === "aula" ? "Com a teacher" : n + " jogos"}</span>${svgI(PACKICO[id])}</button>`; }).join("")}</div>
+  <h3 class="h2t">Todos os jogos</h3>
+  ${PACKS.map(([id]) => {
     const js = G.jogos.filter(j => j.pack === id);
-    return `<div class="gpack"><h2>${nome}</h2><span>${sub}</span></div>
-    <div class="ggrid">${js.map(j => {
-      const ok = !j.pode || j.pode(d);
-      return `<button class="gcard ${ok?"":"off"}" data-j="${j.id}" style="--c:${j.cor}" ${ok?"":"disabled"}>
-        ${REC[j.id] != null ? `<span class="rec">${REC[j.id]}%</span>` : ""}
-        <span class="gi">${j.ic}</span><b>${j.nome}</b><small>${j.desc}</small></button>`;
-    }).join("") || `<p class="muted" style="grid-column:1/-1;margin:0">Chegando em breve.</p>`}</div>`;
+    return `<div class="h2sec ${fechadas[id] ? "fech" : ""}" id="sec-${id}"><button class="sh" data-sec="${id}"><b>${PACKNOME[id]}</b><i></i><span class="ch">&#8964;</span></button>
+    <div class="h2grid">${js.map(j => {
+      const ok = !j.pode || j.pode(d); const [a, b] = PAL[k++ % PAL.length];
+      return `<button class="gc ${ok?"":"off"} ${dia && dia.id === j.id ? "dia" : ""}" data-j="${j.id}" style="--c:${a};--d:${b}" ${ok?"":"disabled"}>
+        <b>${j.nome}</b><small>${esc(j.desc)}</small>${REC[j.id] != null ? `<em>${REC[j.id]}%</em>` : ""}<span class="gi">${j.ic}</span></button>`;
+    }).join("")}</div></div>`;
   }).join("")}`;
   hub.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { PREF.L = b.dataset.n; PREF.u = 0; salvaPref(); desenhaHub(); });
   hub.querySelector("#selu").onchange = e => { PREF.u = +e.target.value; salvaPref(); desenhaHub(); };
   hub.querySelectorAll("[data-mix]").forEach(b => b.onclick = () => { PREF.mix = b.dataset.mix === "banco" ? "banco" : b.dataset.mix === "1"; salvaPref(); desenhaHub(); });
-  hub.querySelectorAll("[data-j]").forEach(b => b.onclick = () => joga(G.jogos.find(j => j.id === b.dataset.j)));
+  hub.querySelectorAll("[data-j]").forEach(b => b.onclick = () => joga(G.jogos.find(j => j.id === b.dataset.j), +(b.dataset.f || 0)));
+  hub.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => { const id = b.dataset.ir; if (fechadas[id]) { delete fechadas[id]; try { localStorage.setItem(FECH, JSON.stringify(fechadas)); } catch(e) {} document.getElementById("sec-" + id).classList.remove("fech"); } document.getElementById("sec-" + id).scrollIntoView({behavior: "smooth", block: "start"}); });
+  hub.querySelectorAll("[data-sec]").forEach(b => b.onclick = () => { const id = b.dataset.sec, el = document.getElementById("sec-" + id); el.classList.toggle("fech"); if (el.classList.contains("fech")) fechadas[id] = 1; else delete fechadas[id]; try { localStorage.setItem(FECH, JSON.stringify(fechadas)); } catch(e) {} });
 }
 
 /* ---------- partida ---------- */
@@ -134,11 +169,11 @@ document.getElementById("jsair").onclick = () => sair();
 function sair(){ if (P) { clearInterval(P.tm); paraTudo(P); P.acabou = true; } P = null; tela.hidden = true; document.body.style.overflow = ""; try { speechSynthesis.cancel(); } catch(e) {} desenhaHub(); }
 
 const K = 14;            // palavras por fase
-function joga(j){
+function joga(j, faseIni = 0){
   const d = dados(PREF.L, PREF.u, PREF.mix);
   const umaFase = j.semXP || j.umaFase;
   const nf = umaFase ? 1 : d.mix === "banco" ? 10 : d.mix ? 6 : 3;
-  P = {j, d, ok:0, err:0, tot:0, t0:Date.now(), tm:null, paradas:[], acabou:false, fase:0, nf, memo:{},
+  P = {j, d, ok:0, err:0, tot:0, t0:Date.now(), tm:null, paradas:[], acabou:false, fase: Math.min(faseIni || 0, Math.max(0, nf - 1)), nf, memo:{},
        pw: shuf(d.words), pf: shuf(d.frases), pg: shuf(d.gram)};
   tela.hidden = false; document.body.style.overflow = "hidden";
   bar.style.width = "0"; pts.textContent = "0"; tempo.textContent = "0:00";
@@ -177,6 +212,7 @@ function fimFase(p, f, total, opts){
   paraTudo(p);
   if (f + 1 >= p.nf || (opts && opts.xp != null)) return terminar(p.tot, opts || {});
   p.fase++;
+  if (!p.j.semXP && !p.j.umaFase) salvaCont(p.j.id, p.fase, p.nf);
   bip("fim");
   area.innerHTML = `<div class="fim"><h2>Fase ${f + 1} concluída!</h2>
     <div class="nums"><div><b style="color:var(--ok)">${p.ok}</b>acertos</div><div><b style="color:var(--err)">${p.err}</b>erros</div></div>
@@ -192,7 +228,9 @@ async function terminar(total, opts = {}){
   P.acabou = true; clearInterval(P.tm); paraTudo(P);
   bar.style.width = "100%";
   const tot = Math.max(total || 0, P.ok), pct = tot ? Math.round(100 * P.ok / tot) : 0;
-  const xp = opts.xp != null ? opts.xp : P.ok * 2 + (pct === 100 ? 5 : 0);
+  const dobro = G.doDia && G.doDia.id === P.j.id ? 2 : 1;
+  const xp = (opts.xp != null ? opts.xp : P.ok * 2 + (pct === 100 ? 5 : 0)) * dobro;
+  tiraCont(P.j.id);
   const est = pct >= 90 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
   const s = Math.floor((Date.now() - P.t0) / 1000);
   bip("fim");
