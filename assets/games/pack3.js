@@ -6,6 +6,7 @@ const simples = (ws, min = 3, max = 10) => { const v = new Set(); return shuf(ws
 const compacta = ws => { const v = new Set(); return shuf(ws.map(w => ({...w, s: w.en.toLowerCase().replace(/[\s-]/g, "")})).filter(w => /^[a-z]{3,10}$/.test(w.s))).filter(w => !v.has(w.s) && v.add(w.s)); };
 const pista = w => (window.DICAS && DICAS[w.en.toLowerCase()]) || w.cat || "";
 const dica = w => `<div class="carta" style="padding:14px">${w.img ? `<img src="${w.img}" alt="" style="max-height:90px">` : ""}<div class="trad" style="font-size:17px;font-weight:600">${esc(w.pt)}</div></div>`;
+const ONDA = Array.from({length: 34}, (_, i) => `<i style="height:${Math.round(18 + Math.abs(Math.sin(i * 1.7) * 60 + Math.sin(i * .5) * 22))}%"></i>`).join("");
 const LINHAS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 function teclado(el, aoTeclar, extra){
   el.innerHTML = LINHAS.map((l, k) => `<div class="ln">${k === 2 && extra ? `<button class="g" data-t="enter">${extra[0]}</button>` : ""}${[...l].map(ch => `<button data-t="${ch}">${ch}</button>`).join("")}${k === 2 && extra ? `<button class="g" data-t="del">${extra[1]}</button>` : ""}</div>`).join("");
@@ -24,16 +25,16 @@ G.add({id:"hangman", pack:"palavras", nome:"Hangman", desc:"Adivinhe a palavra l
     const partes = ['<circle cx="70" cy="38" r="12"/>','<path d="M70 50v38"/>','<path d="M70 60l-16 14"/>','<path d="M70 60l16 14"/>','<path d="M70 88l-14 22"/>','<path d="M70 88l14 22"/>'];
     function prox(){
       const w = ws[n], alvo = w.en.toLowerCase(), achadas = new Set(); let erros = 0, acabou = false;
-      c.el.innerHTML = `<div class="forca"><svg viewBox="0 0 120 130" fill="none" stroke="#5b3fb8" stroke-width="5" stroke-linecap="round"><path d="M10 124h60M30 124V8h40v18" stroke="#B57BF0"/><g id="boneco"></g></svg><div class="fcat"><small>Category</small><b>${esc(pista(w))}</b><span>${alvo.length} letras · 6 chances</span></div></div>
-        <div class="slots" id="sl">${[...alvo].map(() => "<i></i>").join("")}</div><div class="fb" id="fb"></div><div class="teclado" id="tc"></div>`;
+      c.el.innerHTML = `<div class="nt"><h2>Hangman</h2></div><div class="forca"><div class="fcard"><svg viewBox="0 0 120 130" fill="none" stroke="#7C3AED" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 124h60M30 124V8h40v18" stroke="#C4B5FD"/><g id="boneco"></g></svg></div><div class="fcat"><small>CATEGORY</small><b>${esc(pista(w))}</b><span id="ch">${alvo.length} letras · 6 chances restantes</span></div></div>
+        <div class="pecas" id="sl">${[...alvo].map((_, i) => `<i style="${G.corSt(i)}"></i>`).join("")}</div><div class="fb" id="fb"></div><div class="teclado t2" id="tc"></div>`;
       const sl = [...c.el.querySelectorAll("#sl i")], bon = c.el.querySelector("#boneco"), fb = c.el.querySelector("#fb");
       tira && tira();
       tira = teclado(c.el.querySelector("#tc"), (t, b) => {
         if (acabou || !/^[a-z]$/.test(t) || achadas.has(t) || (b && b.classList.contains("usada"))) return;
-        b && b.classList.add("usada");
-        if (alvo.includes(t)) { achadas.add(t); [...alvo].forEach((ch, i) => { if (ch === t) sl[i].textContent = ch; });
+        b && b.classList.add("usada", alvo.includes(t) ? "v" : "x");
+        if (alvo.includes(t)) { achadas.add(t); [...alvo].forEach((ch, i) => { if (ch === t) { sl[i].textContent = ch; sl[i].classList.add("on"); } });
           if ([...alvo].every(ch => achadas.has(ch))) { acabou = true; c.acerto(); fala(w.en); fb.className = "fb ok"; fb.textContent = "Isso aí!"; fim(); } }
-        else { erros++; bon.insertAdjacentHTML("beforeend", partes[erros - 1]); if (erros >= partes.length) { acabou = true; c.erro(); fb.className = "fb err"; fb.textContent = "Era: " + w.en; sl.forEach((s, i) => s.textContent = alvo[i]); fim(); } }
+        else { erros++; bon.insertAdjacentHTML("beforeend", partes[erros - 1]); c.el.querySelector("#ch").textContent = alvo.length + " letras · " + (6 - erros) + " chances restantes"; if (erros >= partes.length) { acabou = true; c.erro(); fb.className = "fb err"; fb.textContent = "Era: " + w.en; sl.forEach((s, i) => { s.textContent = alvo[i]; s.classList.add("on"); }); fim(); } }
       });
       const fim = () => { n++; c.prog(n / total); setTimeout(() => n < total ? prox() : c.fim(total), 1500); };
     }
@@ -61,16 +62,23 @@ G.add({id:"wordsearch", pack:"palavras", nome:"Wordsearch", desc:"Ache as palavr
     const AZ = "abcdefghijklmnopqrstuvwxyz";
     g.forEach(l => l.forEach((ch, x) => { if (!ch) l[x] = AZ[Math.floor(Math.random() * 26)]; }));
     const total = colocadas.length; let achou = 0, ini = null;
-    c.el.innerHTML = `<h2 class="jtit">Ache as palavras</h2><p class="jdica">Toque na primeira letra e depois na última.</p>
-      <div class="lista" id="ls">${colocadas.map((p, i) => `<span data-i="${i}" title="${esc(p.w.pt)}">${esc(p.w.en)}</span>`).join("")}</div>
-      <div class="sopa" id="sp" style="grid-template-columns:repeat(${N},1fr)">${g.flatMap((l, y) => l.map((ch, x) => `<span data-x="${x}" data-y="${y}">${ch}</span>`)).join("")}</div>`;
-    const cel = (x, y) => c.el.querySelector(`#sp [data-x="${x}"][data-y="${y}"]`);
+    c.el.innerHTML = `<div class="nt"><h2>Wordsearch</h2><p>Arraste da primeira até a última letra (ou toque nas duas)</p></div>
+      <div class="wsw"><div class="sopac"><div class="sopa" id="sp" style="grid-template-columns:repeat(${N},1fr)">${g.flatMap((l, y) => l.map((ch, x) => `<span data-x="${x}" data-y="${y}">${ch}</span>`)).join("")}</div></div>
+      <div class="lista" id="ls">${colocadas.map((p, i) => `<span data-i="${i}" title="${esc(p.w.pt)}" style="${G.corSt(i)}">${esc(p.w.en)}</span>`).join("")}</div></div>`;
+    const cel = (x, y) => c.el.querySelector(`#sp [data-x="${x}"][data-y="${y}"]`), sp = c.el.querySelector("#sp");
+    const capsula = (p, k) => { const a = cel(p.x0, p.y0), b = cel(p.x0 + p.dx*(p.w.s.length-1), p.y0 + p.dy*(p.w.s.length-1)), sz = a.offsetWidth;
+      const ax = a.offsetLeft + sz / 2, ay = a.offsetTop + sz / 2, bx = b.offsetLeft + sz / 2, by = b.offsetTop + sz / 2, len = Math.hypot(bx - ax, by - ay) + sz * .92, ang = Math.atan2(by - ay, bx - ax);
+      const e = document.createElement("i"); e.className = "cap"; e.setAttribute("style", G.corSt(k) + `;left:${ax}px;top:${ay}px;width:${len}px;height:${sz * .9}px;transform:translate(-${sz * .46}px,-50%) rotate(${ang}rad);transform-origin:${sz * .46}px 50%`); sp.appendChild(e); };
+    let arr = null;
+    sp.addEventListener("pointerdown", e => { const s = e.target.closest("span"); if (s) arr = s; });
+    sp.addEventListener("pointerup", e => { const el = document.elementFromPoint(e.clientX, e.clientY), s = el && el.closest("#sp span"); if (arr && s && s !== arr) { ini = null; c.el.querySelectorAll("#sp .sel").forEach(x => x.classList.remove("sel")); ini = [+arr.dataset.x, +arr.dataset.y]; arr = null; s.onclick(); s.dataset.skip = 1; } else arr = null; });
     c.el.querySelectorAll("#sp span").forEach(s => s.onclick = () => {
+      if (s.dataset.skip) { delete s.dataset.skip; return; }
       const x = +s.dataset.x, y = +s.dataset.y;
       if (!ini) { ini = [x, y]; s.classList.add("sel"); return; }
-      const [ax, ay] = ini; cel(ax, ay).classList.remove("sel"); ini = null;
+      const [ax, ay] = ini; cel(ax, ay).classList.remove("sel"); ini = null; s.dataset.skip = s.dataset.skip || "";
       const p = colocadas.find(p => !p.ok && ((p.x0 === ax && p.y0 === ay && p.x0 + p.dx*(p.w.s.length-1) === x && p.y0 + p.dy*(p.w.s.length-1) === y) || (p.x0 === x && p.y0 === y && p.x0 + p.dx*(p.w.s.length-1) === ax && p.y0 + p.dy*(p.w.s.length-1) === ay)));
-      if (p) { p.ok = true; for (let i = 0; i < p.w.s.length; i++) cel(p.x0 + p.dx*i, p.y0 + p.dy*i).classList.add("ach");
+      if (p) { p.ok = true; capsula(p, colocadas.indexOf(p)); for (let i = 0; i < p.w.s.length; i++) cel(p.x0 + p.dx*i, p.y0 + p.dy*i).classList.add("ach");
         c.el.querySelector(`#ls [data-i="${colocadas.indexOf(p)}"]`).classList.add("ach"); c.acerto(); fala(p.w.en); achou++; c.prog(achou / total);
         if (achou === total) setTimeout(() => c.fim(total), 700); }
       else if (!(ax === x && ay === y)) c.erro();
@@ -112,10 +120,10 @@ G.add({id:"crossword", pack:"palavras", nome:"Crossword", desc:"Palavras cruzada
     const {coloc, W, H} = melhor, total = coloc.length;
     coloc.sort((a, b) => a.y - b.y || a.x - b.x).forEach((o, i) => o.num = i + 1);
     const cell = {}; coloc.forEach(o => [...o.p].forEach((ch, i) => { const key = (o.x + o.dx*i) + "," + (o.y + o.dy*i); cell[key] = cell[key] || {ch, nums: []}; if (i === 0) cell[key].nums.push(o.num); }));
-    c.el.innerHTML = `<h2 class="jtit">Palavras cruzadas</h2>
+    c.el.innerHTML = `<div class="nt"><h2>Crossword</h2></div>
       <div class="czw" style="--ar:${W / H}"><div class="cruz" style="grid-template-columns:repeat(${W},1fr);max-width:${Math.min(560, W * 46)}px">${Array.from({length: H}, (_, y) => Array.from({length: W}, (_, x) => { const ce = cell[x + "," + y];
         return ce ? `<div>${ce.nums.length ? `<small>${ce.nums.join("/")}</small>` : ""}<input maxlength="1" data-k="${x},${y}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>` : "<div></div>"; }).join("")).join("")}</div>
-      <div class="pistas"><div>${coloc.filter(o => o.dx).map(o => `<p><b>${o.num}→</b> ${esc(o.w.pt)} <span class="muted">(${o.p.length})</span></p>`).join("")}</div><div>${coloc.filter(o => o.dy).map(o => `<p><b>${o.num}↓</b> ${esc(o.w.pt)} <span class="muted">(${o.p.length})</span></p>`).join("")}</div></div></div>
+      <div class="pistas p2">${coloc.map(o => `<p data-n="${o.num}" style="${G.corSt(o.num - 1)}"><b>${o.num}${o.dx ? "→" : "↓"}</b><span>${esc(o.w.pt)}</span><em>${o.p.length}</em></p>`).join("")}</div></div>
       <div class="acoes"><button class="btn-g" id="conf">Conferir</button></div>`;
     const inp = k => c.el.querySelector(`.cruz input[data-k="${k}"]`);
     let dir = [1, 0];
@@ -128,7 +136,7 @@ G.add({id:"crossword", pack:"palavras", nome:"Crossword", desc:"Palavras cruzada
     c.el.querySelector("#conf").onclick = () => {
       let novas = 0;
       coloc.forEach(o => { const ks = [...o.p].map((_, i) => (o.x + o.dx*i) + "," + (o.y + o.dy*i)); const ok = ks.every((k, i) => inp(k).value === o.p[i]);
-        if (ok && !certas.has(o.num)) { certas.add(o.num); novas++; ks.forEach(k => { inp(k).classList.add("ok"); inp(k).readOnly = true; }); c.acerto(); } });
+        if (ok && !certas.has(o.num)) { certas.add(o.num); novas++; ks.forEach(k => { inp(k).classList.add("ok"); inp(k).setAttribute("style", G.corSt(o.num - 1)); inp(k).readOnly = true; }); const pl = c.el.querySelector(`.p2 [data-n="${o.num}"]`); pl && pl.classList.add("feita"); c.acerto(); } });
       c.el.querySelectorAll(".cruz input:not(.ok)").forEach(i => { if (i.value && i.value !== cell[i.dataset.k].ch) i.classList.add("err"); });
       if (!novas) c.erro();
       c.prog(certas.size / total);
@@ -148,15 +156,15 @@ G.add({id:"spell", pack:"palavras", nome:"Spell the word", desc:"Ouça e soletre
     function prox(){ if (modo === "falar") return proxFala();
       const w = ws[n], alvo = w.en.toLowerCase(), extra = shuf("abcdefghijklmnopqrstuvwxyz".split("").filter(ch => !alvo.includes(ch))).slice(0, 3);
       const ls = shuf([...alvo, ...extra]);
-      c.el.innerHTML = `<h2 class="jtit">Ouça e soletre</h2>
-        <div class="carta">${w.img ? `<img src="${w.img}" alt="">` : ""}<button class="btn-g" id="ouvir" style="padding:10px 18px">${S('<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>').replace('<svg', '<svg style="width:26px;height:26px;vertical-align:middle"')} Ouvir</button><div class="trad">${esc(w.pt)}</div></div>
-        <div class="slots" id="sl">${[...alvo].map(() => "<i></i>").join("")}</div>
-        <div class="letras" id="le">${ls.map(l => `<button class="tile">${l}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
-      c.el.querySelector("#ouvir").onclick = () => fala(w.en); setTimeout(() => fala(w.en), 300);
+      c.el.innerHTML = `${topoSpell()}
+        <div class="player" id="ouvir"><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><div class="onda">${ONDA}</div><small class="l">Toque para ouvir de novo</small><small class="r">Dica: ${esc(w.pt)}</small></div>
+        <div class="pecas" id="sl">${[...alvo].map((_, i) => `<i style="${G.corSt(i)}"></i>`).join("")}</div>
+        <div class="letras l2" id="le">${ls.map((l, k) => `<button class="tile cor" style="${G.corSt(k + 3)}">${l}</button>`).join("")}</div><div class="fb" id="fb"></div>`; liga();
+      setTimeout(() => fala(w.en), 300);
       const sl = [...c.el.querySelectorAll("#sl i")], fb = c.el.querySelector("#fb"); let pos = 0, erros = 0;
       c.el.querySelectorAll("#le .tile").forEach(b => b.onclick = () => {
         if (b.classList.contains("fora") || pos >= alvo.length) return;
-        if (b.textContent === alvo[pos]) { b.classList.add("fora"); sl[pos].textContent = b.textContent; pos++;
+        if (b.textContent === alvo[pos]) { b.classList.add("fora"); sl[pos].textContent = b.textContent; sl[pos].classList.add("on"); pos++;
           if (pos === alvo.length) { erros ? c.erro() : c.acerto(); fb.className = "fb " + (erros ? "err" : "ok"); fb.textContent = erros ? "Quase! " + w.en : "Perfeito!"; fala(w.en); n++; c.prog(n / total); setTimeout(() => n < total ? prox() : c.fim(total), 1300); } }
         else { erros++; b.classList.add("err"); setTimeout(() => b.classList.remove("err"), 400); }
       });
@@ -168,38 +176,33 @@ G.add({id:"spell", pack:"palavras", nome:"Spell the word", desc:"Ouça e soletre
     const lev = (a, b) => { const d = Array.from({length: a.length + 1}, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[a.length][b.length]; };
     function proxFala(){
       const w = ws[n], alvo = w.en.toLowerCase(); let tent = 0, rec = null;
-      c.el.innerHTML = `<h2 class="jtit">Ouça e soletre falando</h2>
-        <div class="carta">${w.img ? `<img src="${w.img}" alt="">` : ""}<button class="btn-g" id="ouvir" style="padding:10px 18px">Ouvir de novo</button><div class="trad">${esc(w.pt)}</div></div>
-        <div class="slots" id="sl">${[...alvo].map(() => "<i></i>").join("")}</div>
-        <div class="acoes"><button class="btn-g mic" id="mic">Segure e soletre</button></div><p class="jdica" id="ouv">Fale letra por letra, ex.: N, E, V, E, R</p><div class="fb" id="fb"></div>`;
-      c.el.querySelector("#ouvir").onclick = () => fala(w.en); setTimeout(() => fala(w.en), 300);
+      c.el.innerHTML = `${topoSpell()}
+        <p class="ouv2"><button id="ouvir">Ouvir de novo</button> · ${esc(w.pt)}</p>
+        <div class="pecas" id="sl">${[...alvo].map((_, i) => `<i style="${G.corSt(i)}"></i>`).join("")}</div>
+        <button class="mic2" id="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p class="miclab" id="mlab">Toque e soletre</p><p class="jdica" id="ouv" style="text-align:center">Fale letra por letra, ex.: N, E, V, E, R</p><div class="fb" id="fb"></div>`; liga();
+      setTimeout(() => fala(w.en), 300);
       const sl = [...c.el.querySelectorAll("#sl i")], fb = c.el.querySelector("#fb"), ouv = c.el.querySelector("#ouv"), mic = c.el.querySelector("#mic");
       c.aoParar(() => { try { rec && rec.abort(); } catch (e) {} });
       const confere = alts => {
         const cands = alts.map(letras); const melhor = cands.sort((x, y) => lev(x, alvo) - lev(y, alvo))[0] || "";
         ouv.textContent = "Ouvi: " + (melhor.split("").join(" - ").toUpperCase() || "nada");
-        [...alvo].forEach((ch, i) => { sl[i].textContent = melhor[i] || ""; sl[i].style.color = melhor[i] === ch ? "" : "#E5484D"; });
+        [...alvo].forEach((ch, i) => { sl[i].textContent = melhor[i] || ""; sl[i].classList.toggle("on", !!melhor[i] && melhor[i] === ch); sl[i].classList.toggle("errada", !!melhor[i] && melhor[i] !== ch); });
         if (melhor === alvo) { tent ? c.erro() : c.acerto(); fb.className = "fb " + (tent ? "err" : "ok"); fb.textContent = tent ? "Conseguiu! " + alvo.toUpperCase().split("").join("-") : "Perfeito!"; fala(w.en); avanca(); }
-        else { tent++; fb.className = "fb err"; fb.textContent = tent >= 3 ? "Era: " + alvo.toUpperCase().split("").join("-") : "Quase! Tente de novo."; if (tent >= 3) { sl.forEach((x, i) => { x.textContent = alvo[i]; x.style.color = ""; }); avanca(); } }
+        else { tent++; fb.className = "fb err"; fb.textContent = tent >= 3 ? "Era: " + alvo.toUpperCase().split("").join("-") : "Quase! Tente de novo."; if (tent >= 3) { sl.forEach((x, i) => { x.textContent = alvo[i]; x.classList.remove("errada"); x.classList.add("on"); }); avanca(); } }
       };
       const avanca = () => { mic.disabled = true; n++; c.prog(n / total); setTimeout(() => n < total ? prox() : c.fim(total), 1600); };
       mic.onclick = () => {
         try { rec && rec.abort(); } catch (e) {}
         rec = new SR(); rec.lang = "en-US"; rec.maxAlternatives = 5; rec.interimResults = false;
-        mic.classList.add("on"); mic.textContent = "Ouvindo..."; let veio = false;
+        const ml = c.el.querySelector("#mlab"); mic.classList.add("on"); ml.textContent = "Ouvindo... diga letra por letra"; let veio = false;
         rec.onresult = e => { veio = true; confere([...e.results[0]].map(r => r.transcript)); };
         rec.onerror = () => { ouv.textContent = "Não consegui ouvir. Confira se o microfone está liberado."; };
-        rec.onend = () => { mic.classList.remove("on"); mic.textContent = "Soletrar de novo"; if (!veio && !mic.disabled) ouv.textContent = ouv.textContent.startsWith("Não") ? ouv.textContent : "Não ouvi nada, toque e fale de novo."; };
+        rec.onend = () => { mic.classList.remove("on"); ml.textContent = "Toque e soletre de novo"; if (!veio && !mic.disabled) ouv.textContent = ouv.textContent.startsWith("Não") ? ouv.textContent : "Não ouvi nada, toque e fale de novo."; };
         rec.start();
       };
-      mic.textContent = "Tocar e soletrar";
     }
-    c.el.innerHTML = `<h2 class="jtit">Spell the word</h2><p class="jdica">Como você quer soletrar?</p>
-      <div class="modos"><button class="gcard" id="m1" style="--c:#22B573"><b>Escrever</b><small>Monte a palavra com as letras</small></button>
-      <button class="gcard" id="m2" style="--c:#7A45DA" ${SR ? "" : "disabled"}><b>Falar soletrando</b><small>${SR ? "Diga letra por letra no microfone" : "Seu navegador não tem microfone para isso (use o Chrome)"}</small></button></div>`;
-    c.el.querySelector("#m1").onclick = () => { modo = "escrever"; prox(); };
-    c.el.querySelector("#m2").onclick = () => { if (!SR) return; modo = "falar"; prox(); };
-    return;
+    const topoSpell = () => `<div class="nt"><h2>Spell the word</h2></div><div class="tog"><button data-m="escrever" class="${modo === "escrever" ? "on" : ""}">Escrever</button><button data-m="falar" class="${modo === "falar" ? "on" : ""}" ${SR ? "" : "disabled title='Use o Chrome para falar'"}>Falar</button></div>`;
+    const liga = () => { c.el.querySelectorAll(".tog button").forEach(b => b.onclick = () => { if (b.disabled || b.dataset.m === modo) return; modo = b.dataset.m; prox(); }); const o = c.el.querySelector("#ouvir"); o && (o.onclick = () => fala(ws[n].en)); };
     prox();
   }
 });
@@ -213,9 +216,9 @@ G.add({id:"wordle", pack:"palavras", nome:"Wordle", desc:"Descubra a palavra em 
     c.aoParar(() => tira && tira());
     function prox(){
       const w = ws[n], alvo = w.en.toLowerCase(), L = alvo.length; let lin = 0, atual = "", acabou = false;
-      c.el.innerHTML = `<h2 class="jtit">Descubra a palavra</h2><p class="jdica">Hint: <b>${esc(pista(w))}</b> · ${L} letras</p>
-        <div class="wgrid" id="wg" style="grid-template-columns:repeat(${L},auto)">${Array.from({length: 6 * L}, () => "<span></span>").join("")}</div>
-        <div class="fb" id="fb"></div><div class="teclado" id="tc"></div>`;
+      c.el.innerHTML = `<div class="nt"><h2>Wordle</h2></div><div class="wdw">
+        <div class="wgrid w2" id="wg" style="grid-template-columns:repeat(${L},auto)">${Array.from({length: 6 * L}, () => "<span></span>").join("")}</div>
+        <div class="wdlado"><div class="wdhint"><span>?</span><div><small>HINT</small><b>${esc(pista(w))}</b><em id="tt">${L} letras · tentativa 1 de 6</em></div></div><div class="fb" id="fb"></div><div class="teclado t2 tw" id="tc"></div></div></div>`;
       const cels = [...c.el.querySelectorAll("#wg span")], fb = c.el.querySelector("#fb"), tc = c.el.querySelector("#tc");
       const desenha = () => { for (let i = 0; i < L; i++) cels[lin * L + i].textContent = atual[i] || ""; };
       tira && tira();
@@ -229,7 +232,7 @@ G.add({id:"wordle", pack:"palavras", nome:"Wordle", desc:"Descubra a palavra em 
         [...atual].forEach((ch, i) => { if (res[i] !== "v") { const k = resto.indexOf(ch); if (k >= 0) { res[i] = "a"; resto[k] = null; } } });
         res.forEach((r, i) => { cels[lin * L + i].classList.add(r); const b = tc.querySelector(`[data-t="${atual[i]}"]`); if (b && !b.classList.contains("v")) { b.classList.remove("a", "c"); b.classList.add(r); } });
         if (atual === alvo) { acabou = true; c.acerto(); fala(w.en); fb.className = "fb ok"; fb.textContent = "Acertou em " + (lin + 1) + "!"; fim(); return; }
-        lin++; atual = "";
+        lin++; atual = ""; const tt = c.el.querySelector("#tt"); if (tt && lin < 6) tt.textContent = L + " letras · tentativa " + (lin + 1) + " de 6";
         if (lin >= 6) { acabou = true; c.erro(); fb.className = "fb err"; fb.textContent = "Era: " + w.en; fim(); }
       }, ["OK", "⌫"]);
       const fim = () => { n++; c.prog(n / total); setTimeout(() => n < total ? prox() : c.fim(total), 1700); };
