@@ -62,7 +62,7 @@ function voadores(c, st, ar, cria, mover, intervalo){
   laco(c, (dt, now) => {
     st.tick(dt);
     const W = ar.clientWidth, H = ar.clientHeight;
-    if (now > prox) { const w = st.sorteia(); const o = cria(w, W, H); o.w = w; ar.appendChild(o.el); objs.push(o);
+    if (now > prox) { const temCerta = objs.some(o => !o.morto && st.certo(o.w)); const w = temCerta ? st.distrator() : st.sorteia(.55); const o = cria(w, W, H); o.w = w; ar.appendChild(o.el); objs.push(o);
       o.el.onpointerdown = () => { if (o.morto || st.fim) return; o.morto = true; o.el.classList.add("pop"); setTimeout(() => o.el.remove(), 300);
         if (st.certo(o.w)) st.acertou(); else c.erro(); };
       prox = now + intervalo(st.t); }
@@ -89,18 +89,30 @@ G.add({id:"balloon", pack:"arcade", nome:"Balloon pop", desc:"Estoure os balões
   }
 });
 
+/* frutas desenhadas em SVG (sem imagem externa) */
+const FRUTAS = [
+  `<path d="M50 30c-14-8-34-2-34 22 0 22 16 40 34 40s34-18 34-40c0-24-20-30-34-22z" fill="#E5484D"/><path d="M26 44c2-8 8-12 14-12" stroke="#fff" stroke-opacity=".5" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M50 30c0-8 2-14 6-18" stroke="#6b3e1e" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M56 18c8-6 18-4 22 2-8 6-16 6-22-2z" fill="#22B573"/>`,
+  `<circle cx="50" cy="56" r="36" fill="#F28C28"/><circle cx="50" cy="56" r="36" fill="url(#pontos)" opacity=".25"/><path d="M30 40c4-6 10-10 16-11" stroke="#fff" stroke-opacity=".5" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M50 20c4-6 12-8 18-5-4 6-12 8-18 5z" fill="#22B573"/>`,
+  `<ellipse cx="50" cy="56" rx="38" ry="30" fill="#F7D33C" transform="rotate(-20 50 56)"/><path d="M14 64l-6 4M86 48l6-4" stroke="#E0B21E" stroke-width="7" stroke-linecap="round"/><path d="M32 44c5-6 12-9 18-9" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round" fill="none"/>`,
+  `<circle cx="50" cy="54" r="38" fill="#2E9E4F"/><path d="M50 16v76M30 21c-8 20-8 46 0 66M70 21c8 20 8 46 0 66M18 34c-6 14-6 26 0 40M82 34c6 14 6 26 0 40" stroke="#1E7A3A" stroke-width="5" fill="none"/><path d="M28 36c4-6 10-10 16-11" stroke="#fff" stroke-opacity=".4" stroke-width="6" stroke-linecap="round" fill="none"/>`,
+  `<path d="M50 92C30 82 14 60 18 42c3-14 18-18 32-12 14-6 29-2 32 12 4 18-12 40-32 50z" fill="#E8344E"/><g fill="#FFE07A">${[[34,46],[50,44],[66,46],[40,60],[58,60],[50,74],[30,58],[70,58]].map(([x,y]) => `<ellipse cx="${x}" cy="${y}" rx="2.2" ry="3.2"/>`).join("")}</g><path d="M30 30c6 6 14 6 20 2 6 4 14 4 20-2-6-6-14-8-20-4-6-4-14-2-20 4z" fill="#22B573"/>`,
+  `<path d="M50 24c-8 0-12 8-12 16 0 6-16 14-16 30 0 14 12 24 28 24s28-10 28-24c0-16-16-24-16-30 0-8-4-16-12-16z" fill="#9BCB3C"/><path d="M36 54c2-8 6-12 10-13" stroke="#fff" stroke-opacity=".5" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M50 24c0-6 2-10 4-12" stroke="#6b3e1e" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M54 16c6-4 14-2 16 2-6 4-12 4-16-2z" fill="#22B573"/>`,
+  `<g fill="#8E44AD">${[[38,36],[54,36],[70,36],[46,50],[62,50],[38,62],[54,62],[46,76],[62,74],[54,88]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="10"/>`).join("")}</g><g fill="#fff" fill-opacity=".35">${[[35,33],[51,33],[43,47],[51,59]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="3"/>`).join("")}</g><path d="M54 26c0-8 4-14 10-18" stroke="#6b3e1e" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M60 14c8-4 16 0 18 6-8 4-14 2-18-6z" fill="#22B573"/>`
+];
+const frutaSVG = k => `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><pattern id="pontos" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#fff"/></pattern></defs>${FRUTAS[k % FRUTAS.length]}</svg>`;
+
 /* 3 · Flying fruit */
 G.add({id:"fruit", pack:"arcade", nome:"Flying fruit", desc:"Pegue as frutas certas no ar", cor:"#22B573",
   ic:S('<circle cx="12" cy="14" r="7"/><path d="M12 7c0-2 1-4 3-4M12 7c-2-2-5-2-6 0"/>'),
   pode: d => d.words.length >= 4,
   joga(c){
-    const st = base(c, 10, 120), FR = ["#E5484D","#F29A2E","#F2B705","#22B573","#9B59D0"];
+    const st = base(c, 10, 120);
     c.el.innerHTML = `<div class="prompt" id="pr"></div><div class="arena" id="ar" style="background:linear-gradient(180deg,#FFF3D6,#FFE2EC)"></div>`;
     const ar = c.el.querySelector("#ar"), pr = c.el.querySelector("#pr");
     const mostra = () => pr.innerHTML = prompt(st.alvo); mostra();
     const acertou0 = st.acertou; st.acertou = () => acertou0(mostra);
     voadores(c, st, ar, (w, W, H) => { const el = document.createElement("div"); el.className = "voa"; const esq = Math.random() < .5;
-      el.innerHTML = `<div class="fruta" style="background:radial-gradient(circle at 32% 28%,#fff8,transparent 38%),${FR[Math.floor(Math.random()*FR.length)]}">${esc(w.en)}</div>`;
+      el.innerHTML = `<div class="fruta2">${frutaSVG(Math.floor(Math.random() * FRUTAS.length))}<span>${esc(w.en)}</span></div>`;
       return {el, x: esq ? -110 : W + 10, y: H * (.15 + Math.random() * .5), vx: (esq ? 1 : -1) * (90 + Math.random() * 40 + st.t), vy: -60 - Math.random() * 40, esq}; },
       (o, dt, W, H) => { o.x += o.vx * dt; o.vy += 45 * dt; o.y += o.vy * dt; return o.esq ? o.x < W + 20 : o.x > -130; },
       t => Math.max(650, 1200 - t * 6));
