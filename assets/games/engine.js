@@ -109,6 +109,8 @@ function jogoDoDia(d){
   return ok[(hoje() * 7919) % ok.length];
 }
 G.doDia = null;
+G.cor = i => PAL[((i % PAL.length) + PAL.length) % PAL.length];
+G.corSt = i => { const [a, b] = G.cor(i); return `--c:${a};--d:${b}`; };
 const CONT = "bl_games_cont";
 const leCont = () => { try { return JSON.parse(localStorage.getItem(CONT)) || []; } catch(e) { return []; } };
 function salvaCont(id, fase, nf){ try { const l = leCont().filter(x => x.id !== id); l.unshift({id, fase, nf}); localStorage.setItem(CONT, JSON.stringify(l.slice(0, 3))); } catch(e) {} }

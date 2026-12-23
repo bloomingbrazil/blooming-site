@@ -17,14 +17,15 @@ G.add({id:"matchup", pack:"classicos", nome:"Match up", desc:"Ligue cada palavra
     const total = todas.length;
     function rodada(){
       const ws = rodadas[r]; let sel = null, ok = 0;
-      c.el.innerHTML = `<h2 class="jtit">Ligue cada palavra à tradução</h2><p class="jdica">Toque na palavra em inglês e depois na tradução.</p>
-        <div class="cols"><div class="colu" id="esq">${ws.map((w,i) => `<button class="tile" data-i="${i}">${esc(w.en)}</button>`).join("")}</div>
-        <div class="colu" id="dir">${shuf(ws.map((w,i) => [w,i])).map(([w,i]) => `<button class="tile" data-i="${i}">${esc(w.pt)}</button>`).join("")}</div></div>`;
+      c.el.innerHTML = `<div class="nt"><h2>Match up</h2><p>Toque numa palavra e depois na tradução</p></div>
+        <div class="cols mu"><div class="colu" id="esq">${ws.map((w,i) => `<button class="tile cor" data-i="${i}" style="${G.corSt(i + r * 3)}">${esc(w.en)}</button>`).join("")}</div>
+        <div class="colu" id="dir">${shuf(ws.map((w,i) => [w,i])).map(([w,i]) => `<button class="tile bra" data-i="${i}">${esc(w.pt)}</button>`).join("")}</div></div>`;
       const esq = [...c.el.querySelectorAll("#esq .tile")], dir = [...c.el.querySelectorAll("#dir .tile")];
       esq.forEach(b => b.onclick = () => { if (b.classList.contains("ok")) return; esq.forEach(x => x.classList.remove("sel")); b.classList.add("sel"); sel = b; fala(ws[b.dataset.i].en); });
       dir.forEach(b => b.onclick = () => {
         if (!sel || b.classList.contains("ok")) return;
         if (b.dataset.i === sel.dataset.i) {
+          b.setAttribute("style", sel.getAttribute("style")); b.classList.add("pinta");
           sel.classList.remove("sel"); sel.classList.add("ok"); b.classList.add("ok"); sel = null; ok++; feitas++;
           c.acerto(); c.prog(feitas / total);
           if (ok === ws.length) setTimeout(() => { r++; r < rodadas.length ? rodada() : c.fim(total); }, 600);
@@ -45,15 +46,17 @@ G.add({id:"groupsort", pack:"classicos", nome:"Group sort", desc:"Separe as pala
     if (c.mix === "banco" || c.fase > 0) idx = shuf([...Array(c.mix === "banco" ? us.length : Math.max(ui + 1, Math.min(us.length, 3))).keys()]).slice(0, 3);
     else { idx = c.mix && ui >= 1 ? shuf([...Array(ui + 1).keys()]).slice(0, Math.min(3, ui + 1)) : [ui, ui > 0 ? ui - 1 : ui + 1]; if (ui >= 2 && !c.mix) idx.push(ui - 2); }
     const cores = ["#7A45DA", "#D6457A", "#2AA3B8"];
-    const grupos = idx.map((k, gi) => ({t: us[k].t, cor: cores[gi], ws: unicos(us[k].vocab.map(v => ({en:v[0], pt:v[1], grupo:v[0]})), 4)}));
+    const IMGF = n => !n ? null : n.includes("/") ? "assets/trails/img/" + n.split("/")[1] + ".png?v=2" : "assets/banco/canva-" + n + ".png";
+    const grupos = idx.map((k, gi) => ({t: us[k].t, cor: cores[gi], ws: unicos(us[k].vocab.map(v => ({en:v[0], pt:v[1], img: IMGF(v[2]), grupo:v[0]})), 4)}));
     const vistos = new Set();
     let cartas = shuf(grupos.flatMap((g, gi) => g.ws.map(w => ({...w, gi})))).filter(w => !vistos.has(norm(w.en)) && vistos.add(norm(w.en)));
     const total = cartas.length; let n = 0;
-    c.el.innerHTML = `<h2 class="jtit">Em qual tema essa palavra entra?</h2>
-      <div class="carta" id="cart"></div>
-      <div class="bins">${grupos.map((g, gi) => `<button class="bin" data-g="${gi}" style="--c:${g.cor}"><b>${esc(g.t)}</b><div class="dentro"></div></button>`).join("")}</div>`;
-    const cart = c.el.querySelector("#cart"), bins = [...c.el.querySelectorAll(".bin")];
-    function mostra(){ const w = cartas[n]; cart.innerHTML = `<div class="pal">${esc(w.en)}</div><div class="trad">${esc(w.pt)}</div>`; fala(w.en); }
+    const ICG = ['<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>','<path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z"/>'];
+    c.el.innerHTML = `<div class="nt"><h2>Group sort</h2><p>Toque no tema certo para essa palavra</p></div>
+      <div class="gsw"><div class="gscard" id="cart"></div>
+      <div class="gsrows">${grupos.map((g, gi) => `<button class="gsr" data-g="${gi}" style="${G.corSt([0,1,2][gi])}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICG[gi]}</svg></span><b>${esc(g.t)}</b><div class="dentro"></div></button>`).join("")}</div></div>`;
+    const cart = c.el.querySelector("#cart"), bins = [...c.el.querySelectorAll(".gsr")];
+    function mostra(){ const w = cartas[n]; cart.innerHTML = `${w.img ? `<img src="${w.img}" alt="">` : ""}<div class="pal">${esc(w.en)}</div><div class="trad">${esc(w.pt)}</div><div class="cont">${n} de ${total} palavras separadas</div>`; fala(w.en); }
     bins.forEach(b => b.onclick = () => {
       const w = cartas[n]; if (!w) return;
       if (+b.dataset.g === w.gi) {
@@ -75,13 +78,14 @@ G.add({id:"unjumble", pack:"classicos", nome:"Unjumble", desc:"Coloque a frase n
     function prox(){
       const f = fs[n], ps = palavrasDe(f), cert = [f.en, ...f.alts].map(x => norm(x));
       let fic = shuf(ps.map((p, i) => ({p, i}))); if (fic.map(x => x.i).join() === ps.map((_, i) => i).join() && ps.length > 1) fic = fic.reverse();
-      c.el.innerHTML = `<h2 class="jtit">Coloque a frase em ordem</h2><p class="jdica">${esc(f.pt)}</p>
-        <div class="linha" id="lin"></div><div class="banco" id="ban">${fic.map((x, k) => `<button class="tile" data-k="${k}">${esc(x.p)}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
+      c.el.innerHTML = `<div class="nt"><h2>Unjumble</h2><p>Toque nas palavras na ordem certa</p></div>
+        <div class="ptcard"><small>EM PORTUGUÊS</small>${esc(f.pt)}</div>
+        <div class="linha uj" id="lin"></div><div class="banco uj" id="ban">${fic.map((x, k) => `<button class="tile cor" data-k="${k}" style="${G.corSt(k)}">${esc(x.p)}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
       const lin = c.el.querySelector("#lin"), ban = c.el.querySelector("#ban"), fb = c.el.querySelector("#fb");
       const montada = [];
       ban.querySelectorAll(".tile").forEach(b => b.onclick = () => {
         if (b.classList.contains("fora")) return;
-        b.classList.add("fora"); const t = document.createElement("button"); t.className = "tile"; t.textContent = b.textContent; lin.appendChild(t); montada.push([t, b]);
+        b.classList.add("fora"); const t = document.createElement("button"); t.className = "tile cor"; t.setAttribute("style", b.getAttribute("style")); t.textContent = b.textContent; lin.appendChild(t); montada.push([t, b]);
         t.onclick = () => { if (lin.dataset.fim) return; const k = montada.findIndex(m => m[0] === t); montada.splice(k, 1); t.remove(); b.classList.remove("fora"); };
         if (montada.length === ps.length) {
           lin.dataset.fim = 1;
@@ -104,22 +108,28 @@ G.add({id:"anagram", pack:"classicos", nome:"Anagram", desc:"Desembaralhe as let
     const ws = shuf(c.words.filter(w => /^[a-z]{3,12}$/i.test(w.en))).slice(0, 8), total = ws.length; let n = 0;
     function prox(){
       const w = ws[n], alvo = w.en.toLowerCase(); let ls = shuf(alvo.split("")); if (ls.join("") === alvo) ls = ls.reverse();
-      c.el.innerHTML = `<h2 class="jtit">Desembaralhe as letras</h2>
-        <div class="carta">${w.img ? `<img src="${w.img}" alt="">` : ""}<div class="trad">${esc(w.pt)}</div></div>
-        <div class="slots" id="sl">${alvo.split("").map(() => "<i></i>").join("")}</div>
-        <div class="letras" id="le">${ls.map((l, k) => `<button class="tile" data-k="${k}">${l}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
-      const slots = [...c.el.querySelectorAll("#sl i")], fb = c.el.querySelector("#fb"), pos = [];
-      c.el.querySelectorAll("#le .tile").forEach(b => b.onclick = () => {
-        if (b.classList.contains("fora") || pos.length >= alvo.length) return;
-        b.classList.add("fora"); slots[pos.length].textContent = b.textContent; pos.push(b);
-        if (pos.length === alvo.length) {
-          const tent = slots.map(s => s.textContent).join("");
+      const N = ls.length, R = 38;
+      c.el.innerHTML = `<div class="nt"><h2>Anagram</h2><p>Toque nas letras da roda na ordem certa</p></div>
+        <div class="anw"><div class="ancard">${w.img ? `<div class="im"><img src="${w.img}" alt=""></div>` : ""}<small>EM PORTUGUÊS</small><b>${esc(w.pt)}</b>
+          <div class="ansl" id="sl">${alvo.split("").map(() => "<i></i>").join("")}</div><div class="meta"><span>${N} letras</span><span class="fb" id="fb"></span></div></div>
+        <div class="roda" id="rd"><svg class="ln" viewBox="0 0 100 100"><defs><linearGradient id="anlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#F472B6"/></linearGradient></defs><path id="anp" d="" fill="none" stroke="url(#anlg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          ${ls.map((l, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / N; return `<button class="ltr" data-k="${k}" style="left:${50 + R * Math.cos(a)}%;top:${50 + R * Math.sin(a)}%;${G.corSt(k)}">${l}</button>`; }).join("")}
+          <div class="mid"><small>FORMANDO</small><b id="fm"></b></div><button class="shuf" id="sh" aria-label="Apagar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div></div>`;
+      const slots = [...c.el.querySelectorAll("#sl i")], fb = c.el.querySelector("#fb"), fm = c.el.querySelector("#fm"), path = c.el.querySelector("#anp"), pos = [];
+      const btns = [...c.el.querySelectorAll(".ltr")];
+      const pt = b => { const k = +b.dataset.k, a = -Math.PI / 2 + k * 2 * Math.PI / N; return [50 + R * Math.cos(a), 50 + R * Math.sin(a)]; };
+      const desenha = () => { let d = ""; pos.forEach((b, i) => { const [x, y] = pt(b); if (!i) d = `M${x},${y}`; else { const [x0, y0] = pt(pos[i - 1]), mx = (x0 + x) / 2, my = (y0 + y) / 2; d += ` Q${mx + (50 - mx) * .45},${my + (50 - my) * .45} ${x},${y}`; } }); path.setAttribute("d", d); fm.textContent = pos.map(b => b.textContent).join("").toUpperCase(); slots.forEach((s, i) => { s.textContent = pos[i] ? pos[i].textContent : ""; s.classList.toggle("on", !!pos[i]); }); };
+      btns.forEach(b => b.onclick = () => {
+        if (b.classList.contains("on") || pos.length >= N) return;
+        b.classList.add("on"); pos.push(b); desenha();
+        if (pos.length === N) {
+          const tent = pos.map(x => x.textContent).join("");
           if (tent === alvo) { c.acerto(); fb.className = "fb ok"; fb.textContent = "Isso aí!"; fala(w.en); }
-          else { c.erro(); fb.className = "fb err"; fb.textContent = "Era: " + w.en; }
-          n++; c.prog(n / total); setTimeout(() => n < total ? prox() : c.fim(total), 1300);
+          else { c.erro(); fb.className = "fb err"; fb.textContent = "Era: " + w.en; slots.forEach((s, i) => s.textContent = alvo[i]); }
+          n++; c.prog(n / total); setTimeout(() => n < total ? prox() : c.fim(total), 1400);
         }
       });
-      slots.forEach((s, i) => s.onclick = () => { if (pos.length === alvo.length) return; while (pos.length > i) { pos.pop().classList.remove("fora"); slots[pos.length].textContent = ""; } });
+      c.el.querySelector("#sh").onclick = () => { if (pos.length === N) return; pos.splice(0).forEach(b => b.classList.remove("on")); desenha(); };
     }
     prox();
   }
@@ -139,9 +149,9 @@ G.add({id:"completar", pack:"classicos", nome:"Complete the sentence", desc:"Pre
       const extras = shuf(c.frases.flatMap(palavrasDe).filter(p => /^[a-z]{4,}$/i.test(p) && !usadas.has(p.toLowerCase()))).filter((p, i, a) => a.findIndex(q => q.toLowerCase() === p.toLowerCase()) === i).slice(0, 2);
       const banco = shuf([...itens.map(x => x.w), ...extras]);
       let sel = null, ok = 0;
-      c.el.innerHTML = `<h2 class="jtit">Complete as frases</h2><p class="jdica">Toque numa palavra e depois na lacuna.</p>
-        <div class="texto">${itens.map((x, i) => { const re = new RegExp("\\b" + x.w + "\\b"); return esc(x.f.en).replace(re, `<span class="gap" data-i="${i}">&nbsp;</span>`); }).join("<br>")}</div>
-        <div class="banco">${banco.map(p => `<button class="tile">${esc(p)}</button>`).join("")}</div>`;
+      c.el.innerHTML = `<div class="nt"><h2>Complete the sentence</h2><p>Toque numa palavra e depois na lacuna</p></div>
+        <div class="csl">${itens.map((x, i) => { const re = new RegExp("\\b" + x.w + "\\b"); return `<div class="cs" style="${G.corSt(i)}"><span class="n">${i + 1}</span><span>${esc(x.f.en).replace(re, `<span class="gap" data-i="${i}">&nbsp;</span>`)}</span></div>`; }).join("")}</div>
+        <div class="banco"><div class="blab">BANCO DE PALAVRAS</div>${banco.map((p, k) => `<button class="tile cor" style="${G.corSt(k)}">${esc(p)}</button>`).join("")}</div>`;
       const tiles = [...c.el.querySelectorAll(".banco .tile")];
       tiles.forEach(t => t.onclick = () => { if (t.classList.contains("fora")) return; tiles.forEach(x => x.classList.remove("sel")); t.classList.add("sel"); sel = t; });
       c.el.querySelectorAll(".gap").forEach(g => g.onclick = () => {
@@ -164,14 +174,16 @@ G.add({id:"findmatch", pack:"classicos", nome:"Find the match", desc:"Ache a pal
   pode: d => d.words.length >= 4,
   joga(c){
     const ws = unicos(c.words, 12), total = ws.length; let restam = shuf(ws.map((w, i) => i)), feitas = 0;
-    c.el.innerHTML = `<h2 class="jtit">Ache a palavra em inglês</h2><div class="prompt" id="pr"></div>
-      <div class="gridm">${ws.map((w, i) => `<button class="tile" data-i="${i}">${esc(w.en)}</button>`).join("")}</div>`;
+    c.el.innerHTML = `<div class="nt"><h2>Find the match</h2><p>Ache a palavra em inglês o mais rápido que puder</p></div><div class="tgt"><span class="ring" id="rg"><i id="rgn"></i></span><div><small>EM PORTUGUÊS</small><b id="pr"></b></div></div>
+      <div class="gridm fm">${ws.map((w, i) => `<button class="tile cor" data-i="${i}" style="${G.corSt(i)}">${esc(w.en)}</button>`).join("")}</div>`;
     const pr = c.el.querySelector("#pr");
-    const mostra = () => { const w = ws[restam[0]]; pr.innerHTML = w.img && Math.random() < .5 ? `<img src="${w.img}" alt="" style="max-height:90px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))"><div style="font-size:15px;font-weight:600;opacity:.9">${esc(w.pt)}</div>` : esc(w.pt); };
+    const rg = c.el.querySelector("#rg"), rgn = c.el.querySelector("#rgn"); let t0 = Date.now();
+    const tk = setInterval(() => { if (!c.vivo()) return clearInterval(tk); const s = Math.max(0, 10 - (Date.now() - t0) / 1000); rgn.textContent = Math.ceil(s) + "s"; rg.style.setProperty("--w", (s * 10) + "%"); }, 200); c.aoParar(() => clearInterval(tk));
+    const mostra = () => { const w = ws[restam[0]]; pr.textContent = w.pt; t0 = Date.now(); };
     c.el.querySelectorAll(".gridm .tile").forEach(b => b.onclick = () => {
-      if (b.classList.contains("fora")) return;
+      if (b.classList.contains("fora") || b.classList.contains("feito")) return;
       if (+b.dataset.i === restam[0]) {
-        fala(b.textContent); c.acerto(); b.classList.add("ok"); setTimeout(() => b.classList.add("fora"), 250);
+        fala(b.textContent); c.acerto(); b.classList.add("ok", "feito");
         restam.shift(); feitas++; c.prog(feitas / total); restam.length ? mostra() : setTimeout(() => c.fim(total), 500);
       } else { c.erro(); b.classList.add("err"); setTimeout(() => b.classList.remove("err"), 400); }
     });
