@@ -8,7 +8,8 @@ const PACKS = [
   ["classicos", "Clássicos", "Match, sort, unjumble e mais"],
   ["arcade", "Arcade", "Rápidos e cheios de ação"],
   ["palavras", "Palavras", "Soletrar, caçar e adivinhar"],
-  ["memoria", "Memória e cartas", "Lembrar, virar e falar"]
+  ["memoria", "Memória e cartas", "Lembrar, virar e falar"],
+  ["aula", "Na aula e ao vivo", "Telão, times e disputa no celular"]
 ];
 const CHAVE = "bl_games_v1";
 let PREF = {L:"A1", u:0, mix:false};
@@ -53,7 +54,8 @@ function dados(L, ui, mix){
 }
 
 /* ---------- registro ---------- */
-const G = window.G = {jogos:[], add(j){ this.jogos.push(j); }, util:{shuf, esc, norm, fala, bip, IMG}};
+const G = window.G = {jogos:[], add(j){ this.jogos.push(j); }, util:{shuf, esc, norm, fala, bip, IMG}, me:() => ME, adm:() => ADM, dados:() => dados(PREF.L, PREF.u, PREF.mix)};
+let ADM = false;
 let ME = null, XP = 0, REC = {};
 
 async function carregaXP(){
@@ -115,19 +117,25 @@ function joga(j){
     erro(){ P.err++; bip("err"); },
     prog(x){ bar.style.width = Math.max(0, Math.min(1, x)) * 100 + "%"; },
     aoParar(fn){ P.parar = fn; },
-    fim(total){ terminar(total); },
-    vivo: () => P && P.j === j && !P.acabou
+    fim(total, opts){ terminar(total, opts); },
+    vivo: () => P && P.j === j && !P.acabou,
+    sair: () => sair(),
+    tela: (on) => tela.classList.toggle("telao", !!on),
+    pontos: (n) => { pts.textContent = n; }
   };
+  tela.classList.remove("telao");
+  document.querySelector(".jtop").style.display = j.semTopo ? "none" : "";
   area.innerHTML = "";
   j.joga(ctx);
 }
 
-async function terminar(total){
+async function terminar(total, opts = {}){
   if (!P || P.acabou) return;
+  if (P.j.semXP && opts.xp == null) { P.acabou = true; clearInterval(P.tm); P.parar && P.parar(); return; }
   P.acabou = true; clearInterval(P.tm); P.parar && P.parar();
   bar.style.width = "100%";
   const tot = Math.max(total || 0, P.ok), pct = tot ? Math.round(100 * P.ok / tot) : 0;
-  const xp = P.ok * 2 + (pct === 100 ? 5 : 0);
+  const xp = opts.xp != null ? opts.xp : P.ok * 2 + (pct === 100 ? 5 : 0);
   const est = pct >= 90 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
   const s = Math.floor((Date.now() - P.t0) / 1000);
   bip("fim");
@@ -149,6 +157,7 @@ addEventListener("DOMContentLoaded", async () => {
   const s = await B.requireLogin(); if (!s) return;
   ME = await B.profile();
   const a = B.access(ME);
+  ADM = a.kind === "admin";
   if (!a.full) { hub.innerHTML = `<a class="gvolta" href="area.html">&#8249; My area</a><div class="card"><h2>Games are for Blooming students.</h2></div>`; return; }
   if (ME.level && NIVEIS.includes(String(ME.level).toUpperCase().slice(0,2)) && !localStorage.getItem(CHAVE)) PREF.L = String(ME.level).toUpperCase().slice(0,2);
   await carregaXP();
