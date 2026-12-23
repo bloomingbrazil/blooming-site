@@ -50,7 +50,7 @@ G.add({id:"wheel", pack:"aula", nome:"Spin the wheel", desc:"Roleta de palavras 
 });
 
 /* 2 · Quiz show (telão) */
-G.add({id:"quizshow", pack:"aula", nome:"Quiz show", desc:"Quiz no telão com cronômetro", cor:"#2F6FD6",
+G.add({id:"quizshow", pack:"aula", nome:"Quiz show", desc:"Quiz no telão com cronômetro", cor:"#2F6FD6", umaFase:true,
   ic:S('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M10 8.5a2 2 0 1 1 2.5 1.9c-.3.1-.5.4-.5.7v.4M12 13.5v.01"/>'),
   pode: d => d.words.length >= 4,
   joga(c){

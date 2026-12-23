@@ -41,8 +41,9 @@ G.add({id:"groupsort", pack:"classicos", nome:"Group sort", desc:"Separe as pala
   pode: d => TRAILS[d.L].units.length >= 2,
   joga(c){
     const us = TRAILS[c.L].units, ui = c.ui;
-    let idx = c.mix && ui >= 1 ? shuf([...Array(ui + 1).keys()]).slice(0, Math.min(3, ui + 1)) : [ui, ui > 0 ? ui - 1 : ui + 1];
-    if (ui >= 2 && !c.mix) idx.push(ui - 2);
+    let idx;
+    if (c.mix === "banco" || c.fase > 0) idx = shuf([...Array(c.mix === "banco" ? us.length : Math.max(ui + 1, Math.min(us.length, 3))).keys()]).slice(0, 3);
+    else { idx = c.mix && ui >= 1 ? shuf([...Array(ui + 1).keys()]).slice(0, Math.min(3, ui + 1)) : [ui, ui > 0 ? ui - 1 : ui + 1]; if (ui >= 2 && !c.mix) idx.push(ui - 2); }
     const cores = ["#7A45DA", "#D6457A", "#2AA3B8"];
     const grupos = idx.map((k, gi) => ({t: us[k].t, cor: cores[gi], ws: unicos(us[k].vocab.map(v => ({en:v[0], pt:v[1], grupo:v[0]})), 4)}));
     const vistos = new Set();

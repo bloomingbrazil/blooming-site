@@ -12,7 +12,7 @@ const PACKS = [
   ["aula", "Na aula e ao vivo", "Telão, times e disputa no celular"]
 ];
 const CHAVE = "bl_games_v1";
-let PREF = {L:"A1", u:0, mix:false};
+let PREF = {L:"A1", u:0, mix:"banco"};
 try { Object.assign(PREF, JSON.parse(localStorage.getItem(CHAVE)) || {}); } catch(e) {}
 const salvaPref = () => { try { localStorage.setItem(CHAVE, JSON.stringify(PREF)); } catch(e) {} };
 
@@ -37,7 +37,7 @@ function bip(tipo){
 
 /* dados da seleção */
 function dados(L, ui, mix){
-  const us = TRAILS[L].units, sel = mix ? us.slice(0, ui + 1) : [us[ui]];
+  const us = TRAILS[L].units, sel = mix === "banco" ? us : mix ? us.slice(0, ui + 1) : [us[ui]];
   const words = [], frases = [], gram = [], units = [];
   sel.forEach((u, k) => {
     const ws = u.vocab.map(v => ({en:v[0], pt:v[1], img:IMG(v[2]), u:u.id, ut:u.t}));
@@ -49,6 +49,7 @@ function dados(L, ui, mix){
     units.push({id:u.id, t:u.t, words:ws});
   });
   // sem palavras repetidas (mesmo en)
+  if (mix === "banco" && window.BANCO && BANCO[L]) BANCO[L].trim().split("\n").forEach(l => { const [en, pt] = l.split("|"); words.push({en, pt, img:null, u:"banco", ut:"Banco", grupo:en}); });
   const vistos = new Set(), w2 = words.filter(w => !vistos.has(norm(w.en)) && vistos.add(norm(w.en)));
   return {words:w2, frases, gram, units, L, ui, mix};
 }
@@ -76,11 +77,11 @@ function desenhaHub(){
   hub.innerHTML = `
   <a class="gvolta" href="area.html">&#8249; My area</a>
   <div class="ghead"><h1>Games</h1><div class="gxp" title="Games XP">${ESTRELA}${XP} XP</div></div>
-  <p class="gsub">Escolha o nível e a unit. Todos os jogos usam as palavras e frases dela.</p>
+  <p class="gsub">Escolha o nível e o conteúdo. A cada partida as palavras vêm em ordem diferente, e no Banco do nível são 10 fases com palavras novas.</p>
   <div class="gfiltro">
     <div class="lin"><label>Nível</label>${NIVEIS.map(n => `<button class="chip ${n===PREF.L?"on":""}" data-n="${n}">${n}</button>`).join("")}</div>
-    <div class="lin"><label>Unit</label><select class="gsel" id="selu">${us.map((u,i) => `<option value="${i}" ${i===PREF.u?"selected":""}>Unit ${i+1} · ${esc(u.t)}</option>`).join("")}</select></div>
-    <div class="lin"><label>Conteúdo</label><button class="chip ${!PREF.mix?"on":""}" data-mix="0">Só esta unit</button><button class="chip ${PREF.mix?"on":""}" data-mix="1">Esta + anteriores</button></div>
+    <div class="lin" ${PREF.mix==="banco"?'style="opacity:.45;pointer-events:none"':""}><label>Unit</label><select class="gsel" id="selu">${us.map((u,i) => `<option value="${i}" ${i===PREF.u?"selected":""}>Unit ${i+1} · ${esc(u.t)}</option>`).join("")}</select></div>
+    <div class="lin"><label>Conteúdo</label><button class="chip ${PREF.mix===false?"on":""}" data-mix="0">Só esta unit</button><button class="chip ${PREF.mix===true?"on":""}" data-mix="1">Esta + anteriores</button><button class="chip ${PREF.mix==="banco"?"on":""}" data-mix="banco">Banco do nível (+${(window.BANCO && BANCO[PREF.L] ? BANCO[PREF.L].trim().split("\n").length : 0) + new Set(us.flatMap(u => u.vocab.map(v => v[0]))).size} palavras)</button></div>
   </div>
   ${PACKS.map(([id, nome, sub]) => {
     const js = G.jogos.filter(j => j.pack === id);
@@ -94,7 +95,7 @@ function desenhaHub(){
   }).join("")}`;
   hub.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { PREF.L = b.dataset.n; PREF.u = 0; salvaPref(); desenhaHub(); });
   hub.querySelector("#selu").onchange = e => { PREF.u = +e.target.value; salvaPref(); desenhaHub(); };
-  hub.querySelectorAll("[data-mix]").forEach(b => b.onclick = () => { PREF.mix = b.dataset.mix === "1"; salvaPref(); desenhaHub(); });
+  hub.querySelectorAll("[data-mix]").forEach(b => b.onclick = () => { PREF.mix = b.dataset.mix === "banco" ? "banco" : b.dataset.mix === "1"; salvaPref(); desenhaHub(); });
   hub.querySelectorAll("[data-j]").forEach(b => b.onclick = () => joga(G.jogos.find(j => j.id === b.dataset.j)));
 }
 
@@ -103,36 +104,65 @@ const tela = document.getElementById("jogo"), area = document.getElementById("ja
 const bar = document.getElementById("jbar"), pts = document.querySelector("#jpts b"), tempo = document.getElementById("jtempo");
 let P = null;
 document.getElementById("jsair").onclick = () => sair();
-function sair(){ if (P) { clearInterval(P.tm); P.parar && P.parar(); } P = null; tela.hidden = true; document.body.style.overflow = ""; try { speechSynthesis.cancel(); } catch(e) {} desenhaHub(); }
+function sair(){ if (P) { clearInterval(P.tm); paraTudo(P); P.acabou = true; } P = null; tela.hidden = true; document.body.style.overflow = ""; try { speechSynthesis.cancel(); } catch(e) {} desenhaHub(); }
 
+const K = 14;            // palavras por fase
 function joga(j){
   const d = dados(PREF.L, PREF.u, PREF.mix);
-  P = {j, d, ok:0, err:0, t0:Date.now(), tm:null, parar:null, acabou:false};
+  const umaFase = j.semXP || j.umaFase;
+  const nf = umaFase ? 1 : d.mix === "banco" ? 10 : d.mix ? 6 : 3;
+  P = {j, d, ok:0, err:0, tot:0, t0:Date.now(), tm:null, paradas:[], acabou:false, fase:0, nf, memo:{},
+       pw: shuf(d.words), pf: shuf(d.frases), pg: shuf(d.gram)};
   tela.hidden = false; document.body.style.overflow = "hidden";
   bar.style.width = "0"; pts.textContent = "0"; tempo.textContent = "0:00";
-  P.tm = setInterval(() => { const s = Math.floor((Date.now() - P.t0) / 1000); tempo.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 500);
+  clearInterval(P.tm); P.tm = setInterval(() => { const s = Math.floor((Date.now() - P.t0) / 1000); tempo.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 500);
+  tela.classList.remove("telao");
+  document.querySelector(".jtop").style.display = j.semTopo ? "none" : "";
+  rodaFase();
+}
+/* fatia circular: cada fase usa palavras novas; quando acabam, volta embaralhado */
+function fatia(lista, f, n){ if (lista.length <= n) return shuf(lista); const out = []; for (let i = 0; i < n; i++) out.push(lista[(f * n + i) % lista.length]); return out; }
+function rodaFase(){
+  const j = P.j, d = P.d, f = P.fase, minha = P;
+  const words = j.semXP || j.umaFase ? d.words : fatia(P.pw, f, Math.max(K, j.porFase || 0));
   const ctx = {
-    el: area, ...d, util: G.util,
-    acerto(n = 1){ P.ok += n; pts.textContent = P.ok; bip("ok"); },
-    erro(){ P.err++; bip("err"); },
-    prog(x){ bar.style.width = Math.max(0, Math.min(1, x)) * 100 + "%"; },
-    aoParar(fn){ P.parar = fn; },
-    fim(total, opts){ terminar(total, opts); },
-    vivo: () => P && P.j === j && !P.acabou,
+    el: area, ...d, words, frases: j.semXP || j.umaFase ? d.frases : fatia(P.pf, f, 8), gram: j.semXP || j.umaFase ? d.gram : fatia(P.pg, f, 8),
+    todas: d.words, fase: f, nf: P.nf, util: G.util,
+    memo: (k, fn) => (minha.memo[k] = minha.memo[k] || fn()),
+    acerto(n = 1){ minha.ok += n; pts.textContent = minha.ok; bip("ok"); },
+    erro(){ minha.err++; bip("err"); },
+    prog(x){ bar.style.width = ((f + Math.max(0, Math.min(1, x))) / minha.nf) * 100 + "%"; },
+    aoParar(fn){ minha.paradas.push(fn); },
+    fim(total, opts){ fimFase(minha, f, total, opts); },
+    vivo: () => P === minha && !minha.acabou && minha.fase === f,
     sair: () => sair(),
     tela: (on) => tela.classList.toggle("telao", !!on),
     pontos: (n) => { pts.textContent = n; }
   };
-  tela.classList.remove("telao");
-  document.querySelector(".jtop").style.display = j.semTopo ? "none" : "";
   area.innerHTML = "";
   j.joga(ctx);
+  const fb = document.getElementById("jfase"); fb.hidden = P.nf <= 1; fb.textContent = "Fase " + (f + 1) + "/" + P.nf;
+}
+function paraTudo(p){ p.paradas.forEach(fn => { try { fn(); } catch(e) {} }); p.paradas = []; }
+function fimFase(p, f, total, opts){
+  if (P !== p || p.acabou || p.fase !== f) return;
+  p.tot += Math.max(total || 0, 0);
+  paraTudo(p);
+  if (f + 1 >= p.nf || (opts && opts.xp != null)) return terminar(p.tot, opts || {});
+  p.fase++;
+  bip("fim");
+  area.innerHTML = `<div class="fim"><h2>Fase ${f + 1} concluída!</h2>
+    <div class="nums"><div><b style="color:var(--ok)">${p.ok}</b>acertos</div><div><b style="color:var(--err)">${p.err}</b>erros</div></div>
+    <p class="jdica" style="margin:0">Próxima: fase ${f + 2} de ${p.nf}, com palavras novas.</p>
+    <div class="acoes"><button class="btn-g" id="cont">Continuar</button><button class="btn-g sec" id="parar">Parar e ver resultado</button></div></div>`;
+  document.getElementById("cont").onclick = () => rodaFase();
+  document.getElementById("parar").onclick = () => terminar(p.tot, {});
 }
 
 async function terminar(total, opts = {}){
   if (!P || P.acabou) return;
-  if (P.j.semXP && opts.xp == null) { P.acabou = true; clearInterval(P.tm); P.parar && P.parar(); return; }
-  P.acabou = true; clearInterval(P.tm); P.parar && P.parar();
+  if (P.j.semXP && opts.xp == null) { P.acabou = true; clearInterval(P.tm); paraTudo(P); return; }
+  P.acabou = true; clearInterval(P.tm); paraTudo(P);
   bar.style.width = "100%";
   const tot = Math.max(total || 0, P.ok), pct = tot ? Math.round(100 * P.ok / tot) : 0;
   const xp = opts.xp != null ? opts.xp : P.ok * 2 + (pct === 100 ? 5 : 0);
@@ -148,7 +178,7 @@ async function terminar(total, opts = {}){
   document.getElementById("denovo").onclick = () => joga(j);
   document.getElementById("outro").onclick = () => sair();
   XP += xp; REC[j.id] = Math.max(REC[j.id] || 0, pct);
-  try { await B.sb.from("game_scores").insert({profile_id: ME.id, game: j.id, level: d.L, unit: d.mix ? "1-" + (d.ui + 1) : String(d.ui + 1), score: P.ok, total: tot, xp}); } catch(e) {}
+  try { await B.sb.from("game_scores").insert({profile_id: ME.id, game: j.id, level: d.L, unit: d.mix === "banco" ? "banco" : d.mix ? "1-" + (d.ui + 1) : String(d.ui + 1), score: P.ok, total: tot, xp}); } catch(e) {}
 }
 
 /* ---------- início ---------- */

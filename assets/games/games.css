@@ -225,3 +225,4 @@ body.gbg{background:radial-gradient(circle at 10% 6%,rgba(255,255,255,.95) 0,rgb
 .rank div:nth-child(1) i{background:#F2B705;color:#fff}.rank div:nth-child(2) i{background:#B8B8C8;color:#fff}.rank div:nth-child(3) i{background:#D08A4E;color:#fff}
 .entrar{display:flex;flex-direction:column;gap:12px;max-width:380px;margin:0 auto;width:100%}
 .entrar input{border:2px solid var(--line);border-radius:16px;padding:14px;font:800 30px Poppins,sans-serif;text-align:center;letter-spacing:.2em}
+.faseb{align-self:center;background:var(--gs);color:var(--g2);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:4px 14px;box-shadow:0 0 12px rgba(122,69,218,.25)}
