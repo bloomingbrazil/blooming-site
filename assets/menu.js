@@ -96,7 +96,7 @@
     const casca = document.createElement("div");
     casca.innerHTML = `<div class="mfundo"></div><nav class="mgaveta" aria-label="Menu do site">
       <div class="mtopo"><img src="assets/logo-branca.png" alt="Blooming"><button class="mfechar" aria-label="Fechar menu">×</button></div>
-      <div class="mlista" id="mlista">${MAPA.slice(0,3).map(secao).join("")}<div class="msep"></div><div class="mrotulo">Plataforma</div>${MAPA.slice(3,10).map(secao).join("")}<div class="msep"></div>${secao(MAPA[10])}<div id="mequipe"></div></div></nav>`;
+      <div class="mlista" id="mlista">${MAPA.slice(0,3).map(secao).join("")}<div class="msep"></div><div class="mrotulo">Plataforma</div>${MAPA.slice(3,-1).map(secao).join("")}<div class="msep"></div>${secao(MAPA[MAPA.length - 1])}<div id="mequipe"></div></div></nav>`;
     document.body.appendChild(casca);
     const abre = v => { document.body.classList.toggle("maberto", v); btn.setAttribute("aria-expanded", String(v)); if(v) casca.querySelector(".mfechar").focus(); else btn.focus(); };
     btn.onclick = () => abre(true);
