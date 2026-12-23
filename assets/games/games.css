@@ -54,7 +54,7 @@ body.gbg{background:radial-gradient(circle at 10% 6%,rgba(255,255,255,.95) 0,rgb
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
 .cols .colu{display:flex;flex-direction:column;gap:10px}
 .bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.bin{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:3px dashed color-mix(in srgb,var(--c) 55%,#fff);border-radius:20px;padding:12px;min-height:130px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.bin{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:3px solid color-mix(in srgb,var(--c) 55%,#fff);border-radius:20px;padding:12px;min-height:130px;display:flex;flex-direction:column;gap:8px;align-items:center}
 .bin b{color:var(--c);font-size:15px;text-align:center}
 .bin .dentro{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .bin .dentro span{background:color-mix(in srgb,var(--c) 15%,#fff);color:var(--ink);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}
@@ -398,3 +398,70 @@ body.games-bg{background:radial-gradient(circle at 12% 8%,rgba(255,255,255,.95) 
 .fm .tile.feito{opacity:.3;cursor:default}.fm .tile.feito::after{content:" ✓"}
 .ancard .im{overflow:hidden}.ancard .im img{height:auto;max-height:calc(min(170px,22vh) - 20px)}
 @media (max-aspect-ratio:1/1){.anw{gap:22px}.ancard{padding:16px}.ancard .im{height:min(110px,14vh)}.ancard .im img{max-height:calc(min(110px,14vh) - 14px)}.ancard small{margin-top:8px}.ansl i{height:40px;font-size:22px}.roda{width:max(220px,min(92vw,360px,calc(100dvh - 440px)))}}
+/* ===== Arcade novo ===== */
+.tgt .ring.heart i{color:#BE2F7C}
+.arena{border-radius:30px;box-shadow:0 24px 50px -30px rgba(76,29,149,.55)}
+.arena .est{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
+/* press */
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.6vw,14px);padding:clamp(12px,2vw,22px);border-radius:32px;background:rgba(255,255,255,.85);box-shadow:0 30px 50px -30px rgba(76,29,149,.5),inset 0 -8px 0 #ECE4FB;width:min(100%,760px,calc((100dvh - 290px) * 1.45));min-width:280px;margin:0 auto;box-sizing:border-box}
+.pads .bt{aspect-ratio:auto;background:none;box-shadow:none;border-radius:22px;display:block}
+.pads .bt .cap{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:clamp(64px,13vh,118px);border-radius:22px;display:grid;place-items:center;text-align:center;background:color-mix(in srgb,var(--c) 16%,#fff);box-shadow:inset 0 -5px 0 color-mix(in srgb,var(--c) 22%,#fff);transition:transform .15s,background .15s;filter:none;transform:none}
+.pads .bt .cap span{color:#fff;font-weight:800;font-size:clamp(13px,2vw,19px);line-height:1.15;padding:0 6px;text-shadow:none}
+.pads .bt.on .cap{background:radial-gradient(circle at 25% 15%,rgba(255,255,255,.4),transparent 45%),linear-gradient(150deg,var(--c),var(--d));box-shadow:0 12px 22px -12px var(--d),inset 0 -5px 0 rgba(0,0,0,.15);transform:translateY(-3px)}
+.pads .bt.aperta .cap{transform:translateY(1px)}
+.pads .bt.ok .cap{background:linear-gradient(150deg,#34D399,#047857)}
+.pads .bt.err .cap{background:linear-gradient(150deg,#FDA4AF,#BE123C);animation:treme .3s}
+/* balloon */
+.arena.noite2{background:linear-gradient(180deg,#0E0830,#2E1366 65%,#5B1A6E)}
+.noite2 .lua{position:absolute;left:5%;top:7%;width:clamp(44px,7vw,74px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF8E1,#FDE68A 70%);box-shadow:0 0 30px 8px rgba(253,230,138,.35)}
+.noite2 .cidade,.cidade{position:absolute;left:0;bottom:0;width:100%;height:24%;pointer-events:none}
+.noite2 .voa{z-index:2}
+.balao3{position:relative;width:clamp(80px,13vw,112px);aspect-ratio:.82;border-radius:50% 50% 48% 48%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(12px,1.8vw,16px);text-align:center;line-height:1.1;background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.7),transparent 22%),radial-gradient(circle at 50% 40%,var(--c),var(--d) 80%);box-shadow:0 0 26px color-mix(in srgb,var(--c) 70%,transparent),inset -8px -10px 0 rgba(0,0,0,.12)}
+.balao3 span{padding:0 8px;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.balao3::before{content:"";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-bottom:8px solid var(--d);border-top:0}
+.balao3::after{content:"";position:absolute;top:100%;left:50%;width:2px;height:clamp(34px,6vw,52px);background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.15));margin-top:2px}
+/* fruit */
+.arena.dojo{background:radial-gradient(circle at 50% 30%,#3B1E8C,#140A30 75%);background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px),radial-gradient(circle at 50% 30%,#3B1E8C,#140A30 75%);background-size:40px 40px,40px 40px,auto}
+.dojo .rastro{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.dojo .rastro polyline{fill:none;stroke:#67E8F9;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #22D3EE) drop-shadow(0 0 12px #22D3EE)}
+.fruta3{position:relative;width:clamp(96px,14vw,130px)}
+.fruta3 .fm{position:relative;width:100%;aspect-ratio:1;filter:drop-shadow(0 16px 14px rgba(0,0,0,.45))}
+.fruta3 .fm i{position:absolute;inset:0;transition:transform .55s cubic-bezier(.3,.6,.4,1),opacity .55s}
+.fruta3 .h1{clip-path:polygon(0 0,58% 0,42% 100%,0 100%)}.fruta3 .h2{clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%)}
+.fruta3 span{position:absolute;left:50%;top:94%;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.95);color:#24164F;font-weight:800;font-size:clamp(12px,1.6vw,16px);padding:4px 12px;border-radius:99px;box-shadow:0 6px 14px -6px rgba(0,0,0,.5)}
+.cortada .h1{transform:translate(-30%,40%) rotate(-28deg);opacity:0}.cortada .h2{transform:translate(30%,50%) rotate(30deg);opacity:0}
+.cortada span{opacity:0;transition:opacity .2s}
+.cortada.boa .fm::after{content:"";position:absolute;left:10%;top:10%;width:80%;height:80%;border-radius:50%;background:radial-gradient(circle,rgba(253,224,71,.85) 0 10%,transparent 11%),radial-gradient(circle at 20% 70%,rgba(253,224,71,.8) 0 6%,transparent 7%),radial-gradient(circle at 80% 30%,rgba(253,224,71,.8) 0 6%,transparent 7%);animation:pop .55s forwards}
+.cortada.ma .fm{filter:grayscale(.6) drop-shadow(0 0 12px #F43F5E)}
+.mais{position:absolute;left:50%;top:10%;transform:translateX(-50%);color:#FDE047;font-size:26px;font-weight:800;text-shadow:0 0 12px rgba(253,224,71,.8);animation:sobe .65s forwards}
+@keyframes sobe{to{transform:translate(-50%,-40px);opacity:0}}
+/* airplane synthwave */
+.arena.synth{background:linear-gradient(180deg,#0E0630,#2A0E5C 45%,#6B1D74 72%,#C2417F 86%,#F59E6B)}
+.synth .sol2{position:absolute;left:50%;top:42%;transform:translateX(-50%);width:clamp(120px,24vw,260px);aspect-ratio:1;border-radius:50%;background:linear-gradient(180deg,#FDE68A,#FB923C 55%,#EC4899);-webkit-mask:linear-gradient(#000 0 58%,transparent 58% 62%,#000 62% 70%,transparent 70% 74%,#000 74% 81%,transparent 81% 86%,#000 86%);mask:linear-gradient(#000 0 58%,transparent 58% 62%,#000 62% 70%,transparent 70% 74%,#000 74% 81%,transparent 81% 86%,#000 86%);box-shadow:0 0 60px rgba(251,146,60,.5)}
+.synth .mont{position:absolute;left:0;bottom:22%;width:100%;height:24%}
+.synth .chao{position:absolute;left:0;right:0;bottom:0;height:22%;background:#1A0838;overflow:hidden;perspective:200px}
+.synth .chao::before{content:"";position:absolute;left:-50%;width:200%;top:0;height:300%;transform-origin:top;transform:rotateX(62deg);background-image:linear-gradient(#EC4899 2px,transparent 2px),linear-gradient(90deg,#EC4899 2px,transparent 2px);background-size:40px 40px;background-position:0 var(--y,0);opacity:.75}
+.synth .fundo{position:absolute;inset:0;width:200%}
+.aviao2.neon{filter:drop-shadow(0 0 6px #22D3EE) drop-shadow(0 0 14px rgba(34,211,238,.6))}
+.aviao2.neon.brilha{filter:drop-shadow(0 0 14px #34D399) drop-shadow(0 0 26px #34D399)}
+.aviao2.neon.bateu{filter:drop-shadow(0 0 14px #F43F5E);animation:treme .35s}
+.nuvem3{width:clamp(120px,18vw,170px);aspect-ratio:200/110;z-index:2;filter:drop-shadow(0 0 8px var(--n))}
+.nuvem3 span{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font-weight:800;color:#fff;font-size:clamp(13px,1.8vw,17px);white-space:nowrap;text-shadow:0 0 8px rgba(255,255,255,.4)}
+.nuvem3.ruim{--n:#F43F5E}
+/* gravity */
+.arena.poco{background:radial-gradient(circle at 50% 0%,#3B1E8C,#140A30 75%);height:min(56vh,480px)}
+.poco .well{position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:0;width:min(100%,520px);background:rgba(255,255,255,.04);border-left:2px solid rgba(255,255,255,.12);border-right:2px solid rgba(255,255,255,.12);background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:50px 50px}
+.poco .perigo{position:absolute;left:24px;top:20px;width:min(220px,calc((100% - 540px) / 2 - 20px));color:rgba(255,255,255,.75);font-size:13px;line-height:1.5}
+.poco .perigo b{display:block;font-size:11px;letter-spacing:.12em;margin-bottom:6px}
+@media (max-width:900px){.poco .perigo{display:none}}
+.cai2{position:absolute;left:50%;transform:translateX(-50%);top:0;padding:10px 22px;border-radius:12px;color:#fff;font-weight:800;font-size:clamp(16px,2.4vw,21px);white-space:nowrap;background:linear-gradient(140deg,#F43F5E,#BE123C);box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 0 22px rgba(244,63,94,.6);z-index:2}
+.cai2.ok{background:linear-gradient(140deg,#34D399,#047857);box-shadow:0 0 26px rgba(52,211,153,.7)}
+.cai2.some{opacity:0}
+.tijolo{position:absolute;padding:0 16px;height:44px;line-height:44px;border-radius:10px;color:#fff;font-weight:800;white-space:nowrap;opacity:.6;background:linear-gradient(140deg,var(--c),var(--d));box-shadow:inset 0 0 0 3px rgba(255,255,255,.2)}
+.digita input{border:0;border-radius:20px;height:56px;box-shadow:0 12px 26px -18px rgba(91,45,184,.6);font-size:19px;padding:0 20px}
+.digita .btn-g{min-width:110px;border-radius:20px}
+/* maze portais */
+.labi .alvo{border-radius:50%;background:rgba(10,5,30,.55);border:3px solid var(--c);box-shadow:0 0 14px var(--c),inset 0 0 14px color-mix(in srgb,var(--c) 60%,transparent);text-shadow:0 0 8px var(--c),0 1px 2px rgba(0,0,0,.4);letter-spacing:.02em}
+.labi .alvo.ok{transform:scale(1.08);background:color-mix(in srgb,var(--c) 45%,transparent);box-shadow:0 0 30px var(--c)}
+.pads{width:min(100%,760px,calc((100dvh - 240px) * 1.45))}
+.synth .sol2{top:24%}
