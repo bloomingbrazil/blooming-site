@@ -13,7 +13,7 @@ G.add({id:"pairs", pack:"memoria", nome:"Matching pairs", desc:"Jogo da memória
   joga(c){
     const ws = comImg(c, 6), total = ws.length;
     const cartas = shuf(ws.flatMap((w, i) => [{i, lado:"en", w}, {i, lado:"pt", w}]));
-    c.el.innerHTML = `<h2 class="jtit">Ache os pares</h2><div class="mem">${cartas.map((k, n) => `<div class="mc" data-n="${n}"><div class="f"></div><div class="t">${k.lado === "en" ? `<b>${esc(k.w.en)}</b>` : (k.w.img ? `<img src="${k.w.img}" alt=""><b class="mcp">${esc(k.w.pt)}</b>` : `<b class="mcp">${esc(k.w.pt)}</b>`)}</div></div>`).join("")}</div>`;
+    c.el.innerHTML = `<div class="nt"><h2>Matching pairs</h2><p>Ache a palavra e a imagem que combinam</p></div><div class="mem m2">${cartas.map((k, n) => `<div class="mc" data-n="${n}"><div class="f"><img src="assets/games/eleph-branco.png" alt=""></div><div class="t">${k.lado === "en" ? `<small class="lab">ENGLISH</small><b>${esc(k.w.en)}</b>` : (k.w.img ? `<img src="${k.w.img}" alt=""><b class="mcp">${esc(k.w.pt)}</b>` : `<b class="mcp">${esc(k.w.pt)}</b>`)}</div></div>`).join("")}</div>`;
     let ab = [], feitos = 0, trava = false;
     c.el.querySelectorAll(".mc").forEach(el => el.onclick = () => {
       if (trava || el.classList.contains("v")) return;
@@ -33,12 +33,13 @@ G.add({id:"flip", pack:"memoria", nome:"Flip tiles", desc:"Vire as cartas e diga
     const ws = unicos(c.words, 10), total = ws.length; let n = 0;
     function prox(){
       const w = ws[n];
-      c.el.innerHTML = `<h2 class="jtit">Você sabe o que significa?</h2><p class="jdica">Toque na carta para virar.</p>
-        <div class="flip" id="fl"><div class="in"><div class="fr">${esc(w.en)}</div><div class="vs">${w.img ? `<img src="${w.img}" alt="">` : ""}<b>${esc(w.pt)}</b></div></div></div>
-        <div class="acoes" id="ac" style="visibility:hidden"><button class="btn-g sec" id="nao">Não sabia</button><button class="btn-g" id="sim">Sabia!</button></div>`;
+      c.el.innerHTML = `<div class="nt"><h2>Flip tiles</h2><p>Toque na carta para virar · ${n + 1} de ${total}</p></div>
+        <div class="pilha"><i></i><i></i><div class="flip f2" id="fl"><div class="in"><div class="fr"><button class="ouv" id="ou" aria-label="Ouvir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><b>${esc(w.en)}</b><small>toque para virar</small></div><div class="vs">${w.img ? `<img src="${w.img}" alt="">` : ""}<b>${esc(w.pt)}</b><small>${esc(w.en)}</small></div></div></div></div>
+        <div class="acoes" id="ac" style="visibility:hidden"><button class="btn-g sec nao2" id="nao">Ainda não sei</button><button class="btn-g sim2" id="sim">Eu sabia!</button></div><p class="jdica" style="text-align:center;margin:0">"Ainda não sei" manda a palavra para a sua revisão no Vocabulary.</p>`;
+      c.el.querySelector("#ou").onclick = e => { e.stopPropagation(); fala(w.en); };
       const fl = c.el.querySelector("#fl"), ac = c.el.querySelector("#ac"); fala(w.en);
       fl.onclick = () => { fl.classList.toggle("v"); ac.style.visibility = "visible"; };
-      const vai = ok => { ok ? c.acerto() : c.erro(); n++; c.prog(n / total); n < total ? prox() : c.fim(total); };
+      const vai = ok => { ok ? c.acerto() : (c.erro(), G.revisar(w, c.L)); n++; c.prog(n / total); n < total ? prox() : c.fim(total); };
       c.el.querySelector("#sim").onclick = () => vai(true); c.el.querySelector("#nao").onclick = () => vai(false);
     }
     prox();
@@ -55,12 +56,14 @@ G.add({id:"box", pack:"memoria", nome:"Open the box", desc:"Abra as caixas e res
     unicos(c.words, 12 - qs.length).forEach(w => { const ds = shuf(c.words.filter(x => x.grupo !== w.grupo)).slice(0, 3); qs.push({t: `Como se diz <b>${esc(w.pt)}</b> em inglês?`, img: w.img, ops: shuf([{o: w.en, ok: true}, ...ds.map(d => ({o: d.en, ok: false}))]), fala: w.en}); });
     const lista = shuf(qs), total = lista.length; let feitas = 0;
     function grade(){
-      c.el.innerHTML = `<h2 class="jtit">Escolha uma caixa</h2><div class="caixas">${lista.map((q, i) => `<button class="caixa ${q.feita ? "aberta " + (q.acertou ? "okb" : "errb") : ""}" data-i="${i}">${i + 1}</button>`).join("")}</div>`;
+      c.el.innerHTML = `<div class="nt"><h2>Open the box</h2><p>Escolha uma caixa</p></div><div class="caixas c2">${lista.map((q, i) => `<button class="caixa ${q.feita ? "aberta " + (q.acertou ? "okb" : "errb") : ""}" data-i="${i}" style="${G.corSt(i)}">${q.feita ? (q.acertou ? "✓" : "✗") : i + 1}</button>`).join("")}</div>`;
       c.el.querySelectorAll(".caixa").forEach(b => b.onclick = () => { const q = lista[b.dataset.i]; if (!q.feita) abre(q); });
     }
     function abre(q){
-      c.el.innerHTML = `<div class="carta">${q.img ? `<img src="${q.img}" alt="">` : ""}<div style="font-size:19px;font-weight:600">${q.t}</div>${q.sub ? `<div class="trad">${q.sub}</div>` : ""}</div>
-        <div class="gridm">${shuf(q.ops).map(o => `<button class="tile" data-ok="${o.ok ? 1 : 0}">${esc(o.o)}</button>`).join("")}</div>`;
+      const idx = lista.indexOf(q);
+      c.el.innerHTML = `<div class="nt"><h2>Open the box</h2></div><div class="obw"><div class="caixas c2 mini">${lista.map((x, i) => `<span class="caixa ${i === idx ? "aqui" : x.feita ? "aberta " + (x.acertou ? "okb" : "errb") : ""}" style="${G.corSt(i)}">${i === idx ? "?" : x.feita ? (x.acertou ? "✓" : "✗") : i + 1}</span>`).join("")}</div>
+        <div class="obq"><div class="carta"><small class="cx">CAIXA ${idx + 1}</small>${q.img ? `<img src="${q.img}" alt="">` : ""}<div style="font-size:19px;font-weight:600">${q.t}</div>${q.sub ? `<div class="trad">${q.sub}</div>` : ""}</div>
+        <div class="gridm ob">${shuf(q.ops).map((o, k) => `<button class="tile cor" style="${G.corSt(k)}" data-ok="${o.ok ? 1 : 0}">${esc(o.o)}</button>`).join("")}</div></div></div>`;
       c.el.querySelectorAll(".gridm .tile").forEach(b => b.onclick = () => {
         if (q.feita) return; q.feita = true; q.acertou = b.dataset.ok === "1";
         c.el.querySelectorAll(".gridm .tile").forEach(x => { if (x.dataset.ok === "1") x.classList.add("ok"); });
@@ -81,15 +84,15 @@ G.add({id:"watch", pack:"memoria", nome:"Watch and memorize", desc:"Memorize e d
     function jogo(){
       const todos = comImg(c, POR * 2), vistos = todos.slice(0, POR), novos = todos.slice(POR);
       let s = 8;
-      c.el.innerHTML = `<h2 class="jtit">Memorize estas palavras</h2><p class="jdica" id="cr">Elas somem em ${s} segundos</p>
-        <div class="gridm">${vistos.map(w => `<div class="tile" style="flex-direction:column">${w.img ? `<img src="${w.img}" alt="">` : ""}${esc(w.en)}</div>`).join("")}</div>`;
-      const cr = c.el.querySelector("#cr");
-      const tm = setInterval(() => { s--; if (!c.vivo()) return clearInterval(tm); cr.textContent = `Elas somem em ${s} segundos`; if (s <= 0) { clearInterval(tm); escolhe(); } }, 1000);
+      c.el.innerHTML = `<div class="nt"><h2>Watch and memorize</h2></div><div class="tgt"><span class="ring" id="rg"><i id="cr">${s}s</i></span><div><small>MEMORIZE</small><b>Elas somem em ${s} segundos</b></div></div>
+        <div class="wcards">${vistos.map((w, i) => `<div class="wc" style="${G.corSt(i)}">${w.img ? `<img src="${w.img}" alt="">` : ""}<b>${esc(w.en)}</b></div>`).join("")}</div>`;
+      const cr = c.el.querySelector("#cr"), rg = c.el.querySelector("#rg"), tb = c.el.querySelector(".tgt b");
+      const tm = setInterval(() => { s--; if (!c.vivo()) return clearInterval(tm); cr.textContent = s + "s"; rg.style.setProperty("--w", (s / 8 * 100) + "%"); tb.textContent = `Elas somem em ${s} segundos`; if (s <= 0) { clearInterval(tm); escolhe(); } }, 1000);
       c.aoParar(() => clearInterval(tm));
       function escolhe(){
         const mix = shuf([...vistos.map(w => ({w, v: true})), ...novos.map(w => ({w, v: false}))]); let achou = 0;
-        c.el.innerHTML = `<h2 class="jtit">Quais palavras apareceram?</h2><p class="jdica">Toque nas ${POR} que você viu.</p>
-          <div class="gridm">${mix.map((x, i) => `<button class="tile" data-i="${i}">${esc(x.w.en)}</button>`).join("")}</div>`;
+        c.el.innerHTML = `<div class="nt"><h2>Quais palavras apareceram?</h2><p>Toque nas ${POR} que você viu</p></div>
+          <div class="gridm fm">${mix.map((x, i) => `<button class="tile cor" style="${G.corSt(i)}" data-i="${i}">${esc(x.w.en)}</button>`).join("")}</div>`;
         c.el.querySelectorAll(".gridm .tile").forEach(b => b.onclick = () => {
           if (b.classList.contains("ok") || b.classList.contains("err")) return; const x = mix[b.dataset.i];
           if (x.v) { b.classList.add("ok"); c.acerto(); fala(x.w.en); achou++; feitas++; c.prog(feitas / total); }
@@ -115,8 +118,8 @@ G.add({id:"speaking", pack:"memoria", nome:"Speaking cards", desc:"Tire uma cart
       for (let i = 1; i <= m; i++) for (let j = 1; j <= n2; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[m][n2]; };
     function prox(){
       const k = cartas[n]; let feito = false;
-      c.el.innerHTML = `<h2 class="jtit">Leia em voz alta</h2>
-        <div class="flip v" style="cursor:default"><div class="in"><div class="fr"></div><div class="vs">${k.img ? `<img src="${k.img}" alt="">` : ""}<b style="font-size:clamp(20px,5vw,26px)">${esc(k.en)}</b><span class="trad">${esc(k.pt)}</span></div></div></div>
+      c.el.innerHTML = `<div class="nt"><h2>Speaking cards</h2></div>
+        <div class="chat"><div class="msg t"><img src="assets/trails/vi.jpg" alt=""><div><small>TEACHER VI</small><p>Read it out loud for me:</p><div class="bal">${k.img ? `<img src="${k.img}" alt="">` : ""}<b>${esc(k.en)}</b><span>${esc(k.pt)}</span></div></div></div><div class="msg a" id="resp" hidden><div class="bal2" id="rb"></div></div></div>
         <button class="mic" id="mic">${S('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}</button>
         <div class="fb" id="fb">${SR ? "Toque no microfone e fale" : "Fale em voz alta e depois toque em Falei!"}</div>
         <div class="acoes"><button class="btn-g sec" id="ouvir">Ouvir</button>${SR ? `<button class="btn-g sec" id="pular">Pular</button>` : `<button class="btn-g" id="falei">Falei!</button>`}</div>`;
@@ -132,6 +135,9 @@ G.add({id:"speaking", pack:"memoria", nome:"Speaking cards", desc:"Tire uma cart
         rec.onresult = e => { mic.classList.remove("on"); const alvos = [k.en, ...k.alts].map(norm);
           const ouviu = [...e.results[0]].map(r => norm(r.transcript));
           const ok = ouviu.some(o => alvos.some(a => dist(o, a) <= Math.max(2, Math.round(a.length * .2))));
+          const ref = norm(k.en).split(" "), dit = (ouviu[0] || "").split(" ");
+          const rb = c.el.querySelector("#rb"); c.el.querySelector("#resp").hidden = false;
+          rb.innerHTML = dit.map(p => ref.includes(p) ? esc(p) : `<mark>${esc(p)}</mark>`).join(" ") + `<div class="estr">${[0,1,2].map(i => `<i class="${i < (ok ? 3 : dit.filter(p => ref.includes(p)).length / Math.max(1, ref.length) > .5 ? 2 : 1) ? "on" : ""}">★</i>`).join("")}</div>`;
           if (ok) { fb.className = "fb ok"; fb.textContent = "Muito bem!"; vai(true); }
           else { fb.className = "fb err"; fb.textContent = "Entendi: \"" + ouviu[0] + "\". Tente de novo!"; } };
         rec.onerror = ev => { mic.classList.remove("on"); fb.className = "fb err"; fb.textContent = ev.error === "not-allowed" ? "Libere o microfone para falar" : "Não ouvi. Tente de novo!"; };

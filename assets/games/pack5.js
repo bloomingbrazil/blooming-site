@@ -18,15 +18,16 @@ function jogo(tipo){
       const it = itens[n], certos = tipo === "s" ? it.s : it.a, opostos = tipo === "s" ? it.a : it.s;
       const outros = shuf(todos.filter(x => x !== it).flatMap(x => [...x.s, ...x.a])).filter(p => !certos.includes(p) && !opostos.includes(p) && p !== it.w);
       const ops = shuf([...certos, ...opostos.slice(0, 2), ...outros.filter((p, i, a) => a.indexOf(p) === i).slice(0, Math.max(3, 9 - certos.length - Math.min(2, opostos.length)))]);
-      c.el.innerHTML = `<h2 class="jtit">${tipo === "s" ? "Toque em todos os sinônimos de" : "Toque em todos os antônimos de"}</h2>
-        <div class="prompt">${esc(it.w)}<div style="font-size:15px;font-weight:600;opacity:.9">${esc(it.pt)}</div></div>
-        <p class="jdica" style="text-align:center;margin:0">São ${certos.length} ${tipo === "s" ? (certos.length > 1 ? "sinônimos" : "sinônimo") : (certos.length > 1 ? "antônimos" : "antônimo")} no meio delas.</p>
-        <div class="gridm">${ops.map(o => `<button class="tile">${esc(o)}</button>`).join("")}</div><div class="fb" id="fb"></div>`;
+      const N = ops.length;
+      c.el.innerHTML = `<div class="nt"><h2>${tipo === "s" ? "Synonyms" : "Antonyms"}</h2><p>Toque em todos os ${tipo === "s" ? "sinônimos" : "antônimos"} da palavra · são ${certos.length}</p></div>
+        <div class="const ${tipo === "s" ? "" : "ant"}" id="cs"><svg class="lig" viewBox="0 0 100 100" preserveAspectRatio="none" id="lg">${ops.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return `<line x1="50" y1="50" x2="${50 + 40 * Math.cos(a)}" y2="${50 + 38 * Math.sin(a)}" class="fio" data-i="${i}"/>`; }).join("")}</svg>
+        <div class="sol3"><b>${esc(it.w)}</b><span>${esc(it.pt)} · <em id="ct">0/${certos.length}</em></span></div>
+        <div class="gridm">${ops.map((o, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return `<button class="tile cor estrela" data-i="${i}" style="${G.corSt(i)};left:${50 + 40 * Math.cos(a)}%;top:${50 + 38 * Math.sin(a)}%">${esc(o)}</button>`; }).join("")}</div></div><div class="fb" id="fb"></div>`;
       fala(it.w);
       let achou = 0; const fb = c.el.querySelector("#fb");
       c.el.querySelectorAll(".gridm .tile").forEach(b => b.onclick = () => {
         if (b.classList.contains("ok") || achou >= certos.length) return;
-        if (certos.includes(b.textContent)) { b.classList.add("ok"); c.acerto(); fala(b.textContent); achou++; feitos++; c.prog(feitos / totalFase);
+        if (certos.includes(b.textContent)) { b.classList.add("ok"); c.el.querySelector(`.fio[data-i="${b.dataset.i}"]`).classList.add("on"); c.el.querySelector("#ct").textContent = (achou + 1) + "/" + certos.length; c.acerto(); fala(b.textContent); achou++; feitos++; c.prog(feitos / totalFase);
           if (achou === certos.length) { fb.className = "fb ok"; fb.textContent = "Achou todos!"; n++; setTimeout(() => n < itens.length ? prox() : c.fim(totalFase), 1100); } }
         else { c.erro(); b.classList.add("err"); setTimeout(() => b.classList.remove("err"), 400);
           if (opostos.includes(b.textContent)) { fb.className = "fb err"; fb.textContent = "Essa é o " + (tipo === "s" ? "oposto!" : "sinônimo, não o oposto!"); } }

@@ -109,6 +109,19 @@ function jogoDoDia(d){
   return ok[(hoje() * 7919) % ok.length];
 }
 G.doDia = null;
+/* "Ainda não sei" no Flip tiles: manda a palavra para a revisão da página Vocabulary (mesmo formato do vocab_state) */
+G.revisar = async (w, L) => {
+  if (!ME || !w || !w.u || w.u === "banco") return;
+  const id = L + "|" + w.u + "|" + w.en, CH = "bl_vocab_proto_v1_" + ME.id;
+  let loc = null, srv = null; try { loc = JSON.parse(localStorage.getItem(CH)); } catch(e) {}
+  try { const { data } = await B.sb.from("vocab_state").select("data").eq("profile_id", ME.id).maybeSingle(); srv = data && data.data; } catch(e) {}
+  const DB = Object.assign({cartas:{}, dia:{}, offset:0, modo:"mix", nivel:L}, [srv, loc].filter(Boolean).sort((x, y) => (y.ts || 0) - (x.ts || 0))[0] || {});
+  const c = DB.cartas[id] || {s:"new", step:0, ivl:0, ease:2.5, reps:0, lapses:0, ok:0, err:0};
+  if (c.s === "rev") { c.lapses++; c.ease = Math.max(1.3, c.ease - .2); c.ivl = Math.max(1, Math.round(c.ivl * .5)); c.s = "relearn"; } else c.s = c.s === "relearn" ? "relearn" : "learn";
+  c.step = 0; c.err++; c.reps++; c.due = Date.now(); c.last = Date.now(); c.jogo = 1; DB.cartas[id] = c; DB.ts = Date.now();
+  try { localStorage.setItem(CH, JSON.stringify(DB)); } catch(e) {}
+  try { await B.sb.from("vocab_state").upsert({profile_id: ME.id, data: DB, updated_at: new Date().toISOString()}); } catch(e) {}
+};
 G.cor = i => PAL[((i % PAL.length) + PAL.length) % PAL.length];
 G.corSt = i => { const [a, b] = G.cor(i); return `--c:${a};--d:${b}`; };
 const CONT = "bl_games_cont";
