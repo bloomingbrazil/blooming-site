@@ -119,12 +119,20 @@ body.gbg{background:radial-gradient(circle at 10% 6%,rgba(255,255,255,.95) 0,rgb
 .digita{display:flex;gap:8px}
 .digita input{flex:1;min-width:0;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font:600 17px Poppins,sans-serif}
 .digita input:focus{outline:0;border-color:var(--g);box-shadow:0 0 14px rgba(122,69,218,.35)}
-.labi{position:relative;width:100%;aspect-ratio:1;max-width:520px;margin:0 auto;background:#1d1442;border-radius:20px;overflow:hidden;box-shadow:0 0 26px rgba(122,69,218,.4)}
-.labi .p{position:absolute;background:#5b3fb8;border-radius:4px;box-shadow:0 0 8px rgba(181,123,240,.7)}
-.labi .alvo{position:absolute;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:clamp(10px,2.6vw,13px);text-align:center;border-radius:10px;line-height:1.1;padding:2px}
-.labi .eu,.labi .fant{position:absolute;border-radius:50%;transition:left .14s linear,top .14s linear}
-.labi .eu{background:#F2B705;box-shadow:0 0 14px #F2B705}
-.labi .fant{background:#E5484D;box-shadow:0 0 14px #E5484D;border-radius:50% 50% 20% 20%}
+.mzw{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px}
+.labi{position:relative;width:min(100%,560px,calc(100dvh - 330px));min-width:260px;aspect-ratio:1;background:radial-gradient(circle at 50% 45%,#2a1d63,#130c31 75%);border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px #3a2a86,0 0 30px rgba(122,69,218,.45);touch-action:none}
+.labi .muros{position:absolute;inset:0;filter:drop-shadow(0 0 5px rgba(183,148,255,.75))}
+.labi .p{position:absolute;box-sizing:border-box;background:#2b1f6e;border:0 solid #B794FF}
+.labi .pt{position:absolute;width:1.4%;height:1.4%;margin:-.7% 0 0 -.7%;border-radius:50%;background:#FFE7A3;box-shadow:0 0 5px #FFD15C}
+.labi .alvo{position:absolute;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:clamp(11px,2.1vmin,17px);text-align:center;border-radius:14px;line-height:1.1;padding:4px;background:var(--c);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),inset 0 -6px 0 rgba(0,0,0,.18),0 0 18px var(--c);text-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s,opacity .2s;word-break:break-word}
+.labi .alvo.ok{transform:scale(1.08);box-shadow:inset 0 0 0 4px #fff,0 0 30px #fff}
+.labi .eu,.labi .fant{position:absolute;transition:left .14s linear,top .14s linear;z-index:2}
+.labi .eu i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from calc(var(--r,0deg) + 125deg),#FFC93C 0 290deg,transparent 0);filter:drop-shadow(0 0 7px #F2B705);animation:boca .28s steps(2) infinite}
+@keyframes boca{50%{background:conic-gradient(from calc(var(--r,0deg) + 100deg),#FFC93C 0 340deg,transparent 0)}}
+.labi .fant svg{width:100%;height:100%;filter:drop-shadow(0 0 7px #FF5C8A);animation:flut 1s ease-in-out infinite alternate}
+@keyframes flut{to{transform:translateY(-8%)}}
+.mzp{padding:12px 16px}
+@media (min-aspect-ratio:1/1){.mzw{flex-direction:row;justify-content:center;gap:24px}.labi{width:min(calc(100vw - 280px),calc(100dvh - 210px),640px)}}
 .setas{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,52px);gap:6px;justify-content:center}
 .setas button{all:unset;cursor:pointer;background:#fff;border-radius:14px;display:grid;place-items:center;box-shadow:inset 0 -3px 0 #E5E0F0,0 4px 10px -6px rgba(91,45,184,.5);color:var(--g2)}
 .setas button svg{width:26px;height:26px}

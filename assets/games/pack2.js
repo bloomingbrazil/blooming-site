@@ -228,30 +228,43 @@ G.add({id:"maze", pack:"arcade", nome:"Maze chase", desc:"Corra até a resposta 
     const ts = alvos(c.words, Math.min(8, c.words.length)), total = ts.length; let i = 0, vidas = 3, ops = [], trava = false;
     const N = MAPA.length, cel = 100 / N, livre = (x, y) => MAPA[y] && MAPA[y][x] && MAPA[y][x] !== "#";
     const cantos = {}; MAPA.forEach((l, y) => [...l].forEach((ch, x) => { if ("ABCD".includes(ch)) cantos[ch] = [x, y]; }));
-    c.el.innerHTML = `<div class="hud"><div class="prompt" id="pr" style="flex:1"></div><div class="vidas" id="vi"></div></div><div class="labi" id="lb"></div>
-      <div class="setas"><button class="cima" data-d="0,-1">${S('<path d="M12 19V5M5 12l7-7 7 7"/>')}</button><button class="esq" data-d="-1,0">${S('<path d="M19 12H5M12 5l-7 7 7 7"/>')}</button><button class="baixo" data-d="0,1">${S('<path d="M12 5v14M5 12l7 7 7-7"/>')}</button><button class="dir" data-d="1,0">${S('<path d="M5 12h14M12 5l7 7-7 7"/>')}</button></div>`;
+    c.el.innerHTML = `<div class="hud"><div class="prompt mzp" id="pr" style="flex:1"></div><div class="vidas" id="vi"></div></div>
+      <div class="mzw"><div class="labi" id="lb"></div>
+      <div class="setas"><button class="cima" data-d="0,-1">${S('<path d="M12 19V5M5 12l7-7 7 7"/>')}</button><button class="esq" data-d="-1,0">${S('<path d="M19 12H5M12 5l-7 7 7 7"/>')}</button><button class="baixo" data-d="0,1">${S('<path d="M12 5v14M5 12l7 7 7-7"/>')}</button><button class="dir" data-d="1,0">${S('<path d="M5 12h14M12 5l7 7-7 7"/>')}</button></div></div>`;
     const lb = c.el.querySelector("#lb"), pr = c.el.querySelector("#pr"), vi = c.el.querySelector("#vi");
-    MAPA.forEach((l, y) => [...l].forEach((ch, x) => { if (ch === "#") lb.insertAdjacentHTML("beforeend", `<div class="p" style="left:${x*cel+.4}%;top:${y*cel+.4}%;width:${cel-.8}%;height:${cel-.8}%"></div>`); }));
+    const parede = (x, y) => MAPA[y] && MAPA[y][x] === "#";
+    const zonaAlvo = (x, y) => Object.values(cantos).some(([ax, ay]) => { const l = ax - (ax > 5 ? 1 : 0), t = ay - (ay > 5 ? 1 : 0); return x >= l && x <= l + 1 && y >= t && y <= t + 1; });
+    const muros = document.createElement("div"); muros.className = "muros"; lb.appendChild(muros);
+    MAPA.forEach((l, y) => [...l].forEach((ch, x) => { if (ch !== "#") return;
+      const up = parede(x, y-1), dn = parede(x, y+1), lf = parede(x-1, y), rt = parede(x+1, y), r = "38%";
+      muros.insertAdjacentHTML("beforeend", `<div class="p" style="left:${x*cel}%;top:${y*cel}%;width:${cel}%;height:${cel}%;
+        border-top-width:${up?0:2}px;border-bottom-width:${dn?0:2}px;border-left-width:${lf?0:2}px;border-right-width:${rt?0:2}px;
+        border-radius:${!up&&!lf?r:0} ${!up&&!rt?r:0} ${!dn&&!rt?r:0} ${!dn&&!lf?r:0}"></div>`); }));
+    const pts = {}; const poePontos = () => { lb.querySelectorAll(".pt").forEach(e => e.remove());
+      MAPA.forEach((l, y) => [...l].forEach((ch, x) => { if (ch === "#" || zonaAlvo(x, y) || (x === 5 && y === 5)) return; const e = document.createElement("i"); e.className = "pt";
+        e.style.left = (x + .5) * cel + "%"; e.style.top = (y + .5) * cel + "%"; lb.appendChild(e); pts[x + "," + y] = e; })); };
     const alvosEl = {}; "ABCD".split("").forEach((k, n) => { const [x, y] = cantos[k]; const el = document.createElement("div"); el.className = "alvo";
-      el.style.cssText = `left:${(x - (x > 5 ? 1 : 0)) * cel}%;top:${(y - (y > 5 ? 1 : 0)) * cel}%;width:${cel*2}%;height:${cel*2}%;background:${CORES[n]};box-shadow:0 0 14px ${CORES[n]}`; lb.appendChild(el); alvosEl[k] = el; });
+      el.style.cssText = `left:${(x - (x > 5 ? 1 : 0)) * cel + .6}%;top:${(y - (y > 5 ? 1 : 0)) * cel + .6}%;width:${cel*2 - 1.2}%;height:${cel*2 - 1.2}%;--c:${CORES[n]}`; lb.appendChild(el); alvosEl[k] = el; });
     const eu = document.createElement("div"), fan = document.createElement("div"); eu.className = "eu"; fan.className = "fant";
-    [eu, fan].forEach(e => { e.style.width = e.style.height = (cel * .7) + "%"; lb.appendChild(e); });
+    fan.innerHTML = '<svg viewBox="0 0 40 40"><path d="M4 38V18a16 16 0 0 1 32 0v20l-5.3-4-5.4 4-5.3-4-5.3 4-5.4-4z" fill="#FF5C8A"/><ellipse cx="14" cy="18" rx="5" ry="6" fill="#fff"/><ellipse cx="27" cy="18" rx="5" ry="6" fill="#fff"/><circle class="ol" cx="15" cy="19" r="2.6" fill="#1d1442"/><circle class="ol" cx="28" cy="19" r="2.6" fill="#1d1442"/></svg>';
+    eu.innerHTML = '<i></i>';
+    [eu, fan].forEach(e => { e.style.width = e.style.height = (cel * .8) + "%"; lb.appendChild(e); });
     let P = [5, 5], F = [5, 7];
-    const poe = (el, [x, y]) => { el.style.left = (x + .15) * cel + "%"; el.style.top = (y + .15) * cel + "%"; };
+    const poe = (el, [x, y]) => { el.style.left = (x + .1) * cel + "%"; el.style.top = (y + .1) * cel + "%"; if (el === eu && pts[x + "," + y]) { pts[x + "," + y].remove(); delete pts[x + "," + y]; } };
     const vid = () => vi.innerHTML = [0,1,2].map(k => CORACAO(k < vidas ? "#E5484D" : "#E3DDEE")).join("");
     function rodada(){
       const w = ts[i]; pr.innerHTML = prompt(w);
       const ds = shuf(c.words.filter(x => x.grupo !== w.grupo)).filter((x, k, a) => a.findIndex(y => norm(y.en) === norm(x.en)) === k).slice(0, 3);
       ops = shuf([w, ...ds]); "ABCD".split("").forEach((k, n) => alvosEl[k].textContent = ops[n] ? ops[n].en : "");
-      P = [5, 5]; F = [5, 7]; poe(eu, P); poe(fan, F); trava = false; espera = 2.5;
+      poePontos(); P = [5, 5]; F = [5, 7]; poe(eu, P); poe(fan, F); trava = false; espera = 2.5;
     }
     function anda(dx, dy){
-      if (trava || !c.vivo()) return; const nx = P[0] + dx, ny = P[1] + dy; if (!livre(nx, ny)) return; P = [nx, ny]; poe(eu, P);
+      if (trava || !c.vivo()) return; const nx = P[0] + dx, ny = P[1] + dy; eu.style.setProperty('--r', ({'1,0':0,'-1,0':180,'0,1':90,'0,-1':-90})[dx+','+dy] + 'deg'); if (!livre(nx, ny)) return; P = [nx, ny]; poe(eu, P);
       const ch = MAPA[ny][nx]; const perto = Object.entries(cantos).find(([k, [x, y]]) => Math.abs(x - nx) <= 1 && Math.abs(y - ny) <= 1 && ((x > 5) === (nx > 5)) && ((y > 5) === (ny > 5)) && Math.abs(x - nx) + Math.abs(y - ny) <= 1);
       if (perto) { trava = true; const o = ops["ABCD".indexOf(perto[0])], w = ts[i];
-        if (o && o.grupo === w.grupo) { c.acerto(); fala(w.en); alvosEl[perto[0]].style.outline = "4px solid #fff"; }
+        if (o && o.grupo === w.grupo) { c.acerto(); fala(w.en); alvosEl[perto[0]].classList.add("ok"); }
         else { c.erro(); alvosEl[perto[0]].style.opacity = .35; }
-        setTimeout(() => { alvosEl[perto[0]].style.outline = ""; alvosEl[perto[0]].style.opacity = 1; i++; c.prog(i / total); i < total ? rodada() : c.fim(total); }, 900); }
+        setTimeout(() => { alvosEl[perto[0]].classList.remove("ok"); alvosEl[perto[0]].style.opacity = 1; i++; c.prog(i / total); i < total ? rodada() : c.fim(total); }, 900); }
     }
     c.el.querySelectorAll(".setas button").forEach(b => b.onpointerdown = e => { e.preventDefault(); const [dx, dy] = b.dataset.d.split(",").map(Number); anda(dx, dy); });
     const tecla = e => { const m = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0]}[e.key]; if (m) { e.preventDefault(); anda(...m); } };
