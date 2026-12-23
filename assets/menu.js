@@ -22,12 +22,13 @@
     {id:"flash", nome:"Flashcards", icone:I.cartas, niveis:vazio()},
     {id:"jogos", nome:"Jogos", icone:I.jogo, niveis:vazio()},
     // {id:"videos", nome:"Vídeos com perguntas", icone:I.play, niveis:vazio()},  (volta quando estiver pronto)
-    {id:"conversa", nome:"Conversação com IA", icone:I.balao, breve:true},
     {id:"contato", nome:"Falar com a Blooming", href:"https://wa.me/5585984810351?text=" + encodeURIComponent("Oi! Vim pelo site da Blooming"), icone:I.zap, externo:true}
   ];
   const SO_EQUIPE = [
     {id:"painel", nome:"Dashboard", href:"painel.html", icone:I.painel},
-    {id:"fonetica", nome:"Fonética e sílabas", icone:I.som, breve:true}
+    {id:"fonetica", nome:"Fonética e sílabas", icone:I.som, breve:true},
+    {id:"videos", nome:"Vídeos com perguntas", icone:I.play, breve:true},
+    {id:"conversa", nome:"Conversação com IA", icone:I.balao, breve:true}
   ];
 
   const css = `

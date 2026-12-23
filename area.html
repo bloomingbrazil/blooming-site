@@ -112,8 +112,9 @@ const IC = {
   const mods = [
     a.kind === "student" || a.kind === "admin" ? ["workbook","Book"] : null,
     ["conteudo","Content"], ["trilha","Trails"], ["vocab","Vocabulary"],
-    ["jogo","Games"], ["conversa","AI Talk"]].filter(Boolean); // Videos volta quando estiver pronto
-  const plataforma = a.full ? `<section class="secao"><div class="mods">${mods.map(m => (m[0] === "workbook" || m[0] === "conteudo" || m[0] === "trilha" || m[0] === "vocab" || m[0] === "jogo" ? `<a class="mod" href="${m[0] === "workbook" ? "workbook.html" : m[0] === "trilha" ? "trails.html" : m[0] === "vocab" ? "vocabulary.html" : m[0] === "jogo" ? "games.html" : "livros.html"}"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b></a>` : `<div class="mod breve"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b><small>Soon</small></div>`)).join("")}</div></section>` : "";
+    ["jogo","Games"],
+    a.kind === "admin" ? ["video","Videos"] : null, a.kind === "admin" ? ["conversa","AI Talk"] : null].filter(Boolean); // Videos e AI Talk: só a Vi vê (lembrete do que falta desenvolver)
+  const plataforma = a.full ? `<section class="secao"><div class="mods">${mods.map(m => (m[0] === "workbook" || m[0] === "conteudo" || m[0] === "trilha" || m[0] === "vocab" || m[0] === "jogo" ? `<a class="mod" href="${m[0] === "workbook" ? "workbook.html" : m[0] === "trilha" ? "trails.html" : m[0] === "vocab" ? "vocabulary.html" : m[0] === "jogo" ? "games.html" : "livros.html"}"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b></a>` : `<div class="mod breve"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b><small>${a.kind === "admin" ? "To build · only you see" : "Soon"}</small></div>`)).join("")}</div></section>` : "";
 
   const xpGeral = a.full ? `<section class="secao"><div class="xpg" id="xpg"><svg viewBox="0 0 24 24"><path fill="#F2B705" d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><div><small>Your total XP</small><b id="xpt">…</b><span id="xpd"></span></div></div></section>` : "";
   tela.innerHTML = topo + prim + plataforma + xpGeral;
