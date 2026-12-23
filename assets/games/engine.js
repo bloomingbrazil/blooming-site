@@ -193,7 +193,7 @@ function joga(j, faseIni = 0){
   tela.hidden = false; document.body.style.overflow = "hidden";
   bar.style.width = "0"; pts.textContent = "0"; tempo.textContent = "0:00";
   clearInterval(P.tm); P.tm = setInterval(() => { const s = Math.floor((Date.now() - P.t0) / 1000); tempo.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 500);
-  tela.classList.remove("telao");
+  tela.classList.remove("telao", "neon");
   document.querySelector(".jtop").style.display = j.semTopo ? "none" : "";
   rodaFase();
 }
@@ -214,6 +214,7 @@ function rodaFase(){
     vivo: () => P === minha && !minha.acabou && minha.fase === f,
     sair: () => sair(),
     tela: (on) => tela.classList.toggle("telao", !!on),
+    neon: () => tela.classList.add("neon"),
     pontos: (n) => { pts.textContent = n; }
   };
   area.innerHTML = "";

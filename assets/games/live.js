@@ -13,6 +13,7 @@ G.add({id:"live", pack:"aula", nome:"Disputa ao vivo", desc:"Todo mundo responde
     const me = G.me();
     let canal = null;
     c.aoParar(() => { try { canal && B.sb.removeChannel(canal); } catch(e) {} });
+    c.neon();
     c.el.innerHTML = `<h2 class="jtit" style="text-align:center">Disputa ao vivo</h2>
       <div class="entrar">
         ${G.adm() ? `<button class="btn-g" id="criar">Criar sala (professora)</button><p class="jdica" style="text-align:center;margin:4px 0">ou entre como jogador</p>` : ""}
@@ -24,7 +25,7 @@ G.add({id:"live", pack:"aula", nome:"Disputa ao vivo", desc:"Todo mundo responde
 
     /* ---------- professora ---------- */
     function host(){
-      c.tela(true);
+      c.tela(true); c.neon();
       const codigo = String(Math.floor(1000 + Math.random() * 9000));
       const qs = G.perguntas(c, 10), placar = {};
       let fase = "espera", n = -1, resp = {}, t0 = 0, tm = null;
@@ -44,9 +45,9 @@ G.add({id:"live", pack:"aula", nome:"Disputa ao vivo", desc:"Todo mundo responde
       function espera(){
         const js = jogadores();
         c.el.innerHTML = `<p class="jdica" style="text-align:center;margin:0">Entrem em <b>bloomingbrazil.com.br/games.html</b> › Disputa ao vivo › código:</p>
-          <div class="codigo">${codigo}</div>
+          <div class="codigo c4">${[...codigo].map(d => `<span>${d}</span>`).join("")}</div>
           <div class="jogadores">${js.map(j => `<span>${esc(j.nome)}</span>`).join("") || `<p class="muted">Esperando os alunos entrarem...</p>`}</div>
-          <div class="acoes"><button class="btn-g" id="go" ${js.length ? "" : "disabled"}>Começar (${js.length})</button></div>`;
+          <div class="acoes"><button class="btn-g go" id="go" ${js.length ? "" : "disabled"}>Começar disputa (${js.length})</button></div>`;
         c.el.querySelector("#go").onclick = () => { if (jogadores().length) pergunta(); };
       }
       function contaResp(){ const el = c.el.querySelector("#cont"); if (el) el.textContent = Object.keys(resp).length + "/" + jogadores().length + " responderam"; }
@@ -54,7 +55,7 @@ G.add({id:"live", pack:"aula", nome:"Disputa ao vivo", desc:"Todo mundo responde
         n++; fase = "pergunta"; resp = {}; t0 = Date.now(); const q = qs[n]; let t = DUR;
         envia("q", {i: n, total: qs.length, ops: q.ops, dur: DUR});
         c.el.innerHTML = `<div class="hud"><div class="relogio" id="rl" style="--p:100;margin:0"><b>${DUR}</b></div><b id="cont">0/${jogadores().length} responderam</b><b>${n + 1}/${qs.length}</b></div>
-          <div class="qbig">${q.img ? `<img src="${q.img}" alt="">` : ""}${esc(q.t)}${q.sub ? `<div style="font-size:16px;font-weight:600;color:var(--mute);margin-top:6px">${esc(q.sub)}</div>` : ""}</div>
+          <div class="qbig">${q.img ? `<img src="${q.img}" alt="">` : ""}${G.lacuna ? G.lacuna(q) : esc(q.t)}${q.sub ? `<div style="font-size:16px;font-weight:600;color:var(--mute);margin-top:6px">${esc(q.sub)}</div>` : ""}</div>
           <div class="qops">${q.ops.map((o, i) => `<div class="qop c${i}"><i>${"ABCD"[i]}</i>${esc(o)}</div>`).join("")}</div>`;
         c.prog(n / qs.length);
         clearInterval(tm); tm = setInterval(() => { if (!c.vivo()) return clearInterval(tm); t--; const rl = c.el.querySelector("#rl"); if (rl) { rl.style.setProperty("--p", t * 100 / DUR); rl.querySelector("b").textContent = Math.max(0, t); } if (t <= 0) revela(); }, 1000);
@@ -74,7 +75,9 @@ G.add({id:"live", pack:"aula", nome:"Disputa ao vivo", desc:"Todo mundo responde
         fase = "fim"; const rk = ranking(); c.prog(1);
         envia("fim", {placar: rk.map((r, k) => ({id: r.id, p: r.p, pos: k + 1})), total: qs.length});
         bip("fim");
-        c.el.innerHTML = `<div class="sorteado">${rk[0] ? esc(rk[0].nome) + " venceu!" : "Fim!"}</div><div class="rank">${rk.map((r, k) => `<div><i>${k + 1}</i>${esc(r.nome)}<b>${r.p}</b></div>`).join("")}</div>
+        const pod = [rk[1], rk[0], rk[2]];
+        c.el.innerHTML = `<div class="sorteado">${rk[0] ? esc(rk[0].nome) + " venceu!" : "Fim!"}</div>
+          <div class="podio">${pod.map((r, k) => r ? `<div class="pd p${[2,1,3][k]}"><b>${esc(r.nome)}</b><span>${r.p} pts</span><i>${[2,1,3][k]}º</i></div>` : "<div></div>").join("")}</div><div class="rank">${rk.map((r, k) => `<div><i>${k + 1}</i>${esc(r.nome)}<b>${r.p}</b></div>`).join("")}</div>
           <div class="acoes"><button class="btn-g" id="sair">Sair</button></div>`;
         c.el.querySelector("#sair").onclick = () => c.sair();
       }
