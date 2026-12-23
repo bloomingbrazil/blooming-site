@@ -107,7 +107,7 @@ const IC = {
     a.kind === "student" || a.kind === "admin" ? ["workbook","Book"] : null,
     ["conteudo","Content"], ["trilha","Trails"], ["vocab","Vocabulary"],
     ["jogo","Games"], ["video","Videos"], ["conversa","AI Talk"]].filter(Boolean);
-  const plataforma = a.full ? `<section class="secao"><div class="mods">${mods.map(m => (m[0] === "workbook" || m[0] === "conteudo" || m[0] === "trilha" || m[0] === "vocab" ? `<a class="mod" href="${m[0] === "workbook" ? "workbook.html" : m[0] === "trilha" ? "trails.html" : m[0] === "vocab" ? "vocabulary.html" : "livros.html"}"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b></a>` : `<div class="mod breve"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b><small>Soon</small></div>`)).join("")}</div></section>` : "";
+  const plataforma = a.full ? `<section class="secao"><div class="mods">${mods.map(m => (m[0] === "workbook" || m[0] === "conteudo" || m[0] === "trilha" || m[0] === "vocab" || m[0] === "jogo" ? `<a class="mod" href="${m[0] === "workbook" ? "workbook.html" : m[0] === "trilha" ? "trails.html" : m[0] === "vocab" ? "vocabulary.html" : m[0] === "jogo" ? "games.html" : "livros.html"}"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b></a>` : `<div class="mod breve"><span class="ic" style="--c:${COR[m[0]]}">${IC[m[0]]}</span><b>${m[1]}</b><small>Soon</small></div>`)).join("")}</div></section>` : "";
 
   tela.innerHTML = topo + prim + plataforma;
 
