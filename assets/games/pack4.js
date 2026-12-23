@@ -2,6 +2,8 @@
 (function(){
 const {shuf, esc, norm, fala} = G.util;
 const S = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+/* prefere palavras com imagem (de todo o nível), completando com as outras se faltar */
+const comImg = (c, n) => { const a = unicos(c.todas.filter(w => w.img), n); return a.length >= n ? a : [...a, ...unicos(c.words.filter(w => !a.includes(w)), n - a.length)]; };
 const unicos = (ws, n) => { const g = new Set(), p = new Set(), out = []; for (const w of shuf(ws)) { if (g.has(w.grupo) || p.has(norm(w.pt))) continue; g.add(w.grupo); p.add(norm(w.pt)); out.push(w); if (out.length >= n) break; } return out; };
 
 /* 1 · Matching pairs: jogo da memória */
@@ -9,9 +11,9 @@ G.add({id:"pairs", pack:"memoria", nome:"Matching pairs", desc:"Jogo da memória
   ic:S('<rect x="3" y="4" width="8" height="11" rx="2"/><rect x="13" y="9" width="8" height="11" rx="2"/>'),
   pode: d => d.words.length >= 4,
   joga(c){
-    const ws = unicos(c.words, 6), total = ws.length;
+    const ws = comImg(c, 6), total = ws.length;
     const cartas = shuf(ws.flatMap((w, i) => [{i, lado:"en", w}, {i, lado:"pt", w}]));
-    c.el.innerHTML = `<h2 class="jtit">Ache os pares</h2><div class="mem">${cartas.map((k, n) => `<div class="mc" data-n="${n}"><div class="f"></div><div class="t">${k.lado === "en" ? `<b>${esc(k.w.en)}</b>` : (k.w.img ? `<img src="${k.w.img}" alt=""><small>${esc(k.w.pt)}</small>` : esc(k.w.pt))}</div></div>`).join("")}</div>`;
+    c.el.innerHTML = `<h2 class="jtit">Ache os pares</h2><div class="mem">${cartas.map((k, n) => `<div class="mc" data-n="${n}"><div class="f"></div><div class="t">${k.lado === "en" ? `<b>${esc(k.w.en)}</b>` : (k.w.img ? `<img src="${k.w.img}" alt=""><b class="mcp">${esc(k.w.pt)}</b>` : `<b class="mcp">${esc(k.w.pt)}</b>`)}</div></div>`).join("")}</div>`;
     let ab = [], feitos = 0, trava = false;
     c.el.querySelectorAll(".mc").forEach(el => el.onclick = () => {
       if (trava || el.classList.contains("v")) return;
@@ -77,7 +79,7 @@ G.add({id:"watch", pack:"memoria", nome:"Watch and memorize", desc:"Memorize e d
   joga(c){
     let rodada = 0; const RODADAS = 2, POR = 5; let total = RODADAS * POR, feitas = 0;
     function jogo(){
-      const todos = unicos(c.words, POR * 2), vistos = todos.slice(0, POR), novos = todos.slice(POR);
+      const todos = comImg(c, POR * 2), vistos = todos.slice(0, POR), novos = todos.slice(POR);
       let s = 8;
       c.el.innerHTML = `<h2 class="jtit">Memorize estas palavras</h2><p class="jdica" id="cr">Elas somem em ${s} segundos</p>
         <div class="gridm">${vistos.map(w => `<div class="tile" style="flex-direction:column">${w.img ? `<img src="${w.img}" alt="">` : ""}${esc(w.en)}</div>`).join("")}</div>`;

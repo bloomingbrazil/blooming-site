@@ -4,6 +4,7 @@ const {shuf, esc, norm, fala} = G.util;
 const S = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const simples = (ws, min = 3, max = 10) => { const v = new Set(); return shuf(ws.filter(w => new RegExp(`^[a-z]{${min},${max}}$`, "i").test(w.en))).filter(w => !v.has(w.en.toLowerCase()) && v.add(w.en.toLowerCase())); };
 const compacta = ws => { const v = new Set(); return shuf(ws.map(w => ({...w, s: w.en.toLowerCase().replace(/[\s-]/g, "")})).filter(w => /^[a-z]{3,10}$/.test(w.s))).filter(w => !v.has(w.s) && v.add(w.s)); };
+const pista = w => (window.DICAS && DICAS[w.en.toLowerCase()]) || w.cat || "";
 const dica = w => `<div class="carta" style="padding:14px">${w.img ? `<img src="${w.img}" alt="" style="max-height:90px">` : ""}<div class="trad" style="font-size:17px;font-weight:600">${esc(w.pt)}</div></div>`;
 const LINHAS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 function teclado(el, aoTeclar, extra){
@@ -16,14 +17,14 @@ function teclado(el, aoTeclar, extra){
 /* 1 · Hangman */
 G.add({id:"hangman", pack:"palavras", nome:"Hangman", desc:"Adivinhe a palavra letra por letra", cor:"#5b3fb8",
   ic:S('<path d="M4 21h10M7 21V3h9v3"/><circle cx="16" cy="8.5" r="2.5"/><path d="M16 11v5M14 13h4M16 16l-2 3M16 16l2 3"/>'),
-  pode: d => simples(d.words.filter(w => w.cat), 3, 12).length >= 2,
+  pode: d => simples(d.todas || d.words, 3, 12).filter(w => window.DICAS && DICAS[w.en.toLowerCase()]).length >= 2,
   joga(c){
-    const ws = simples(c.words.filter(w => w.cat), 3, 12).slice(0, 6), total = ws.length; let n = 0, tira = null;
+    const ws = simples(c.todas.filter(w => window.DICAS && DICAS[w.en.toLowerCase()]), 3, 12).slice(0, 6), total = ws.length; let n = 0, tira = null;
     c.aoParar(() => tira && tira());
     const partes = ['<circle cx="70" cy="38" r="12"/>','<path d="M70 50v38"/>','<path d="M70 60l-16 14"/>','<path d="M70 60l16 14"/>','<path d="M70 88l-14 22"/>','<path d="M70 88l14 22"/>'];
     function prox(){
       const w = ws[n], alvo = w.en.toLowerCase(), achadas = new Set(); let erros = 0, acabou = false;
-      c.el.innerHTML = `<div class="forca"><svg viewBox="0 0 120 130" fill="none" stroke="#5b3fb8" stroke-width="5" stroke-linecap="round"><path d="M10 124h60M30 124V8h40v18" stroke="#B57BF0"/><g id="boneco"></g></svg><div class="fcat"><small>Categoria</small><b>${esc(w.cat)}</b><span>${alvo.length} letras · ${6 - 0} chances</span></div></div>
+      c.el.innerHTML = `<div class="forca"><svg viewBox="0 0 120 130" fill="none" stroke="#5b3fb8" stroke-width="5" stroke-linecap="round"><path d="M10 124h60M30 124V8h40v18" stroke="#B57BF0"/><g id="boneco"></g></svg><div class="fcat"><small>Category</small><b>${esc(pista(w))}</b><span>${alvo.length} letras · 6 chances</span></div></div>
         <div class="slots" id="sl">${[...alvo].map(() => "<i></i>").join("")}</div><div class="fb" id="fb"></div><div class="teclado" id="tc"></div>`;
       const sl = [...c.el.querySelectorAll("#sl i")], bon = c.el.querySelector("#boneco"), fb = c.el.querySelector("#fb");
       tira && tira();
@@ -143,7 +144,8 @@ G.add({id:"spell", pack:"palavras", nome:"Spell the word", desc:"Ouça e soletre
   pode: d => simples(d.words, 3, 10).length >= 3,
   joga(c){
     const ws = simples(c.words, 3, 10).slice(0, 8), total = ws.length; let n = 0;
-    function prox(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let modo = "escrever";
+    function prox(){ if (modo === "falar") return proxFala();
       const w = ws[n], alvo = w.en.toLowerCase(), extra = shuf("abcdefghijklmnopqrstuvwxyz".split("").filter(ch => !alvo.includes(ch))).slice(0, 3);
       const ls = shuf([...alvo, ...extra]);
       c.el.innerHTML = `<h2 class="jtit">Ouça e soletre</h2>
@@ -159,6 +161,45 @@ G.add({id:"spell", pack:"palavras", nome:"Spell the word", desc:"Ouça e soletre
         else { erros++; b.classList.add("err"); setTimeout(() => b.classList.remove("err"), 400); }
       });
     }
+    /* modo falado: o aluno soletra em voz alta (N-E-V-E-R) */
+    const NOMES = {a:"a ay eh hey", b:"b be bee", c:"c see sea si", d:"d dee", e:"e ee", f:"f ef eff", g:"g gee jee", h:"h aitch age", i:"i eye aye", j:"j jay", k:"k kay okay", l:"l el elle", m:"m em", n:"n en and in", o:"o oh owe", p:"p pee pea", q:"q queue cue", r:"r are our ar", s:"s es ess yes", t:"t tea tee", u:"u you yu", v:"v vee we", w:"w", x:"x ex", y:"y why", z:"z zee zed"};
+    const LETRA = {}; Object.entries(NOMES).forEach(([l, ns]) => ns.split(" ").forEach(nm => LETRA[nm] = l));
+    const letras = t => { t = t.toLowerCase().replace(/double\s*(u|you)/g, " w ").replace(/[^a-z\s]/g, " "); return t.split(/\s+/).filter(Boolean).map(x => LETRA[x] || (x.length === 1 ? x : "?")).join(""); };
+    const lev = (a, b) => { const d = Array.from({length: a.length + 1}, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[a.length][b.length]; };
+    function proxFala(){
+      const w = ws[n], alvo = w.en.toLowerCase(); let tent = 0, rec = null;
+      c.el.innerHTML = `<h2 class="jtit">Ouça e soletre falando</h2>
+        <div class="carta">${w.img ? `<img src="${w.img}" alt="">` : ""}<button class="btn-g" id="ouvir" style="padding:10px 18px">Ouvir de novo</button><div class="trad">${esc(w.pt)}</div></div>
+        <div class="slots" id="sl">${[...alvo].map(() => "<i></i>").join("")}</div>
+        <div class="acoes"><button class="btn-g mic" id="mic">Segure e soletre</button></div><p class="jdica" id="ouv">Fale letra por letra, ex.: N, E, V, E, R</p><div class="fb" id="fb"></div>`;
+      c.el.querySelector("#ouvir").onclick = () => fala(w.en); setTimeout(() => fala(w.en), 300);
+      const sl = [...c.el.querySelectorAll("#sl i")], fb = c.el.querySelector("#fb"), ouv = c.el.querySelector("#ouv"), mic = c.el.querySelector("#mic");
+      c.aoParar(() => { try { rec && rec.abort(); } catch (e) {} });
+      const confere = alts => {
+        const cands = alts.map(letras); const melhor = cands.sort((x, y) => lev(x, alvo) - lev(y, alvo))[0] || "";
+        ouv.textContent = "Ouvi: " + (melhor.split("").join(" - ").toUpperCase() || "nada");
+        [...alvo].forEach((ch, i) => { sl[i].textContent = melhor[i] || ""; sl[i].style.color = melhor[i] === ch ? "" : "#E5484D"; });
+        if (melhor === alvo) { tent ? c.erro() : c.acerto(); fb.className = "fb " + (tent ? "err" : "ok"); fb.textContent = tent ? "Conseguiu! " + alvo.toUpperCase().split("").join("-") : "Perfeito!"; fala(w.en); avanca(); }
+        else { tent++; fb.className = "fb err"; fb.textContent = tent >= 3 ? "Era: " + alvo.toUpperCase().split("").join("-") : "Quase! Tente de novo."; if (tent >= 3) { sl.forEach((x, i) => { x.textContent = alvo[i]; x.style.color = ""; }); avanca(); } }
+      };
+      const avanca = () => { mic.disabled = true; n++; c.prog(n / total); setTimeout(() => n < total ? prox() : c.fim(total), 1600); };
+      mic.onclick = () => {
+        try { rec && rec.abort(); } catch (e) {}
+        rec = new SR(); rec.lang = "en-US"; rec.maxAlternatives = 5; rec.interimResults = false;
+        mic.classList.add("on"); mic.textContent = "Ouvindo..."; let veio = false;
+        rec.onresult = e => { veio = true; confere([...e.results[0]].map(r => r.transcript)); };
+        rec.onerror = () => { ouv.textContent = "Não consegui ouvir. Confira se o microfone está liberado."; };
+        rec.onend = () => { mic.classList.remove("on"); mic.textContent = "Soletrar de novo"; if (!veio && !mic.disabled) ouv.textContent = ouv.textContent.startsWith("Não") ? ouv.textContent : "Não ouvi nada, toque e fale de novo."; };
+        rec.start();
+      };
+      mic.textContent = "Tocar e soletrar";
+    }
+    c.el.innerHTML = `<h2 class="jtit">Spell the word</h2><p class="jdica">Como você quer soletrar?</p>
+      <div class="modos"><button class="gcard" id="m1" style="--c:#22B573"><b>Escrever</b><small>Monte a palavra com as letras</small></button>
+      <button class="gcard" id="m2" style="--c:#7A45DA" ${SR ? "" : "disabled"}><b>Falar soletrando</b><small>${SR ? "Diga letra por letra no microfone" : "Seu navegador não tem microfone para isso (use o Chrome)"}</small></button></div>`;
+    c.el.querySelector("#m1").onclick = () => { modo = "escrever"; prox(); };
+    c.el.querySelector("#m2").onclick = () => { if (!SR) return; modo = "falar"; prox(); };
+    return;
     prox();
   }
 });
@@ -166,13 +207,13 @@ G.add({id:"spell", pack:"palavras", nome:"Spell the word", desc:"Ouça e soletre
 /* 5 · Wordle de vocabulário */
 G.add({id:"wordle", pack:"palavras", nome:"Wordle", desc:"Descubra a palavra em 6 tentativas", cor:"#F2A900",
   ic:S('<rect x="2" y="9" width="5" height="6" rx="1"/><rect x="9.5" y="9" width="5" height="6" rx="1"/><rect x="17" y="9" width="5" height="6" rx="1"/>'),
-  pode: d => simples(d.words, 4, 6).length >= 1,
+  pode: d => simples(d.todas || d.words, 4, 6).filter(w => window.DICAS && DICAS[w.en.toLowerCase()]).length >= 1,
   joga(c){
-    const ws = simples(c.words, 4, 6).slice(0, 3), total = ws.length; let n = 0, tira = null;
+    const ws = simples(c.todas.filter(w => window.DICAS && DICAS[w.en.toLowerCase()]), 4, 6).slice(0, 3), total = ws.length; let n = 0, tira = null;
     c.aoParar(() => tira && tira());
     function prox(){
       const w = ws[n], alvo = w.en.toLowerCase(), L = alvo.length; let lin = 0, atual = "", acabou = false;
-      c.el.innerHTML = `<h2 class="jtit">Descubra a palavra</h2><p class="jdica">Dica: ${esc(w.pt)} · ${L} letras</p>
+      c.el.innerHTML = `<h2 class="jtit">Descubra a palavra</h2><p class="jdica">Hint: <b>${esc(pista(w))}</b> · ${L} letras</p>
         <div class="wgrid" id="wg" style="grid-template-columns:repeat(${L},auto)">${Array.from({length: 6 * L}, () => "<span></span>").join("")}</div>
         <div class="fb" id="fb"></div><div class="teclado" id="tc"></div>`;
       const cels = [...c.el.querySelectorAll("#wg span")], fb = c.el.querySelector("#fb"), tc = c.el.querySelector("#tc");

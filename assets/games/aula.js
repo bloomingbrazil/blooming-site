@@ -17,7 +17,7 @@ G.perguntas = function(d, n = 10){
 };
 
 /* 1 · Spin the wheel */
-G.add({id:"wheel", pack:"aula", nome:"Spin the wheel", desc:"Roleta de palavras para a turma", cor:"#E58A1F", semXP:true,
+false && G.add({id:"wheel", pack:"aula", nome:"Spin the wheel", desc:"Roleta de palavras para a turma", cor:"#E58A1F", semXP:true,
   ic:S('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>'),
   pode: d => d.words.length >= 3,
   joga(c){

@@ -272,3 +272,7 @@ body.gbg{background:radial-gradient(circle at 10% 6%,rgba(255,255,255,.95) 0,rgb
 @media (min-aspect-ratio:1/1){.mem{width:min(100%,calc((100dvh - 190px) * 1.0));grid-template-columns:repeat(4,1fr)!important}}
 .wgrid span{width:max(30px,min(clamp(44px,12vw,56px),calc((100dvh - 440px) / 6)));height:max(30px,min(clamp(44px,12vw,56px),calc((100dvh - 440px) / 6)));font-size:clamp(16px,3vh,24px)}
 .fcat{display:flex;flex-direction:column;gap:2px}.fcat small{color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:12px}.fcat b{font-size:clamp(18px,4vw,24px);color:var(--g2)}.fcat span{color:var(--mute);font-size:13px}
+.modos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;max-width:560px;margin:16px auto}
+.modos .gcard{display:flex;flex-direction:column;gap:4px;padding:22px;text-align:left}.modos .gcard b{font-size:20px;color:var(--c)}.modos .gcard small{color:var(--mute)}
+.btn-g.mic.on{background:#E5484D;animation:brilho 1s infinite alternate}
+.mc .mcp{font-size:clamp(12px,2.6vmin,16px);color:var(--g2)}
