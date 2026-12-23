@@ -120,46 +120,79 @@ G.add({id:"fruit", pack:"arcade", nome:"Flying fruit", desc:"Pegue as frutas cer
 });
 
 /* 4 · Airplane */
+const NUVEM = `<svg viewBox="0 0 200 110" width="100%" height="100%"><path d="M40 92c-20 0-32-12-32-26s12-26 28-26c4-18 20-30 40-30 18 0 32 10 38 24 6-4 12-6 20-6 20 0 34 14 34 32 0 18-14 32-34 32z" fill="#fff"/><path d="M40 92c-20 0-32-12-32-26 0 22 22 30 40 30h100c18 0 30-8 34-20-4 10-16 16-34 16z" fill="#DCEBFA"/></svg>`;
+const AVIAO = `<svg viewBox="0 0 120 70" width="100%" height="100%">
+  <path d="M20 30 L8 8 L22 8 L40 28Z" fill="#7A45DA"/>
+  <path d="M14 35 Q14 24 34 24 L88 22 Q112 24 116 35 Q112 46 88 48 L34 46 Q14 46 14 35Z" fill="#fff" stroke="#5B2DB8" stroke-width="2.5"/>
+  <path d="M88 22 Q112 24 116 35 L96 35 Q92 26 88 22Z" fill="#E5484D"/>
+  <path d="M50 38 L34 64 L50 64 L72 40Z" fill="#7A45DA"/><path d="M50 32 L40 14 L52 14 L66 32Z" fill="#9B6BE6"/>
+  <g fill="#7EC8FF" stroke="#5B2DB8" stroke-width="1.5">${[46,58,70,82].map(x => `<circle cx="${x}" cy="33" r="4"/>`).join("")}</g>
+  <path d="M14 30 Q20 35 14 40" stroke="#E5484D" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>`;
 G.add({id:"airplane", pack:"arcade", nome:"Airplane", desc:"Voe pelas nuvens certas", cor:"#2F6FD6",
   ic:S('<path d="M2 16l20-8-6 12-3-5-5 3z"/><path d="M13 15l3-7"/>'),
   pode: d => d.words.length >= 4,
   joga(c){
-    const st = base(c, 10, 150), LN = 5;
+    const st = base(c, 10, 150), LN = 4;
     let vidas = 3;
     c.el.innerHTML = `<div class="hud"><div class="prompt" id="pr" style="flex:1"></div><div class="vidas" id="vi"></div></div>
-      <div class="arena" id="ar"><svg class="aviao" id="av" viewBox="0 0 64 40"><path d="M4 20 L46 14 Q60 14 60 20 Q60 26 46 26 Z" fill="#fff" stroke="#2F6FD6" stroke-width="3"/><path d="M26 16 L18 2 L30 2 L38 16 Z M26 24 L18 38 L30 38 L38 24 Z" fill="#7A45DA"/><path d="M6 20 L2 10 L10 10 L14 18Z" fill="#7A45DA"/><circle cx="50" cy="19" r="2.5" fill="#2F6FD6"/></svg></div>
-      <p class="jdica" style="text-align:center;margin:0">Toque em cima ou embaixo (ou use as setas) para subir e descer.</p>`;
+      <div class="arena ceu" id="ar">
+        <div class="sol"></div>
+        <div class="fundo f1" id="f1"></div><div class="fundo f2" id="f2"></div>
+        <div class="morros" id="mo"></div>
+        <div class="aviao2" id="av">${AVIAO}</div>
+      </div>
+      <p class="jdica" style="text-align:center;margin:0">Arraste o avião, toque em cima/embaixo ou use as setas.</p>`;
     const ar = c.el.querySelector("#ar"), pr = c.el.querySelector("#pr"), av = c.el.querySelector("#av"), vi = c.el.querySelector("#vi");
+    const f1 = c.el.querySelector("#f1"), f2 = c.el.querySelector("#f2"), mo = c.el.querySelector("#mo");
+    for (let k = 0; k < 4; k++) { f1.insertAdjacentHTML("beforeend", `<div class="nb" style="left:${k*28+5}%;top:${8+(k%2)*30}%">${NUVEM}</div>`); f2.insertAdjacentHTML("beforeend", `<div class="nb peq" style="left:${k*27+12}%;top:${20+(k%3)*22}%">${NUVEM}</div>`); }
     const mostra = () => pr.innerHTML = prompt(st.alvo); mostra();
     const vid = () => vi.innerHTML = [0,1,2].map(k => CORACAO(k < vidas ? "#E5484D" : "#E3DDEE")).join(""); vid();
-    let lane = 2; const yLane = l => (ar.clientHeight / LN) * (l + .5);
-    const poe = () => av.style.top = (yLane(lane) - av.clientHeight / 2) + "px"; setTimeout(poe, 30);
-    const mexe = d => { lane = Math.max(0, Math.min(LN - 1, lane + d)); poe(); };
-    ar.onpointerdown = e => { const r = ar.getBoundingClientRect(); mexe(e.clientY - r.top < yLane(lane) ? -1 : 1); };
-    const tecla = e => { if (e.key === "ArrowUp") { mexe(-1); e.preventDefault(); } if (e.key === "ArrowDown") { mexe(1); e.preventDefault(); } };
+    const area = () => ({W: ar.clientWidth, H: ar.clientHeight});
+    const yLane = l => { const {H} = area(), top = H * .06, alt = H * .78; return top + (alt / LN) * (l + .5); };
+    let y = 0, yAlvo = 0, lane = 1;
+    const vaiLane = l => { lane = Math.max(0, Math.min(LN - 1, l)); yAlvo = yLane(lane); };
+    setTimeout(() => { vaiLane(1); y = yAlvo; }, 20);
+    let arrastando = false;
+    ar.onpointerdown = e => { const r = ar.getBoundingClientRect(), py = e.clientY - r.top; arrastando = true; ar.setPointerCapture(e.pointerId);
+      const near = [...Array(LN).keys()].reduce((m, l) => Math.abs(yLane(l) - py) < Math.abs(yLane(m) - py) ? l : m, 0);
+      vaiLane(Math.abs(yLane(near) - py) < 20 ? near : near); };
+    ar.onpointermove = e => { if (!arrastando) return; const r = ar.getBoundingClientRect(), py = e.clientY - r.top;
+      vaiLane([...Array(LN).keys()].reduce((m, l) => Math.abs(yLane(l) - py) < Math.abs(yLane(m) - py) ? l : m, 0)); };
+    ar.onpointerup = ar.onpointercancel = () => arrastando = false;
+    const tecla = e => { if (e.key === "ArrowUp") { vaiLane(lane - 1); e.preventDefault(); } if (e.key === "ArrowDown") { vaiLane(lane + 1); e.preventDefault(); } };
     addEventListener("keydown", tecla); c.aoParar(() => removeEventListener("keydown", tecla));
-    const nuvens = []; let prox = 0, temCerta = false;
+    const nuvens = []; let prox = 0, x1 = 0, x2 = 0, x3 = 0;
     laco(c, (dt, now) => {
       st.tick(dt);
-      const W = ar.clientWidth;
+      const {W, H} = area(), vel = 110 + st.t * 1.2;
+      x1 = (x1 - vel * .15 * dt) % W; x2 = (x2 - vel * .35 * dt) % W; x3 = (x3 - vel * .6 * dt) % W;
+      f1.style.transform = `translateX(${x1}px)`; f2.style.transform = `translateX(${x2}px)`; mo.style.backgroundPositionX = x3 + "px";
+      const dy = yAlvo - y; y += dy * Math.min(1, dt * 10);
+      const aw = av.clientWidth, ah = av.clientHeight, ax = W * .05;
+      av.style.transform = `translate(${ax}px,${y - ah / 2}px) rotate(${Math.max(-14, Math.min(14, dy * .25))}deg)`;
       if (now > prox) {
-        const usadas = new Set(nuvens.filter(n => n.x > W - 200).map(n => n.l));
-        const livres = [...Array(LN).keys()].filter(l => !usadas.has(l));
-        if (livres.length) { const l = livres[Math.floor(Math.random() * livres.length)];
-          const w = !temCerta || Math.random() < .35 ? st.alvo : st.distrator(); if (w === st.alvo) temCerta = true;
-          const el = document.createElement("div"); el.className = "voa nuvem"; el.textContent = w.en; ar.appendChild(el);
-          nuvens.push({el, w, l, x: W + 10}); }
-        prox = now + Math.max(800, 1400 - st.t * 5);
+        const ocupadas = new Set(nuvens.filter(n => n.x > W - 240).map(n => n.l)), livres = [...Array(LN).keys()].filter(l => !ocupadas.has(l));
+        if (livres.length) {
+          const temCerta = nuvens.some(n => st.certo(n.w));
+          const l = livres[Math.floor(Math.random() * livres.length)], w = temCerta ? st.distrator() : (Math.random() < .5 ? st.alvo : st.distrator());
+          const el = document.createElement("div"); el.className = "voa nuvem2"; el.innerHTML = `${NUVEM}<span>${esc(w.en)}</span>`; ar.appendChild(el);
+          nuvens.push({el, w, l, x: W + 20});
+        }
+        prox = now + Math.max(750, 1300 - st.t * 5);
       }
-      const ax = av.offsetLeft + av.clientWidth * .8;
-      for (let k = nuvens.length - 1; k >= 0; k--) { const n = nuvens[k]; n.x -= (120 + st.t * 1.2) * dt;
-        n.el.style.transform = `translate(${n.x}px,${yLane(n.l) - n.el.clientHeight / 2}px)`;
-        if (n.l === lane && n.x < ax && n.x + n.el.clientWidth > av.offsetLeft) {
-          n.el.remove(); nuvens.splice(k, 1);
-          if (st.certo(n.w)) { temCerta = false; st.acertou(mostra); nuvens.forEach(m => { if (m.w.grupo !== st.alvo.grupo) return; }); }
-          else { c.erro(); vidas--; vid(); if (vidas <= 0 && !st.fim) { st.fim = true; c.fim(st.total); } }
-          continue; }
-        if (n.x < -220) { if (st.certo(n.w)) temCerta = false; n.el.remove(); nuvens.splice(k, 1); }
+      for (let k = nuvens.length - 1; k >= 0; k--) {
+        const n = nuvens[k]; n.x -= vel * dt; const nw = n.el.clientWidth, nh = n.el.clientHeight, ny = yLane(n.l);
+        n.el.style.transform = `translate(${n.x}px,${ny - nh / 2}px)`;
+        const bate = n.x < ax + aw * .85 && n.x + nw * .85 > ax + aw * .2 && Math.abs(ny - y) < Math.max(28, nh * .45);
+        if (bate) {
+          nuvens.splice(k, 1);
+          if (st.certo(n.w)) { n.el.classList.add("pop"); setTimeout(() => n.el.remove(), 300); av.classList.add("brilha"); setTimeout(() => av.classList.remove("brilha"), 500); st.acertou(mostra); }
+          else { n.el.classList.add("pop", "ruim"); setTimeout(() => n.el.remove(), 300); c.erro(); vidas--; vid(); av.classList.add("bateu"); setTimeout(() => av.classList.remove("bateu"), 400);
+            if (vidas <= 0 && !st.fim) { st.fim = true; c.fim(st.total); } }
+          continue;
+        }
+        if (n.x < -nw - 20) { n.el.remove(); nuvens.splice(k, 1); }
       }
     });
   }
